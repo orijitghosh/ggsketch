@@ -1517,7 +1517,8 @@ ggplot(mpg, aes(class, hwy, fill = class)) +
 
 `theme_sketch(paper = )` draws the panel on a textured ground —
 `sketch_papers()` lists them (notebook, graph, dotted, aged, blueprint,
-chalkboard, kraft). Dark grounds flip the text light automatically.
+chalkboard, kraft). Dark grounds flip the text light automatically, and on
+ggplot2 4.0 or later the geoms' default ink too.
 
 ```{r paper-list}
 sketch_papers()
@@ -1532,7 +1533,7 @@ ggplot(sales, aes(product, units)) +
 
 ```{r paper-blueprint}
 ggplot(mtcars, aes(wt, mpg)) +
-  geom_sketch_point(colour = "white", seed = 1L) +
+  geom_sketch_point(seed = 1L) +
   labs(title = "Blueprint ground") +
   theme_sketch(paper = "blueprint")
 ```
@@ -1587,7 +1588,8 @@ ggplot(mpg, aes(displ, hwy)) +
 
 ## Dark mode
 
-Every example above works with `theme_sketch(dark = TRUE)`:
+Every example above works with `theme_sketch(dark = TRUE)`; with ggplot2 4.0 or
+later, unset outline colours follow its light ink:
 
 ```{r dark}
 ggplot(sales, aes(product, units, fill = product)) +
