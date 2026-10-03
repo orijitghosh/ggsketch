@@ -112,6 +112,8 @@ test_that("themed plots render, legends included", {
 test_that("ggplot2 3.5 keeps the fixed defaults and adds no geom element", {
   skip_if(has_ink())
   expect_null(ggsketch:::geom_ink_theme(ink = "red"))
-  expect_equal(rlang::quo_get_expr(GeomSketchPoint$default_aes$colour), "black")
+  # aes() keeps a constant as is on 3.5; wrap it so either form compares
+  expect_equal(rlang::quo_get_expr(rlang::as_quosure(
+    GeomSketchPoint$default_aes$colour, emptyenv())), "black")
   expect_length(ggsketch:::use_theme_colour_defaults(), 0L)
 })
