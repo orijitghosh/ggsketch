@@ -1,12 +1,13 @@
 # Tier B flagship: geom_sketch_sf() - hand-drawn simple-features maps.
 #
-# sf has no pure-R substitute for parsing geometry, so it is a hard (guarded)
-# requirement here. To stay clear of ggplot2's CoordSf/stat_sf internals, the
-# constructor extracts coordinates from the sf object up front (walking the sfg
-# structure, no CRS maths) and returns a list of ordinary sketch layers:
-# polygons -> a hole-aware band grob, lines -> sketch paths, points -> sketch
-# points. It therefore plots in planar coordinates - pre-project lon/lat data
-# with sf::st_transform() for a faithful map.
+# Built the way ggplot2's own geom_sf() is: layer_sf() and stat_sf() find the
+# geometry column and its bounding box, and coord_sf() projects it and draws
+# the graticule. GeomSketchSf then walks each feature's geometry (already
+# projected and rescaled by the coord) into rings, lines and points and draws
+# them with the sketch grobs: polygons as hole-aware bands, lines as sketch
+# paths, points as rough ellipses. Each geometry kind takes its default
+# aesthetics from the matching sketch geom. The walk reads the sfg structure
+# directly, so sf itself is only needed to have sf data at all.
 
 # ---- geometry extraction (structure walk, no sf functions needed) -----------
 
@@ -42,25 +43,82 @@ sfg_points <- function(g) {
   )
 }
 
-# Bind a list of coordinate matrices into a long data frame, tagging each with a
-# feature id, a piece id, and recycling that feature's attribute row.
-bind_pieces <- function(pieces, feature_id, piece_offset, attr_row) {
-  if (length(pieces) == 0L) return(NULL)
-  out <- lapply(seq_along(pieces), function(k) {
-    m <- pieces[[k]]
-    if (is.null(dim(m)) || nrow(m) == 0L) return(NULL)
-    df <- data.frame(x = m[, 1L], y = m[, 2L],
-                     feature_id = feature_id,
-                     piece_id   = piece_offset + k)
-    if (!is.null(attr_row) && ncol(attr_row) > 0L) {
-      df <- cbind(df, attr_row[rep(1L, nrow(df)), , drop = FALSE])
-    }
-    df
+# The rings, line pieces and points of one feature, gathering the members of a
+# GEOMETRYCOLLECTION.
+sfg_parts <- function(g) {
+  if (sfg_type(g) == "GEOMETRYCOLLECTION") {
+    parts <- lapply(unclass(g), sfg_parts)
+    return(list(
+      rings  = do.call(c, lapply(parts, `[[`, "rings")),
+      lines  = do.call(c, lapply(parts, `[[`, "lines")),
+      points = do.call(rbind, c(list(matrix(numeric(0), 0L, 2L)),
+                                lapply(parts, `[[`, "points")))
+    ))
+  }
+  list(rings = sfg_rings(g), lines = sfg_lines(g),
+       points = sfg_points(g)[, 1:2, drop = FALSE])
+}
+
+# Every vertex of a geometry column as flat vectors: its x and y, the feature
+# (row) it belongs to, its piece (a ring, a line, or a feature's points;
+# numbered across the column) and that piece's kind.
+sf_vertices <- function(geometry) {
+  parts <- lapply(geometry, sfg_parts)
+  mats  <- lapply(parts, function(p) c(p$rings, p$lines, list(p$points)))
+  kinds <- lapply(parts, function(p) {
+    c(rep("ring", length(p$rings)), rep("line", length(p$lines)), "point")
   })
-  do.call(rbind, out)
+  per_feature <- lengths(mats)
+  mats <- unlist(mats, recursive = FALSE)
+  if (length(mats) == 0L) {
+    return(list(x = numeric(0), y = numeric(0), feature = integer(0),
+                piece = integer(0), kind = character(0)))
+  }
+  rows <- vapply(mats, NROW, integer(1L))
+  xy   <- do.call(rbind, lapply(mats, function(m) m[, 1:2, drop = FALSE]))
+  list(
+    x       = as.numeric(xy[, 1L]),
+    y       = as.numeric(xy[, 2L]),
+    feature = rep(rep(seq_along(geometry), per_feature), rows),
+    piece   = rep(seq_along(mats), rows),
+    kind    = rep(unlist(kinds, use.names = FALSE), rows)
+  )
+}
+
+# Which sketch geom supplies a feature's defaults: "point", "line", "other"
+# (polygons) or "collection". Legend keys on ggplot2 >= 4.0 carry the layer's
+# legend type ("point", "line", "other" or "polygon") as their geometry.
+sf_kind <- function(geometry) {
+  if (is.null(geometry)) return(NULL)
+  type <- if (is.character(geometry)) geometry else
+    vapply(geometry, sfg_type, character(1L), USE.NAMES = FALSE)
+  kind <- rep("other", length(type))
+  kind[type %in% c("point", "POINT", "MULTIPOINT")] <- "point"
+  kind[type %in% c("line", "LINESTRING", "MULTILINESTRING", "CIRCULARSTRING",
+                   "COMPOUNDCURVE", "MULTICURVE", "CURVE")] <- "line"
+  kind[type %in% c("collection", "GEOMETRYCOLLECTION")] <- "collection"
+  kind
+}
+
+# Legend keys on ggplot2 < 4.0 arrive without a geometry column, so the key's
+# missing aesthetics come from the matching sketch geom here instead. Only
+# constant defaults apply; theme lookups (ggplot2 >= 4.0) never reach here.
+sf_key_defaults <- function(data, geom) {
+  defaults <- geom$default_aes
+  for (nm in setdiff(names(defaults), names(data))) {
+    value <- defaults[[nm]]
+    if (rlang::is_quosure(value)) value <- rlang::quo_get_expr(value)
+    if (!is.null(value) && !is.call(value) && !is.symbol(value)) {
+      data[[nm]] <- value
+    }
+  }
+  data
 }
 
 # ---- GeomSketchSfPolygon (hole-aware) ---------------------------------------
+
+# A hole-aware ring geom on plain x/y (rings split by `subgroup`). Its
+# default_aes are the polygon defaults geom_sketch_sf() uses.
 
 #' @rdname geom_sketch_sf
 #' @export
@@ -125,6 +183,183 @@ GeomSketchSfPolygon <- ggplot2::ggproto(
   }
 )
 
+# ---- GeomSketchSf -----------------------------------------------------------
+
+#' @rdname geom_sketch_sf
+#' @export
+GeomSketchSf <- ggplot2::ggproto(
+  "GeomSketchSf", ggplot2::Geom,
+
+  required_aes = "geometry",
+
+  # The colours, widths and point sizes depend on each feature's geometry, so
+  # they are filled in per kind by use_defaults() below.
+  default_aes = ggplot2::aes(
+    colour    = NULL,
+    fill      = NULL,
+    size      = NULL,
+    linewidth = NULL,
+    linetype  = 1,
+    alpha     = NA,
+    stroke    = 0.5
+  ),
+
+  # Points take geom_sketch_point()'s defaults, lines geom_sketch_path()'s and
+  # polygons GeomSketchSfPolygon's. A geometry collection gets the polygon
+  # defaults plus a point size.
+  use_defaults = function(self, data, params = list(),
+                          modifiers = ggplot2::aes(), default_aes = NULL,
+                          ...) {
+    kind <- sf_kind(data$geometry)
+    if (is.null(kind)) {
+      return(ggplot2::ggproto_parent(ggplot2::Geom, self)$use_defaults(
+        data, params, modifiers, ...
+      ))
+    }
+    geoms <- list(point = GeomSketchPoint, line = GeomSketchPath,
+                  other = GeomSketchSfPolygon,
+                  collection = GeomSketchSfPolygon)
+    index <- split(seq_len(nrow(data)), factor(kind, names(geoms)))
+    cols  <- setdiff(names(data), "geometry")
+    out   <- data
+    for (k in names(geoms)) {
+      rows <- index[[k]]
+      if (length(rows) == 0L) next
+      part <- geoms[[k]]$use_defaults(data[rows, cols, drop = FALSE],
+                                      params, modifiers, ...)
+      if (k == "collection") {
+        part <- GeomSketchPoint$use_defaults(part, params, modifiers, ...)
+      }
+      part$roughness <- NULL  # points follow the layer's roughness instead
+      for (nm in names(part)) {
+        if (is.null(out[[nm]])) {
+          out[[nm]] <- part[[nm]][rep(NA_integer_, nrow(out))]
+        }
+        out[[nm]][rows] <- part[[nm]]
+      }
+    }
+    out
+  },
+
+  handle_na = function(self, data, params) data,
+
+  draw_key = function(data, params, size) {
+    switch(params$legend %||% "other",
+      point = {
+        params$roughness <- (params$roughness %||% 1) * 0.5
+        draw_key_sketch_point(sf_key_defaults(data, GeomSketchPoint),
+                              params, size)
+      },
+      line = draw_key_sketch_path(sf_key_defaults(data, GeomSketchPath),
+                                  params, size),
+      draw_key_sketch_polygon(sf_key_defaults(data, GeomSketchSfPolygon),
+                              params, size)
+    )
+  },
+
+  draw_panel = function(self, data, panel_params, coord, legend = NULL,
+                        roughness     = 1,
+                        bowing        = 1,
+                        n_passes      = 2L,
+                        seed          = NULL,
+                        fill_style    = "hachure",
+                        hachure_angle = 45,
+                        hachure_gap   = NULL,
+                        fill_weight   = 0.5,
+                        na.rm         = FALSE) {
+    n <- nrow(data)
+    if (n == 0L) return(nullGrob())
+
+    # coord_sf() projects the geometry column and rescales it to npc itself;
+    # any other coord gets the vertices as plain x/y positions.
+    on_sf <- inherits(coord, "CoordSf")
+    if (on_sf) data <- coord$transform(data, panel_params)
+    v <- sf_vertices(data$geometry)
+    if (!on_sf && length(v$x)) {
+      xy  <- coord$transform(data.frame(x = v$x, y = v$y), panel_params)
+      v$x <- xy$x
+      v$y <- xy$y
+    }
+    ok <- is.finite(v$x) & is.finite(v$y)
+    v  <- lapply(v, `[`, ok)
+    sp <- resolve_sketch_params(roughness, bowing, n_passes, seed)
+
+    # Points are roughened at half the layer's roughness: the default 1 gives
+    # the 0.5 that geom_sketch_point() uses.
+    point_grob <- function(ix, seed) {
+      f <- v$feature[ix]
+      sketch_point_grob(
+        x = v$x[ix], y = v$y[ix],
+        size      = (data$size %||% rep(1.5, n))[f],
+        roughness = sp$roughness * 0.5,
+        n_passes  = sp$n_passes,
+        seed      = seed,
+        gp        = gpar(
+          col     = scales::alpha(data$colour[f], data$alpha[f]),
+          lwd     = (data$stroke %||% rep(0.5, n))[f] * ggplot2::.pt,
+          lineend = "round"
+        )
+      )
+    }
+
+    feature_grobs <- function(i, ix) {
+      s    <- seed_offset(sp$seed, (i - 1L) * 97L)
+      kind <- v$kind[ix]
+      gp   <- outline_gpar(data$colour[i], data$linewidth[i] %||% 0.5,
+                           data$linetype[i] %||% 1, data$alpha[i])
+      out  <- list()
+
+      # Holes and multipolygon parts are rings of one band, filled even-odd.
+      ring <- ix[kind == "ring"]
+      rings <- lapply(unname(split(ring, v$piece[ring])), function(r) {
+        list(x = v$x[r], y = v$y[r])
+      })
+      rings <- Filter(function(r) length(r$x) >= 3L, rings)
+      if (length(rings)) {
+        out <- c(out, list(sketch_band_grob(
+          rings         = rings,
+          roughness     = sp$roughness, bowing = sp$bowing,
+          n_passes      = sp$n_passes,  seed   = s,
+          fill_style    = fill_style, hachure_angle = hachure_angle,
+          hachure_gap   = hachure_gap, fill_weight = fill_weight,
+          fill_col      = scales::alpha(data$fill[i] %||% NA, data$alpha[i]),
+          outline_gp    = gp
+        )))
+      }
+      line <- ix[kind == "line"]
+      if (length(line)) {
+        out <- c(out, list(sketch_path_grob(
+          v$x[line], v$y[line], id = v$piece[line],
+          roughness = sp$roughness, bowing = sp$bowing,
+          n_passes = sp$n_passes, seed = seed_offset(s, 1L), gp = gp
+        )))
+      }
+      pts <- ix[kind == "point"]
+      if (length(pts)) out <- c(out, list(point_grob(pts, seed_offset(s, 2L))))
+      out
+    }
+
+    # Draw in data order. Runs of consecutive point features share one batched
+    # point grob; every other feature is drawn on its own.
+    by_feature <- split(seq_along(v$x), factor(v$feature, seq_len(n)))
+    point_only <- vapply(by_feature, function(ix) {
+      length(ix) > 0L && all(v$kind[ix] == "point")
+    }, logical(1L), USE.NAMES = FALSE)
+    run <- cumsum(!point_only | !c(FALSE, point_only[-n]))
+    grobs <- lapply(unname(split(seq_len(n), run)), function(f) {
+      if (point_only[[f[1L]]]) {
+        list(point_grob(unlist(by_feature[f], use.names = FALSE),
+                        seed_offset(sp$seed, (f[1L] - 1L) * 97L)))
+      } else {
+        feature_grobs(f, by_feature[[f]])
+      }
+    })
+    grobs <- do.call(c, grobs)
+    if (length(grobs) == 0L) return(nullGrob())
+    gTree(children = do.call(gList, grobs))
+  }
+)
+
 # ---- geom_sketch_sf ---------------------------------------------------------
 
 #' Sketchy simple-features (sf) maps
@@ -132,39 +367,62 @@ GeomSketchSfPolygon <- ggplot2::ggproto(
 #' A hand-drawn take on [ggplot2::geom_sf()]. Roughens the boundaries of sf
 #' geometry: `(MULTI)POLYGON` features are filled with a hole-aware hachure (or
 #' any `fill_style`), `(MULTI)LINESTRING` features become sketch paths, and
-#' `(MULTI)POINT` features become sketch points. One call draws whichever
-#' geometry types are present.
+#' `(MULTI)POINT` features become sketch points. One layer draws whichever
+#' geometry types are present, geometry collections included.
 #'
-#' Requires the \pkg{sf} package. Unlike `geom_sf()`, this does not integrate
-#' with `coord_sf()`; it plots in **planar coordinates**, so pre-project
-#' longitude/latitude data with [sf::st_transform()] for an undistorted map. The
-#' `data` argument must be given explicitly (an `sf` or `sfc` object); aesthetics
-#' in `mapping` refer to columns of that object.
+#' Requires the \pkg{sf} package. Like `geom_sf()` the layer is built on
+#' [ggplot2::stat_sf()] and [ggplot2::coord_sf()]: it finds the geometry column
+#' of the plot's or the layer's data on its own (so `ggplot(my_sf) +
+#' geom_sketch_sf()` works), the map is drawn in the data's coordinate
+#' reference system or the one given to `coord_sf(crs = )`, and `coord_sf()`
+#' draws the graticule. Under another coord, such as `coord_fixed()`, the
+#' geometry is drawn unprojected in its own units.
+#'
+#' Unmapped aesthetics default per geometry: polygons take a grey hachure with
+#' a dark outline, lines and points the defaults of [geom_sketch_path()] and
+#' [geom_sketch_point()].
 #'
 #' @param mapping Aesthetic mappings created by [ggplot2::aes()], referring to
-#'   columns of `data` (e.g. `aes(fill = pop)`). The geometry column is handled
-#'   automatically - do not map it.
-#' @param data An `sf` or `sfc` object (required).
+#'   columns of the data (e.g. `aes(fill = pop)`). The geometry column is found
+#'   automatically; map `geometry` only to pick a different one.
+#' @param data An `sf` object, or a bare `sfc` geometry column. `NULL` (the
+#'   default) uses the plot's data.
+#' @param stat,position The statistical transformation and position
+#'   adjustment; as for [ggplot2::geom_sf()].
 #' @param fill_style Fill style for polygons; see [geom_sketch_polygon()].
 #'   Default `"hachure"`.
 #' @param roughness,bowing,n_passes,seed Sketch parameters; see
-#'   [geom_sketch_path()].
+#'   [geom_sketch_path()]. Points are roughened at half `roughness`.
 #' @param na.rm Remove missing values silently? Default `FALSE`.
-#' @param show.legend,inherit.aes Standard layer arguments. `inherit.aes`
-#'   defaults to `FALSE` (as for `geom_sf()`).
-#' @param ... Other arguments passed on to the underlying layers.
-#' @return A list of `ggplot2` layers (one per geometry kind present).
+#' @param show.legend Logical, or one of `"point"`, `"line"` or `"polygon"` to
+#'   choose the kind of legend key, as for `geom_sf()`.
+#' @param inherit.aes If `TRUE` (the default, as for `geom_sf()`), combine the
+#'   layer's mapping with the plot's.
+#' @param ... Other arguments passed on to [ggplot2::layer_sf()]: fixed
+#'   aesthetics such as `colour = "navy"` or `linewidth = 0.3`, and the fill
+#'   parameters `hachure_angle`, `hachure_gap` (device inches; `NULL` picks 15%
+#'   of each polygon's smaller drawn extent, clamped to \[0.04, 0.15\] inches)
+#'   and `fill_weight`.
+#' @return A list holding the layer and a default [ggplot2::coord_sf()], as
+#'   `geom_sf()` returns; add it to a plot with `+`.
 #' @family sketch-geoms
 #' @export
 #' @examplesIf requireNamespace("sf", quietly = TRUE)
 #' library(ggplot2)
 #' nc <- sf::st_read(system.file("shape/nc.shp", package = "sf"), quiet = TRUE)
-#' ggplot() +
-#'   geom_sketch_sf(data = nc, aes(fill = AREA), seed = 1L) +
+#' ggplot(nc) +
+#'   geom_sketch_sf(aes(fill = AREA), seed = 1L) +
 #'   scale_fill_viridis_c() +
 #'   theme_void()
+#'
+#' # coord_sf() projects the map
+#' ggplot(nc[1:20, ]) +
+#'   geom_sketch_sf(fill_style = "cross_hatch", seed = 2L) +
+#'   coord_sf(crs = 32119)
 geom_sketch_sf <- function(mapping     = ggplot2::aes(),
                            data        = NULL,
+                           stat        = "sf",
+                           position    = "identity",
                            ...,
                            fill_style  = "hachure",
                            roughness   = 1,
@@ -173,107 +431,36 @@ geom_sketch_sf <- function(mapping     = ggplot2::aes(),
                            seed        = NULL,
                            na.rm       = FALSE,
                            show.legend = NA,
-                           inherit.aes = FALSE) {
+                           inherit.aes = TRUE) {
   if (!requireNamespace("sf", quietly = TRUE)) {
     cli::cli_abort(c(
       "{.pkg sf} is required for {.fn geom_sketch_sf}.",
       "i" = 'Install it with {.run install.packages("sf")}.'
     ))
   }
-  if (is.null(data) || !inherits(data, c("sf", "sfc"))) {
+  if (inherits(data, "sfc")) data <- sf::st_sf(geometry = data)
+  if (is.data.frame(data) &&
+      !any(vapply(data, inherits, logical(1L), what = "sfc"))) {
     cli::cli_abort(c(
-      "{.arg data} must be an {.cls sf} or {.cls sfc} object.",
-      "i" = "Pass it explicitly, e.g. {.code geom_sketch_sf(data = my_sf)}."
+      "{.arg data} must be an {.cls sf} object or an {.cls sfc} geometry column.",
+      "i" = "Leave it out to use the plot's data, e.g. {.code ggplot(my_sf) + geom_sketch_sf()}."
     ))
   }
 
-  # Geometry column + attribute table.
-  if (inherits(data, "sf")) {
-    geom_col <- attr(data, "sf_column")
-    sfc      <- data[[geom_col]]
-    attrs    <- sf::st_drop_geometry(data)
-  } else {
-    sfc   <- data
-    attrs <- NULL
-  }
-
-  # Drop a mapped geometry aesthetic if the user added one.
-  mapping[["geometry"]] <- NULL
-
-  poly_rows <- list(); line_rows <- list(); point_rows <- list()
-  for (i in seq_along(sfc)) {
-    g  <- sfc[[i]]
-    ar <- if (!is.null(attrs)) attrs[i, , drop = FALSE] else NULL
-
-    rings <- sfg_rings(g)
-    if (length(rings)) {
-      # Holes/parts of one feature share feature_id; piece_id marks the ring.
-      poly_rows[[length(poly_rows) + 1L]] <-
-        bind_pieces(rings, feature_id = i, piece_offset = 0L, attr_row = ar)
-    }
-    lines <- sfg_lines(g)
-    if (length(lines)) {
-      line_rows[[length(line_rows) + 1L]] <-
-        bind_pieces(lines, feature_id = i, piece_offset = 0L, attr_row = ar)
-    }
-    pts <- sfg_points(g)
-    if (length(pts)) {
-      point_rows[[length(point_rows) + 1L]] <-
-        bind_pieces(list(pts), feature_id = i, piece_offset = 0L, attr_row = ar)
-    }
-  }
-
-  poly_df  <- if (length(poly_rows))  do.call(rbind, poly_rows)  else NULL
-  line_df  <- if (length(line_rows))  do.call(rbind, line_rows)  else NULL
-  point_df <- if (length(point_rows)) do.call(rbind, point_rows) else NULL
-
-  common <- list(...)
-  layers <- list()
-
-  if (!is.null(poly_df)) {
-    m <- utils::modifyList(
-      ggplot2::aes(x = .data$x, y = .data$y,
-                   group = .data$feature_id, subgroup = .data$piece_id),
-      mapping
-    )
-    layers <- c(layers, list(ggplot2::layer(
-      data = poly_df, mapping = m, stat = "identity",
-      geom = GeomSketchSfPolygon, position = "identity",
-      show.legend = show.legend, inherit.aes = inherit.aes,
-      params = c(list(fill_style = fill_style, roughness = roughness,
-                      bowing = bowing, n_passes = as.integer(n_passes),
-                      seed = seed, na.rm = na.rm), common)
-    )))
-  }
-
-  if (!is.null(line_df)) {
-    # group by feature *and* piece so multiline parts stay separate.
-    line_df$.grp <- interaction(line_df$feature_id, line_df$piece_id,
-                                drop = TRUE)
-    m <- utils::modifyList(
-      ggplot2::aes(x = .data$x, y = .data$y, group = .data$.grp),
-      mapping
-    )
-    layers <- c(layers, list(do.call(geom_sketch_path, c(
-      list(data = line_df, mapping = m, roughness = roughness, bowing = bowing,
-           n_passes = as.integer(n_passes), seed = seed, na.rm = na.rm,
-           show.legend = show.legend, inherit.aes = inherit.aes), common
-    ))))
-  }
-
-  if (!is.null(point_df)) {
-    m <- utils::modifyList(
-      ggplot2::aes(x = .data$x, y = .data$y), mapping
-    )
-    layers <- c(layers, list(do.call(geom_sketch_point, c(
-      list(data = point_df, mapping = m, seed = seed, na.rm = na.rm,
-           show.legend = show.legend, inherit.aes = inherit.aes), common
-    ))))
-  }
-
-  if (length(layers) == 0L) {
-    cli::cli_warn("{.fn geom_sketch_sf}: no drawable geometry found in {.arg data}.")
-    return(ggplot2::geom_blank())
-  }
-  layers
+  c(
+    ggplot2::layer_sf(
+      geom        = GeomSketchSf,
+      data        = data,
+      mapping     = mapping,
+      stat        = stat,
+      position    = position,
+      show.legend = show.legend,
+      inherit.aes = inherit.aes,
+      params      = rlang::list2(
+        fill_style = fill_style, roughness = roughness, bowing = bowing,
+        n_passes = as.integer(n_passes), seed = seed, na.rm = na.rm, ...
+      )
+    ),
+    ggplot2::coord_sf(default = TRUE)
+  )
 }

@@ -1,11 +1,33 @@
 # geom_sketch_sf() - hand-drawn simple-features maps. sf is a guarded Suggests,
 # so every test that needs geometry is skipped when sf is absent. The geometry
 # walk helpers (sfg_*) are pure and exercised through small hand-built sfg
-# objects; the geom itself is checked for "builds without error".
+# objects.
 
-test_that("geom_sketch_sf errors without a data argument", {
+nc_data <- function() {
+  sf::st_read(system.file("shape/nc.shp", package = "sf"), quiet = TRUE)
+}
+
+# One feature of each kind, in this order: polygon with a hole, line, point,
+# multipoint, polygon.
+mixed_sf <- function() {
+  ext  <- rbind(c(0, 0), c(4, 0), c(4, 4), c(0, 4), c(0, 0))
+  hole <- rbind(c(1, 1), c(1, 3), c(3, 3), c(3, 1), c(1, 1))
+  sf::st_sf(id = 1:5, geometry = sf::st_sfc(
+    sf::st_polygon(list(ext, hole)),
+    sf::st_linestring(rbind(c(0, 5), c(4, 9))),
+    sf::st_point(c(2, 7)),
+    sf::st_multipoint(rbind(c(5, 5), c(6, 6))),
+    sf::st_polygon(list(ext + 5))
+  ))
+}
+
+child_classes <- function(g) {
+  vapply(g$children, function(k) class(k)[[1L]], character(1L),
+         USE.NAMES = FALSE)
+}
+
+test_that("geom_sketch_sf rejects data without geometry", {
   skip_if_not_installed("sf")
-  expect_error(geom_sketch_sf(), class = "rlang_error")
   expect_error(geom_sketch_sf(data = mtcars), class = "rlang_error")
 })
 
@@ -41,37 +63,155 @@ test_that("sfg geometry walkers pull the right pieces", {
   expect_equal(nrow(ggsketch:::sfg_points(mpt)), 3L)
 })
 
-test_that("bind_pieces tags features, pieces and recycles attributes", {
-  pieces <- list(rbind(c(0, 0), c(1, 1)), rbind(c(2, 2), c(3, 3), c(4, 4)))
-  ar <- data.frame(name = "A", val = 7)
-  df <- ggsketch:::bind_pieces(pieces, feature_id = 2L, piece_offset = 0L, attr_row = ar)
-  expect_equal(nrow(df), 5L)
-  expect_true(all(df$feature_id == 2L))
-  expect_equal(sort(unique(df$piece_id)), c(1L, 2L))
-  expect_true(all(df$name == "A"))
-  expect_true(all(df$val == 7))
-  expect_null(ggsketch:::bind_pieces(list(), 1L, 0L, NULL))
+test_that("sf_vertices flattens features into tagged pieces", {
+  skip_if_not_installed("sf")
+  gc <- sf::st_geometrycollection(list(
+    sf::st_point(c(9, 9)),
+    sf::st_linestring(rbind(c(0, 0), c(1, 1)))
+  ))
+  geometry <- sf::st_sfc(
+    sf::st_polygon(list(rbind(c(0, 0), c(1, 0), c(1, 1), c(0, 0)))),
+    sf::st_multipoint(rbind(c(5, 5, 1), c(6, 6, 1))),   # Z is dropped
+    gc
+  )
+  v <- ggsketch:::sf_vertices(geometry)
+  expect_equal(v$feature, c(1, 1, 1, 1, 2, 2, 3, 3, 3))
+  expect_equal(v$kind, c(rep("ring", 4), "point", "point", "line", "line",
+                         "point"))
+  expect_equal(v$x, c(0, 1, 1, 0, 5, 6, 0, 1, 9))
+  # each feature's ring/line/point set is its own piece
+  expect_equal(lengths(split(v$x, v$piece)), c(4, 2, 2, 1), ignore_attr = TRUE)
+  expect_identical(ggsketch:::sf_kind(geometry),
+                   c("other", "point", "collection"))
 })
 
-test_that("geom_sketch_sf returns a layer list for polygons and builds", {
+test_that("geom_sketch_sf returns a layer and a default coord_sf", {
   skip_if_not_installed("sf")
-  nc <- sf::st_read(system.file("shape/nc.shp", package = "sf"), quiet = TRUE)
-  layers <- geom_sketch_sf(data = nc, ggplot2::aes(fill = AREA), seed = 1L)
-  expect_type(layers, "list")
-  expect_true(all(vapply(layers, ggplot2::is.ggproto, logical(1L)) |
-                  vapply(layers, function(l) inherits(l, "LayerInstance"),
-                         logical(1L))))
-  p <- ggplot2::ggplot() + layers + ggplot2::scale_fill_viridis_c()
+  out <- geom_sketch_sf(data = nc_data(), ggplot2::aes(fill = AREA), seed = 1L)
+  expect_length(out, 2L)
+  expect_s3_class(out[[1L]], "LayerInstance")
+  expect_s3_class(out[[2L]], "CoordSf")
+  p <- ggplot2::ggplot() + out + ggplot2::scale_fill_viridis_c()
   expect_silent(ggplot2::ggplot_build(p))
 })
 
-test_that("geom_sketch_sf handles a polygon with a hole", {
+test_that("geom_sketch_sf uses the plot's sf data and inherits its mapping", {
   skip_if_not_installed("sf")
-  ext  <- rbind(c(0, 0), c(4, 0), c(4, 4), c(0, 4), c(0, 0))
-  hole <- rbind(c(1, 1), c(1, 3), c(3, 3), c(3, 1), c(1, 1))
-  donut <- sf::st_sf(id = 1, geometry = sf::st_sfc(sf::st_polygon(list(ext, hole))))
-  p <- ggplot2::ggplot() + geom_sketch_sf(data = donut, seed = 2L)
-  expect_silent(ggplot2::ggplot_build(p))
+  nc <- nc_data()[1:4, ]
+  p  <- ggplot2::ggplot(nc, ggplot2::aes(fill = AREA)) + geom_sketch_sf(seed = 1L)
+  built <- ggplot2::ggplot_build(p)
+  expect_s3_class(built$layout$coord, "CoordSf")
+  expect_s3_class(built$data[[1L]]$geometry, "sfc")
+  expect_length(unique(built$data[[1L]]$fill), 4L)
+  kids <- ggplot2::layer_grob(p)[[1L]]$children
+  expect_identical(unique(vapply(kids, function(k) class(k)[[1L]], "")),
+                   "SketchBandGrob")
+})
+
+test_that("coord_sf() projects the sketched map", {
+  skip_if_not_installed("sf")
+  nc <- nc_data()[1:4, ]
+  lonlat <- ggplot2::ggplot(nc) + geom_sketch_sf(seed = 1L)
+  metres <- lonlat + ggplot2::coord_sf(crs = 32119)   # NC State Plane
+  range_of <- function(p) {
+    ggplot2::ggplot_build(p)$layout$panel_params[[1L]]$x_range
+  }
+  expect_lt(abs(range_of(lonlat)[1L]), 180)
+  expect_gt(range_of(metres)[1L], 1e5)
+  expect_no_error(ggplot2::ggplotGrob(metres))
+})
+
+test_that("each geometry kind takes its own sketch geom's defaults", {
+  skip_if_not_installed("sf")
+  d <- ggplot2::layer_data(ggplot2::ggplot(mixed_sf()) + geom_sketch_sf())
+  expect_equal(d$linewidth, c(0.4, 0.5, NA, NA, 0.4))
+  expect_equal(d$size, c(NA, NA, 1.5, 1.5, NA))
+  expect_equal(grDevices::col2rgb(d$colour),
+               grDevices::col2rgb(c("grey30", "black", "black", "black",
+                                    "grey30")))
+  expect_equal(grDevices::col2rgb(d$fill[c(1L, 5L)]),
+               grDevices::col2rgb(c("grey80", "grey80")))
+  expect_false("roughness" %in% names(d))
+})
+
+test_that("fixed aesthetics reach only the kinds that use them", {
+  skip_if_not_installed("sf")
+  d <- ggplot2::layer_data(ggplot2::ggplot(mixed_sf()) +
+                             geom_sketch_sf(colour = "red", size = 4))
+  expect_true(all(d$colour == "red"))
+  expect_equal(d$size, c(NA, NA, 4, 4, NA))
+})
+
+test_that("features draw in data order; runs of points share one grob", {
+  skip_if_not_installed("sf")
+  p <- ggplot2::ggplot(mixed_sf()) + geom_sketch_sf(seed = 1L)
+  g <- ggplot2::layer_grob(p)[[1L]]
+  expect_identical(child_classes(g),
+                   c("SketchBandGrob", "SketchPathGrob", "SketchPointGrob",
+                     "SketchBandGrob"))
+  pts <- g$children[[3L]]
+  expect_length(pts$x, 3L)                    # the point and the multipoint
+  expect_length(g$children[[1L]]$rings, 2L)   # exterior + hole
+  expect_true(all(pts$x >= 0 & pts$x <= 1))   # npc
+})
+
+test_that("a geometry collection draws its rings, lines and points", {
+  skip_if_not_installed("sf")
+  ext <- rbind(c(0, 0), c(4, 0), c(4, 4), c(0, 4), c(0, 0))
+  gc  <- sf::st_sf(geometry = sf::st_sfc(sf::st_geometrycollection(list(
+    sf::st_polygon(list(ext)), sf::st_linestring(rbind(c(0, 0), c(4, 4))),
+    sf::st_point(c(2, 1))
+  ))))
+  g <- ggplot2::layer_grob(ggplot2::ggplot(gc) + geom_sketch_sf(seed = 1L))[[1L]]
+  expect_identical(child_classes(g),
+                   c("SketchBandGrob", "SketchPathGrob", "SketchPointGrob"))
+})
+
+test_that("empty and Z geometries are drawn without error", {
+  skip_if_not_installed("sf")
+  z <- sf::st_sf(geometry = sf::st_sfc(
+    sf::st_polygon(list(cbind(c(0, 1, 1, 0, 0), c(0, 0, 1, 1, 0), 5))),
+    sf::st_point(), sf::st_polygon(), sf::st_point(c(2, 2, 3))
+  ))
+  p <- ggplot2::ggplot(z) + geom_sketch_sf(seed = 1L)
+  expect_no_error(ggplot2::ggplotGrob(p))
+  expect_identical(child_classes(ggplot2::layer_grob(p)[[1L]]),
+                   c("SketchBandGrob", "SketchPointGrob"))
+})
+
+test_that("geom_sketch_sf draws unprojected under a non-sf coord", {
+  skip_if_not_installed("sf")
+  p <- ggplot2::ggplot(nc_data()[1:3, ]) + geom_sketch_sf(seed = 1L) +
+    ggplot2::coord_fixed()
+  expect_false(inherits(ggplot2::ggplot_build(p)$layout$coord, "CoordSf"))
+  bands <- ggplot2::layer_grob(p)[[1L]]$children
+  xs <- unlist(lapply(bands, function(b) lapply(b$rings, `[[`, "x")))
+  expect_true(all(xs >= 0 & xs <= 1))
+  expect_no_error(ggplot2::ggplotGrob(p))
+})
+
+test_that("legend keys follow the layer's geometry kind", {
+  skip_if_not_installed("sf")
+  key <- function(legend, data = data.frame(colour = "red")) {
+    GeomSketchSf$draw_key(data, list(legend = legend, roughness = 1), 5)
+  }
+  expect_s3_class(key("point"), "SketchPointGrob")
+  expect_equal(key("point")$roughness, 0.5)
+  expect_s3_class(key("line"), "SketchPathGrob")
+  expect_s3_class(key("other"), "SketchPolygonGrob")
+  expect_s3_class(key("polygon"), "SketchPolygonGrob")
+  # keys built without a geometry column get the kind's literal defaults
+  filled <- ggsketch:::sf_key_defaults(data.frame(fill = "red"),
+                                       GeomSketchSfPolygon)
+  expect_equal(filled$linewidth, 0.4)
+  # a theme-driven colour (ggplot2 >= 4.0) is left for use_defaults() to fill
+  expect_true(is.null(filled$colour) || identical(filled$colour, "grey30"))
+
+  pts <- sf::st_sf(k = c("a", "b"), geometry = sf::st_sfc(
+    sf::st_point(c(0, 0)), sf::st_point(c(1, 1))
+  ))
+  p <- ggplot2::ggplot(pts) + geom_sketch_sf(ggplot2::aes(colour = k), seed = 1L)
+  expect_no_warning(ggplot2::ggplotGrob(p))
 })
 
 test_that("geom_sketch_sf handles mixed line and point geometry", {
@@ -87,12 +227,14 @@ test_that("geom_sketch_sf handles mixed line and point geometry", {
     geom_sketch_sf(data = ls, ggplot2::aes(colour = g), seed = 3L) +
     geom_sketch_sf(data = pt, seed = 4L)
   expect_silent(ggplot2::ggplot_build(p))
+  expect_no_error(ggplot2::ggplotGrob(p))
 })
 
 test_that("geom_sketch_sf accepts a bare sfc object", {
   skip_if_not_installed("sf")
   sfc <- sf::st_sfc(sf::st_linestring(rbind(c(0, 0), c(1, 1))))
-  expect_silent(ggplot2::ggplot_build(
-    ggplot2::ggplot() + geom_sketch_sf(data = sfc, seed = 5L)
-  ))
+  p <- ggplot2::ggplot() + geom_sketch_sf(data = sfc, seed = 5L)
+  expect_silent(ggplot2::ggplot_build(p))
+  expect_identical(child_classes(ggplot2::layer_grob(p)[[1L]]),
+                   "SketchPathGrob")
 })

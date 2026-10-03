@@ -2,14 +2,19 @@
 % Please edit documentation in R/geom-sketch-sf.R
 \name{GeomSketchSfPolygon}
 \alias{GeomSketchSfPolygon}
+\alias{GeomSketchSf}
 \alias{geom_sketch_sf}
 \title{Sketchy simple-features (sf) maps}
 \usage{
 GeomSketchSfPolygon
 
+GeomSketchSf
+
 geom_sketch_sf(
   mapping = ggplot2::aes(),
   data = NULL,
+  stat = "sf",
+  position = "identity",
   ...,
   fill_style = "hachure",
   roughness = 1,
@@ -18,54 +23,76 @@ geom_sketch_sf(
   seed = NULL,
   na.rm = FALSE,
   show.legend = NA,
-  inherit.aes = FALSE
+  inherit.aes = TRUE
 )
 }
 \arguments{
 \item{mapping}{Aesthetic mappings created by \code{\link[ggplot2:aes]{ggplot2::aes()}}, referring to
-columns of \code{data} (e.g. \code{aes(fill = pop)}). The geometry column is handled
-automatically - do not map it.}
+columns of the data (e.g. \code{aes(fill = pop)}). The geometry column is found
+automatically; map \code{geometry} only to pick a different one.}
 
-\item{data}{An \code{sf} or \code{sfc} object (required).}
+\item{data}{An \code{sf} object, or a bare \code{sfc} geometry column. \code{NULL} (the
+default) uses the plot's data.}
 
-\item{...}{Other arguments passed on to the underlying layers.}
+\item{stat, position}{The statistical transformation and position
+adjustment; as for \code{\link[ggplot2:geom_sf]{ggplot2::geom_sf()}}.}
+
+\item{...}{Other arguments passed on to \code{\link[ggplot2:layer_sf]{ggplot2::layer_sf()}}: fixed
+aesthetics such as \code{colour = "navy"} or \code{linewidth = 0.3}, and the fill
+parameters \code{hachure_angle}, \code{hachure_gap} (device inches; \code{NULL} picks 15\%
+of each polygon's smaller drawn extent, clamped to [0.04, 0.15] inches)
+and \code{fill_weight}.}
 
 \item{fill_style}{Fill style for polygons; see \code{\link[=geom_sketch_polygon]{geom_sketch_polygon()}}.
 Default \code{"hachure"}.}
 
 \item{roughness, bowing, n_passes, seed}{Sketch parameters; see
-\code{\link[=geom_sketch_path]{geom_sketch_path()}}.}
+\code{\link[=geom_sketch_path]{geom_sketch_path()}}. Points are roughened at half \code{roughness}.}
 
 \item{na.rm}{Remove missing values silently? Default \code{FALSE}.}
 
-\item{show.legend, inherit.aes}{Standard layer arguments. \code{inherit.aes}
-defaults to \code{FALSE} (as for \code{geom_sf()}).}
+\item{show.legend}{Logical, or one of \code{"point"}, \code{"line"} or \code{"polygon"} to
+choose the kind of legend key, as for \code{geom_sf()}.}
+
+\item{inherit.aes}{If \code{TRUE} (the default, as for \code{geom_sf()}), combine the
+layer's mapping with the plot's.}
 }
 \value{
-A list of \code{ggplot2} layers (one per geometry kind present).
+A list holding the layer and a default \code{\link[ggplot2:coord_sf]{ggplot2::coord_sf()}}, as
+\code{geom_sf()} returns; add it to a plot with \code{+}.
 }
 \description{
 A hand-drawn take on \code{\link[ggplot2:geom_sf]{ggplot2::geom_sf()}}. Roughens the boundaries of sf
 geometry: \verb{(MULTI)POLYGON} features are filled with a hole-aware hachure (or
 any \code{fill_style}), \verb{(MULTI)LINESTRING} features become sketch paths, and
-\verb{(MULTI)POINT} features become sketch points. One call draws whichever
-geometry types are present.
+\verb{(MULTI)POINT} features become sketch points. One layer draws whichever
+geometry types are present, geometry collections included.
 }
 \details{
-Requires the \pkg{sf} package. Unlike \code{geom_sf()}, this does not integrate
-with \code{coord_sf()}; it plots in \strong{planar coordinates}, so pre-project
-longitude/latitude data with \code{\link[sf:st_transform]{sf::st_transform()}} for an undistorted map. The
-\code{data} argument must be given explicitly (an \code{sf} or \code{sfc} object); aesthetics
-in \code{mapping} refer to columns of that object.
+Requires the \pkg{sf} package. Like \code{geom_sf()} the layer is built on
+\code{\link[ggplot2:stat_sf]{ggplot2::stat_sf()}} and \code{\link[ggplot2:coord_sf]{ggplot2::coord_sf()}}: it finds the geometry column
+of the plot's or the layer's data on its own (so \code{ggplot(my_sf) + geom_sketch_sf()} works), the map is drawn in the data's coordinate
+reference system or the one given to \code{coord_sf(crs = )}, and \code{coord_sf()}
+draws the graticule. Under another coord, such as \code{coord_fixed()}, the
+geometry is drawn unprojected in its own units.
+
+Unmapped aesthetics default per geometry: polygons take a grey hachure with
+a dark outline, lines and points the defaults of \code{\link[=geom_sketch_path]{geom_sketch_path()}} and
+\code{\link[=geom_sketch_point]{geom_sketch_point()}}.
 }
 \examples{
 \dontshow{if (requireNamespace("sf", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 library(ggplot2)
 nc <- sf::st_read(system.file("shape/nc.shp", package = "sf"), quiet = TRUE)
-ggplot() +
-  geom_sketch_sf(data = nc, aes(fill = AREA), seed = 1L) +
+ggplot(nc) +
+  geom_sketch_sf(aes(fill = AREA), seed = 1L) +
   scale_fill_viridis_c() +
   theme_void()
+
+# coord_sf() projects the map
+ggplot(nc[1:20, ]) +
+  geom_sketch_sf(fill_style = "cross_hatch", seed = 2L) +
+  coord_sf(crs = 32119)
 \dontshow{\}) # examplesIf}
 }
 \seealso{

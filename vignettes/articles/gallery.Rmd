@@ -1173,27 +1173,29 @@ ggplot() +
 whichever simple-features geometry is present — `(MULTI)POLYGON` features get a
 hole-aware hachure (or any `fill_style`), `(MULTI)LINESTRING` features become
 sketch paths, and `(MULTI)POINT` features become sketch points. It needs the
-optional **sf** package and plots in planar coordinates (pre-project lon/lat
-data with `sf::st_transform()` for a faithful map).
+optional **sf** package and, like `geom_sf()`, finds the geometry column on its
+own and draws through `coord_sf()`, so the map keeps its true shape.
 
 ```{r sf-choropleth, eval = requireNamespace("sf", quietly = TRUE), fig.height = 3.4}
 nc <- sf::st_read(system.file("shape/nc.shp", package = "sf"), quiet = TRUE)
 
-ggplot() +
-  geom_sketch_sf(data = nc, aes(fill = BIR74), seed = 1L) +
+ggplot(nc) +
+  geom_sketch_sf(aes(fill = BIR74), seed = 1L) +
   scale_fill_viridis_c(option = "magma") +
   labs(title = "North Carolina births, 1974") +
   theme_void()
 ```
 
-Switch the `fill_style`, exactly like any other sketch fill:
+Switch the `fill_style`, exactly like any other sketch fill, and project the
+map with `coord_sf(crs = )`:
 
 ```{r sf-crosshatch, eval = requireNamespace("sf", quietly = TRUE), fig.height = 3.4}
-ggplot() +
-  geom_sketch_sf(data = nc, aes(fill = SID74), fill_style = "cross_hatch",
-                 seed = 2L) +
+ggplot(nc) +
+  geom_sketch_sf(aes(fill = SID74), fill_style = "cross_hatch", seed = 2L) +
   scale_fill_distiller(palette = "RdPu", direction = 1) +
-  labs(title = "Cross-hatched choropleth of SIDS cases") +
+  coord_sf(crs = 32119) +
+  labs(title = "Cross-hatched choropleth of SIDS cases",
+       subtitle = "NC State Plane projection") +
   theme_void()
 ```
 

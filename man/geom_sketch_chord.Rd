@@ -56,10 +56,10 @@ A list of \code{ggplot2} layers.
 Draws a hand-drawn chord diagram: nodes are placed on a circle, each given an
 arc proportional to its total flow, and every weighted relation becomes a
 ribbon whose ends are sub-arcs on the two nodes, joined by curves through the
-centre. Like \code{\link[=geom_sketch_sf]{geom_sketch_sf()}}, this is a constructor that returns a list of
-ordinary sketch layers (roughened ribbons, rim segments and handwriting
-labels), so it composes with \code{+}; pair it with \code{coord_equal()} and
-\code{theme_void()}. No new dependencies (cf. \code{circlize::chordDiagram()}).
+centre. This is a constructor that returns a list of ordinary sketch layers
+(roughened ribbons, rim segments and handwriting labels), so it composes
+with \code{+}; pair it with \code{coord_equal()} and \code{theme_void()}. No new
+dependencies (cf. \code{circlize::chordDiagram()}).
 }
 \details{
 Supply an edge table as \code{data} and name the \code{from}, \code{to} and \code{value} columns

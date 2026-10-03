@@ -2,10 +2,10 @@
 # A chord diagram: nodes sit on a circle, each given an arc proportional to its
 # total flow, and every weighted relation is drawn as a ribbon whose two ends
 # are sub-arcs (one per endpoint) joined by quadratic beziers through the centre.
-# Like geom_sketch_sf(), this is a constructor that computes the geometry up
-# front in a unit-circle space and returns ordinary sketch layers (ribbons and
-# rim segments as roughened polygons, plus handwriting labels), so it composes
-# with `+` and needs `coord_equal()` + `theme_void()`. No new dependencies
+# This is a constructor that computes the geometry up front in a unit-circle
+# space and returns ordinary sketch layers (ribbons and rim segments as
+# roughened polygons, plus handwriting labels), so it composes with `+` and
+# needs `coord_equal()` + `theme_void()`. No new dependencies
 # (cf. circlize::chordDiagram()).
 
 # ---- layout (pure trig, no grid/ggplot2) ------------------------------------
@@ -133,10 +133,10 @@ chord_layout <- function(from, to, value, nodes = NULL,
 #' Draws a hand-drawn chord diagram: nodes are placed on a circle, each given an
 #' arc proportional to its total flow, and every weighted relation becomes a
 #' ribbon whose ends are sub-arcs on the two nodes, joined by curves through the
-#' centre. Like [geom_sketch_sf()], this is a constructor that returns a list of
-#' ordinary sketch layers (roughened ribbons, rim segments and handwriting
-#' labels), so it composes with `+`; pair it with `coord_equal()` and
-#' `theme_void()`. No new dependencies (cf. `circlize::chordDiagram()`).
+#' centre. This is a constructor that returns a list of ordinary sketch layers
+#' (roughened ribbons, rim segments and handwriting labels), so it composes
+#' with `+`; pair it with `coord_equal()` and `theme_void()`. No new
+#' dependencies (cf. `circlize::chordDiagram()`).
 #'
 #' Supply an edge table as `data` and name the `from`, `to` and `value` columns
 #' (unquoted). Ribbons are coloured by their source node; add

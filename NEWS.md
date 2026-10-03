@@ -32,6 +32,19 @@
   nodes, boxplot outliers, legend keys), and `geom_sketch_circle()` batches its
   outlines the same way. The drawn geometry is unchanged, bit for bit, for a
   given seed.
+* **`geom_sketch_sf()` is a real sf layer.** It is now built the way
+  `geom_sf()` is, on `stat_sf()` and `coord_sf()`: `ggplot(nc) +
+  geom_sketch_sf()` finds the geometry column without `data =`, maps keep
+  their true shape, `coord_sf(crs = )` projects them, and the graticule and
+  degree labels come with it. One layer (the new `GeomSketchSf`) draws every
+  geometry kind, geometry collections included, and polygons, lines and points
+  each take the defaults of their own sketch geom. `data =` with an `sf`
+  object or a bare `sfc` still works, and under a non-sf coord such as
+  `coord_fixed()` the geometry is drawn unprojected, as before. To match
+  `geom_sf()`, `inherit.aes` now defaults to `TRUE`, and the function returns
+  the layer plus a default `coord_sf()` rather than one layer per geometry
+  kind. Points now follow the layer's `roughness`, at half strength, so the
+  default still draws them at 0.5.
 
 # ggsketch 2.0.0
 
