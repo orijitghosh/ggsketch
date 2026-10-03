@@ -1,3 +1,5 @@
+# ggsketch (development version)
+
 # ggsketch 2.0.0
 
 The 2.0 series turns ggsketch from a *line style* into a *drawing-medium*
