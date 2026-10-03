@@ -9,6 +9,21 @@
   sketch layers too. Under the default theme every default resolves to the
   same colour as before, so existing plots are unchanged; on ggplot2 3.5 the
   fixed defaults are kept.
+* **One `hachure_gap` unit and default across the filled geoms.** A `NULL`
+  `hachure_gap` is now picked at draw time from the drawn shape everywhere --
+  15% of its smaller extent in device inches, clamped to \[0.04, 0.15\] -- the
+  rule `geom_sketch_rect()` and `geom_sketch_col()` already used.
+  `geom_sketch_polygon()`, `geom_sketch_area()`, `geom_sketch_ribbon()`,
+  `geom_sketch_density()`, `geom_sketch_ridgeline()`, `geom_sketch_violin()`,
+  `geom_sketch_smooth()`, `geom_sketch_sf()`, `geom_sketch_radar()`,
+  `geom_sketch_hex()` and the boxplot/crossbar boxes used to guess a gap from
+  npc or data units, so small shapes smeared into near-solid patches and the
+  pitch shifted with the panel size. `sketch_band_grob()` also accepts
+  `hachure_gap = NULL`. The upper clamp drops from 0.4 to 0.15 inches, so very
+  wide bars (over an inch across) hatch denser than in 2.0; narrower bars are
+  unchanged. An explicit `hachure_gap` was already drawn in inches and still
+  is; the docs that called it an npc fraction are corrected. Hatched
+  `geom_sketch_sf()` maps render about twice as fast at half the SVG size.
 
 # ggsketch 2.0.0
 

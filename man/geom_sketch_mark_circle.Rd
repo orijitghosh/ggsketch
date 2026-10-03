@@ -104,7 +104,7 @@ points rather than through them. Default \code{0.05}.}
 
 \item{hachure_angle}{Fill line angle in degrees. Default 45.}
 
-\item{hachure_gap}{Fill line gap (npc fraction). Default 0.07.}
+\item{hachure_gap}{Fill line gap in device inches. Default 0.07.}
 
 \item{fill_weight}{Stroke weight for fill lines. Default 0.5.}
 

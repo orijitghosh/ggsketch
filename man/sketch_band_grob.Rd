@@ -30,7 +30,8 @@ vectors. The even-odd arrangement of outer pieces and holes is honoured.}
 \code{"watercolor"} (hole-aware translucent washes).}
 
 \item{hachure_angle, hachure_gap, fill_weight}{Fill parameters (\code{hachure_gap}
-is an npc fraction).}
+in device inches; \code{NULL} picks 15\% of the region's smaller drawn extent,
+clamped to [0.04, 0.15] inches).}
 
 \item{fill_col}{Fill colour (\code{NA} leaves the region empty).}
 

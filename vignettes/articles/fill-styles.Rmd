@@ -104,10 +104,12 @@ for (a in c(0, 45, 90, 135)) {
 
 ### `hachure_gap`
 
-Spacing between fill lines, in data units — smaller means denser shading:
+Spacing between fill lines, in device inches — smaller means denser shading.
+Left at `NULL` (the default), each shape gets 15% of its smaller drawn side,
+clamped to 0.04–0.15 inches:
 
 ```{r gap}
-for (g in c(0.6, 1.2, 2.4)) {
+for (g in c(0.05, 0.1, 0.2)) {
   print(
     ggplot(df, aes(x, y)) +
       geom_sketch_col(fill = "#5DADE2", hachure_gap = g, seed = 1L) +

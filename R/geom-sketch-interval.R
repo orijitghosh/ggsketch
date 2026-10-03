@@ -159,13 +159,12 @@ GeomSketchCrossbar <- ggplot2::ggproto(
                    y = c(row$ymin, row$ymin, row$ymax, row$ymax)),
         panel_params
       )
-      gap <- hachure_gap %||% (abs(box$x[2L] - box$x[1L]) * 0.15)
       grobs[[length(grobs) + 1L]] <- sketch_polygon_grob(
         x = box$x, y = box$y,
         roughness = sp$roughness, bowing = sp$bowing, n_passes = sp$n_passes,
         seed = seed_offset(sp$seed, b),
         fill_style = fill_style, hachure_angle = hachure_angle,
-        hachure_gap = max(gap, 1e-3), fill_weight = fill_weight,
+        hachure_gap = hachure_gap, fill_weight = fill_weight,
         fill_roughness = fill_roughness, fill_seed = fill_seed,
         fill_gp = gpar(col = scales::alpha(row$fill, row$alpha),
                        lineend = "round"),
@@ -198,7 +197,8 @@ GeomSketchCrossbar <- ggplot2::ggproto(
 #' @param fatten For `pointrange`, multiply the point `size` by this factor.
 #' @param width For `errorbar`/`crossbar`, the cap/box width in data units.
 #' @param fill_style,hachure_angle,hachure_gap,fill_weight Fill parameters for
-#'   the `crossbar` box.
+#'   the `crossbar` box (`hachure_gap` in device inches; `NULL` = 15% of the
+#'   box's smaller drawn side, clamped to \[0.04, 0.15\] inches).
 #' @return A `ggplot2` layer object.
 #' @family sketch-geoms
 #' @export

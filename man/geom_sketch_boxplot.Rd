@@ -51,7 +51,9 @@ until you give it a \code{fill} (the default \code{fill} is \code{NA}); set \cod
 solid box, or use e.g. \code{fill_style = "hachure"} with a \code{fill} for shaded
 boxes.}
 
-\item{hachure_angle, hachure_gap, fill_weight}{Fill parameters.}
+\item{hachure_angle, hachure_gap, fill_weight}{Fill parameters (\code{hachure_gap}
+in device inches; \code{NULL} = 15\% of the box's smaller drawn side, clamped
+to [0.04, 0.15] inches).}
 
 \item{outliers}{Draw outlier points? Default \code{TRUE}.}
 

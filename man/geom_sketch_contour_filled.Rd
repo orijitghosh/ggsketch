@@ -101,7 +101,7 @@ Default 2.}
 
 \item{hachure_angle}{Fill line angle in degrees. Default 45.}
 
-\item{hachure_gap}{Fill line gap (npc fraction). Default 0.04.}
+\item{hachure_gap}{Fill line gap in device inches. Default 0.04.}
 
 \item{fill_weight}{Stroke weight for fill lines. Default 0.5.}
 

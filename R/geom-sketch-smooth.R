@@ -58,9 +58,6 @@ GeomSketchSmooth <- ggplot2::ggproto(
         y = c(data$ymax, rev(data$ymin))
       )
       pc  <- coord$transform(poly, panel_params)
-      gap <- hachure_gap %||%
-        (0.06 * sqrt(diff(range(pc$x))^2 + diff(range(pc$y))^2))
-      gap <- max(gap, 1e-3)
 
       grobs[[length(grobs) + 1L]] <- sketch_polygon_grob(
         x             = pc$x,
@@ -71,7 +68,7 @@ GeomSketchSmooth <- ggplot2::ggproto(
         seed          = seed_offset(sp$seed, 11L),
         fill_style    = fill_style,
         hachure_angle = hachure_angle,
-        hachure_gap    = gap,
+        hachure_gap    = hachure_gap,
         fill_weight    = fill_weight,
         fill_roughness = fill_roughness,
         fill_seed      = fill_seed,

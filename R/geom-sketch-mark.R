@@ -103,7 +103,7 @@ GeomSketchMarkHull <- ggplot2::ggproto(
 #'   `"cross_hatch"`, `"zigzag"`, `"scribble"`, `"dots"`, `"dashed"`, `"stipple"`, `"pencil_shade"`, or
 #'   `"solid"`. Default `"hachure"`.
 #' @param hachure_angle Fill line angle in degrees. Default 45.
-#' @param hachure_gap Fill line gap (npc fraction). Default 0.07.
+#' @param hachure_gap Fill line gap in device inches. Default 0.07.
 #' @param fill_weight Stroke weight for fill lines. Default 0.5.
 #' @param na.rm Remove missing values silently? Default `FALSE`.
 #' @param show.legend Logical; include in legend?

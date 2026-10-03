@@ -55,7 +55,8 @@ draws the roughened confidence band.}
 
 \item{hachure_angle}{Fill line angle in degrees. Default 45.}
 
-\item{hachure_gap}{Fill line gap in npc units (\code{NULL} = 6\% of diagonal).}
+\item{hachure_gap}{Fill line gap in device inches (\code{NULL} = 15\% of the
+filled region's smaller drawn extent, clamped to [0.04, 0.15] inches).}
 
 \item{fill_weight}{Stroke weight for fill lines. Default 0.5.}
 

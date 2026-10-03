@@ -58,10 +58,7 @@ GeomSketchViolin <- ggplot2::ggproto(
     poly   <- data.frame(x = c(xl, rev(xr)), y = c(data$y, rev(data$y)))
     coords <- coord$transform(poly, panel_params)
 
-    gap <- hachure_gap %||%
-      (0.05 * sqrt(diff(range(coords$x))^2 + diff(range(coords$y))^2))
-
-    first    <- data[1L, , drop = FALSE]
+    first   <- data[1L, , drop = FALSE]
     fill_col <- scales::alpha(first$fill, first$alpha)
     out_col  <- scales::alpha(first$colour, first$alpha)
 
@@ -74,7 +71,7 @@ GeomSketchViolin <- ggplot2::ggproto(
       seed          = sp$seed,
       fill_style    = fill_style,
       hachure_angle = hachure_angle,
-      hachure_gap    = max(gap, 1e-3),
+      hachure_gap    = hachure_gap,
       fill_weight    = fill_weight,
       fill_roughness = fill_roughness,
       fill_seed      = fill_seed,

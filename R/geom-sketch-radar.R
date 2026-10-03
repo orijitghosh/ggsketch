@@ -175,16 +175,12 @@ GeomSketchRadar <- ggplot2::ggproto(
       first <- d[1L, , drop = FALSE]
       pp    <- tx(d$x, d$y)
 
-      diag <- sqrt(diff(range(pp$x))^2 + diff(range(pp$y))^2)
-      gap  <- (hachure_gap %||% (0.09 * diag))
-      gap  <- max(gap, 1e-3)
-
       grobs[[length(grobs) + 1L]] <- sketch_polygon_grob(
         x = pp$x, y = pp$y,
         roughness = sp$roughness, bowing = sp$bowing, n_passes = sp$n_passes,
         seed = seed_offset(sp$seed, gi * 53L),
         fill_style = fill_style, hachure_angle = hachure_angle,
-        hachure_gap = gap, fill_weight = fill_weight,
+        hachure_gap = hachure_gap, fill_weight = fill_weight,
         fill_gp = gpar(col = scales::alpha(first$fill, first$alpha),
                        lineend = "round"),
         outline_gp = gpar(

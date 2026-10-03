@@ -109,18 +109,12 @@ GeomSketchSfPolygon <- ggplot2::ggproto(
     rings <- Filter(function(r) length(r$x) >= 3L, rings)
     if (length(rings) == 0L) return(nullGrob())
 
-    allx <- unlist(lapply(rings, function(r) r$x))
-    ally <- unlist(lapply(rings, function(r) r$y))
-    gap  <- hachure_gap %||%
-      (0.07 * sqrt(diff(range(allx))^2 + diff(range(ally))^2))
-    gap  <- max(gap, 1e-3)
-
     sketch_band_grob(
       rings         = rings,
       roughness     = sp$roughness, bowing = sp$bowing,
       n_passes      = sp$n_passes,  seed   = sp$seed,
       fill_style    = fill_style, hachure_angle = hachure_angle,
-      hachure_gap   = gap, fill_weight = fill_weight,
+      hachure_gap   = hachure_gap, fill_weight = fill_weight,
       fill_col      = scales::alpha(first$fill, first$alpha),
       outline_gp    = gpar(
         col = scales::alpha(first$colour, first$alpha),

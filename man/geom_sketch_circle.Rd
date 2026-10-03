@@ -78,7 +78,8 @@ geom_sketch_ellipse(
 
 \item{hachure_angle}{Fill line angle in degrees. Default 45.}
 
-\item{hachure_gap}{Fill line gap (npc fraction, scaled by radius). Default 0.07.}
+\item{hachure_gap}{Fill line gap as a fraction of the shape's diameter.
+Default 0.07.}
 
 \item{fill_weight}{Stroke weight for fill lines. Default 0.5.}
 

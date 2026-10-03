@@ -104,7 +104,7 @@ GeomSketchContourFilled <- ggplot2::ggproto(
 #' @param fill_style Band fill: `"solid"` (default), `"hachure"`, or
 #'   `"cross_hatch"`. Other styles degrade to `"hachure"`.
 #' @param hachure_angle Fill line angle in degrees. Default 45.
-#' @param hachure_gap Fill line gap (npc fraction). Default 0.04.
+#' @param hachure_gap Fill line gap in device inches. Default 0.04.
 #' @param fill_weight Stroke weight for fill lines. Default 0.5.
 #' @return A `ggplot2` layer object.
 #' @family sketch-geoms

@@ -51,10 +51,6 @@ GeomSketchRibbon <- ggplot2::ggproto(
     coords <- coord$transform(poly, panel_params)
     sp     <- resolve_sketch_params(roughness, bowing, n_passes, seed)
 
-    gap <- hachure_gap %||%
-      (0.06 * sqrt(diff(range(coords$x))^2 + diff(range(coords$y))^2))
-    gap <- max(gap, 1e-3)
-
     first    <- data[1L, , drop = FALSE]
     fill_col <- scales::alpha(first$fill, first$alpha)
     out_col  <- scales::alpha(first$colour, first$alpha)
@@ -68,7 +64,7 @@ GeomSketchRibbon <- ggplot2::ggproto(
       seed          = sp$seed,
       fill_style    = fill_style,
       hachure_angle = hachure_angle,
-      hachure_gap    = gap,
+      hachure_gap    = hachure_gap,
       fill_weight    = fill_weight,
       fill_roughness = fill_roughness,
       fill_seed      = fill_seed,
@@ -104,7 +100,8 @@ GeomSketchRibbon <- ggplot2::ggproto(
 #' @param fill_style One of `"hachure"`, `"cross_hatch"`, `"zigzag"`,
 #'   `"zigzag_line"`, `"scribble"`, `"dots"`, `"dashed"`, `"stipple"`, `"pencil_shade"`, or `"solid"`. Default `"hachure"`.
 #' @param hachure_angle Fill line angle in degrees. Default 45.
-#' @param hachure_gap Fill line gap in npc units (`NULL` = 6% of diagonal).
+#' @param hachure_gap Fill line gap in device inches (`NULL` = 15% of the
+#'   filled region's smaller drawn extent, clamped to \[0.04, 0.15\] inches).
 #' @param fill_weight Stroke weight for fill lines. Default 0.5.
 #' @param na.rm Remove missing values silently? Default `FALSE`.
 #' @param show.legend Logical; include in legend?

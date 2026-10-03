@@ -97,7 +97,8 @@ layer arguments.}
 \item{width}{For \code{errorbar}/\code{crossbar}, the cap/box width in data units.}
 
 \item{fill_style, hachure_angle, hachure_gap, fill_weight}{Fill parameters for
-the \code{crossbar} box.}
+the \code{crossbar} box (\code{hachure_gap} in device inches; \code{NULL} = 15\% of the
+box's smaller drawn side, clamped to [0.04, 0.15] inches).}
 }
 \value{
 A \code{ggplot2} layer object.

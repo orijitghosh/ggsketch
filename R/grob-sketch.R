@@ -112,6 +112,28 @@ makeContent.SketchPathGrob <- function(x) {
 
 # ---- sketch_polygon_grob ----------------------------------------------------
 
+#' Default hachure pitch for a drawn shape, in device inches
+#'
+#' 15% of the shape's smaller drawn extent, clamped to \[0.04, 0.15\] inches, so
+#' both huge and sliver shapes keep a readable stroke texture. Picked at draw
+#' time from device coordinates: a pitch derived from data or npc units
+#' degenerates (a wide flat bar gets a few huge strokes escaping it, a small
+#' polygon a near-solid smear).
+#' @param x,y Vertex coordinates in inches (non-finite values are ignored).
+#' @return A single gap in inches.
+#' @noRd
+auto_hachure_gap <- function(x, y) {
+  extent <- min(diff(range(x, finite = TRUE)), diff(range(y, finite = TRUE)))
+  min(max(0.15 * extent, 0.04), 0.15)
+}
+
+#' Resolve a grob's `hachure_gap`: `NULL` picks `auto_hachure_gap()`, an
+#' explicit gap (inches) is kept, floored so a zero gap can't stall the filler.
+#' @noRd
+resolve_hachure_gap <- function(gap, x, y) {
+  if (is.null(gap)) auto_hachure_gap(x, y) else max(gap, 1e-3)
+}
+
 #' Create a sketchy polygon grob with optional hachure fill
 #'
 #' @param x,y Numeric npc \[0,1\] coordinates.
@@ -121,7 +143,7 @@ makeContent.SketchPathGrob <- function(x) {
 #' @param outline_gp `gpar()` for the rough outline stroke.
 #' @param fill_style,hachure_angle,hachure_gap,fill_weight Fill parameters
 #'   (`hachure_gap` in device inches; `NULL` picks 15% of the shape's smaller
-#'   drawn extent, clamped to \[0.04, 0.4\] inches).
+#'   drawn extent, clamped to \[0.04, 0.15\] inches).
 #' @param fill_roughness Roughness of the fill strokes. `NULL` (default) ties it
 #'   to the outline as `roughness * 0.5`; set a number to control the fill
 #'   texture independently of the outline.
@@ -244,12 +266,7 @@ makeContent.SketchPolygonGrob <- function(x) {
           list(x = gx, y = gy, col = base_col, seed = fill_base)
       }
     } else if (!is.null(x$fill_style) && x$fill_style != "solid") {
-      # Auto gap when none was given: a fraction of the shape's smaller
-      # device-space extent, clamped so both huge and sliver shapes keep a
-      # readable stroke texture. (Geometry-unit defaults degenerate: 15% of a
-      # wide flat rectangle's width is a handful of strokes escaping it.)
-      gap <- x$hachure_gap %||%
-        min(max(0.15 * min(diff(range(gx)), diff(range(gy))), 0.04), 0.4)
+      gap <- resolve_hachure_gap(x$hachure_gap, gx, gy)
       fill_segs <- sketch_fill(
         gx, gy,
         fill_style    = x$fill_style,
@@ -970,7 +987,8 @@ makeContent.SketchCalloutGrob <- function(x) {
 #' @param fill_style `"solid"` (default), `"hachure"`, `"cross_hatch"`, or
 #'   `"watercolor"` (hole-aware translucent washes).
 #' @param hachure_angle,hachure_gap,fill_weight Fill parameters (`hachure_gap`
-#'   is an npc fraction).
+#'   in device inches; `NULL` picks 15% of the region's smaller drawn extent,
+#'   clamped to \[0.04, 0.15\] inches).
 #' @param fill_col Fill colour (`NA` leaves the region empty).
 #' @param outline_gp `gpar()` for the roughened ring outlines.
 #' @param name,vp Passed to `grid::gTree()`.
@@ -1079,7 +1097,11 @@ makeContent.SketchBandGrob <- function(x) {
     segs <- sketch_fill_multi(
       rings_in,
       fill_style    = x$fill_style,
-      hachure_gap   = max(x$hachure_gap, 1e-3),
+      hachure_gap   = resolve_hachure_gap(
+        x$hachure_gap,
+        unlist(lapply(rings_in, `[[`, "x")),
+        unlist(lapply(rings_in, `[[`, "y"))
+      ),
       hachure_angle = x$hachure_angle,
       fill_weight   = x$fill_weight,
       roughness     = max(x$roughness, 0) * 0.5,

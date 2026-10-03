@@ -83,13 +83,12 @@ GeomSketchBoxplot <- ggplot2::ggproto(
     bx  <- c(row$xmin, row$xmax, row$xmax, row$xmin)
     by  <- c(row$lower, row$lower, row$upper, row$upper)
     bp  <- tx(bx, by)
-    gap <- hachure_gap %||% (abs(bp$x[2L] - bp$x[1L]) * 0.15)
     grobs[[length(grobs) + 1L]] <- sketch_polygon_grob(
       x = bp$x, y = bp$y,
       roughness = sp$roughness, bowing = sp$bowing, n_passes = sp$n_passes,
       seed = seed_offset(sp$seed, 3L),
       fill_style = fill_style, hachure_angle = hachure_angle,
-      hachure_gap = max(gap, 1e-3), fill_weight = fill_weight,
+      hachure_gap = hachure_gap, fill_weight = fill_weight,
       fill_roughness = fill_roughness, fill_seed = fill_seed,
       fill_gp = gpar(col = scales::alpha(row$fill, row$alpha), lineend = "round"),
       outline_gp = gpar(col = col, lwd = row$linewidth * ggplot2::.pt,
@@ -140,7 +139,9 @@ GeomSketchBoxplot <- ggplot2::ggproto(
 #'   until you give it a `fill` (the default `fill` is `NA`); set `fill` for a
 #'   solid box, or use e.g. `fill_style = "hachure"` with a `fill` for shaded
 #'   boxes.
-#' @param hachure_angle,hachure_gap,fill_weight Fill parameters.
+#' @param hachure_angle,hachure_gap,fill_weight Fill parameters (`hachure_gap`
+#'   in device inches; `NULL` = 15% of the box's smaller drawn side, clamped
+#'   to \[0.04, 0.15\] inches).
 #' @param outliers Draw outlier points? Default `TRUE`.
 #' @param na.rm Remove missing values silently? Default `FALSE`.
 #' @param show.legend Logical; include in legend?

@@ -51,13 +51,12 @@ GeomSketchHex <- ggplot2::ggproto(
         data.frame(x = row$x + hexC$x, y = row$y + hexC$y),
         panel_params
       )
-      gap <- hachure_gap %||% (abs(diff(range(poly$x))) * 0.2)
       sketch_polygon_grob(
         x = poly$x, y = poly$y,
         roughness = sp$roughness, bowing = sp$bowing, n_passes = sp$n_passes,
         seed = seed_offset(sp$seed, i * 37L),
         fill_style = fill_style, hachure_angle = hachure_angle,
-        hachure_gap = max(gap, 1e-3), fill_weight = fill_weight,
+        hachure_gap = hachure_gap, fill_weight = fill_weight,
         fill_roughness = fill_roughness, fill_seed = fill_seed,
         fill_gp = gpar(col = scales::alpha(row$fill, row$alpha),
                        lineend = "round"),
