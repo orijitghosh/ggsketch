@@ -100,12 +100,8 @@ sketch_style <- function(style, palette = TRUE, ...) {
 
   # ggplot2 >= 4.0 can retheme the default geom ink, so unmapped strokes read
   # on a dark ground too; earlier versions silently keep their defaults.
-  # element_geom() is resolved at run time so R CMD check against ggplot2 < 4.0
-  # (where the object does not exist) sees no static ggplot2::element_geom ref.
-  if (utils::packageVersion("ggplot2") >= "4.0.0") {
-    element_geom <- getExportedValue("ggplot2", "element_geom")
-    out <- c(out, list(ggplot2::theme(geom = element_geom(ink = spec$ink))))
-  }
+  geom_theme <- geom_ink_theme(ink = spec$ink)
+  if (!is.null(geom_theme)) out <- c(out, list(geom_theme))
 
   if (isTRUE(palette)) {
     pal  <- spec$palette

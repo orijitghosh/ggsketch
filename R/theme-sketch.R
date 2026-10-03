@@ -119,7 +119,9 @@ sketch_font_candidates <- function() {
 #' @param base_line_size Line size (default `base_size / 22`).
 #' @param base_rect_size Rect size (default `base_size / 22`).
 #' @param dark If `TRUE`, use the dark "chalkboard" preset. Default `FALSE`
-#'   (light "paper" preset).
+#'   (light "paper" preset). On ggplot2 >= 4.0 the geoms' default ink switches
+#'   to a light colour too, so marks without a mapped or set colour stay
+#'   visible.
 #' @param rough_frame If `TRUE`, draw the *frame* itself hand-drawn: the major
 #'   gridlines, panel border, axis ticks, facet strip backgrounds, and the
 #'   continuous-scale colourbar frame and ticks become roughened sketch grobs
@@ -131,8 +133,9 @@ sketch_font_candidates <- function() {
 #'   (`"none"` (default), `"notebook"`, `"graph"`, `"dotted"`, `"aged"`,
 #'   `"blueprint"`, `"chalkboard"`, `"kraft"`). A non-`"none"` paper paints a
 #'   simulated texture as the panel background, recolours the plot ground and
-#'   text to suit it (light text on the dark blueprint / chalkboard grounds), and
-#'   suppresses the default gridlines where the paper supplies its own ruling.
+#'   text to suit it (light text on the dark blueprint / chalkboard grounds, and
+#'   on ggplot2 >= 4.0 light default geom ink as well), and suppresses the
+#'   default gridlines where the paper supplies its own ruling.
 #' @param seed Integer seed for the rough frame, for reproducible wobble. `NULL`
 #'   uses `getOption("ggsketch.seed", 1L)`.
 #' @return A `ggplot2::theme` object.
@@ -281,6 +284,16 @@ theme_sketch <- function(base_size      = 11,
       legend.title      = ggplot2::element_text(colour = ink)
     )
   }
+
+  # On a dark ground the geoms' default ink flips light too (ggplot2 >= 4.0),
+  # so unmapped marks don't vanish into the background.
+  psp <- if (!identical(paper, "none")) paper_spec(paper)
+  geom_theme <- if (isTRUE(psp$dark_ground)) {
+    geom_ink_theme(ink = psp$ink, paper = psp$ground)
+  } else if (dark && is.null(psp)) {
+    geom_ink_theme(ink = pal$ink, paper = pal$paper)
+  }
+  if (!is.null(geom_theme)) t <- t + geom_theme
 
   t
 }

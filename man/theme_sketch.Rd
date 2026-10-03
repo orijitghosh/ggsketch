@@ -33,7 +33,9 @@ name.}
 \item{base_rect_size}{Rect size (default \code{base_size / 22}).}
 
 \item{dark}{If \code{TRUE}, use the dark "chalkboard" preset. Default \code{FALSE}
-(light "paper" preset).}
+(light "paper" preset). On ggplot2 >= 4.0 the geoms' default ink switches
+to a light colour too, so marks without a mapped or set colour stay
+visible.}
 
 \item{rough_frame}{If \code{TRUE}, draw the \emph{frame} itself hand-drawn: the major
 gridlines, panel border, axis ticks, facet strip backgrounds, and the
@@ -48,8 +50,9 @@ matches the marks. Default \code{FALSE}.}
 (\code{"none"} (default), \code{"notebook"}, \code{"graph"}, \code{"dotted"}, \code{"aged"},
 \code{"blueprint"}, \code{"chalkboard"}, \code{"kraft"}). A non-\code{"none"} paper paints a
 simulated texture as the panel background, recolours the plot ground and
-text to suit it (light text on the dark blueprint / chalkboard grounds), and
-suppresses the default gridlines where the paper supplies its own ruling.}
+text to suit it (light text on the dark blueprint / chalkboard grounds, and
+on ggplot2 >= 4.0 light default geom ink as well), and suppresses the
+default gridlines where the paper supplies its own ruling.}
 
 \item{seed}{Integer seed for the rough frame, for reproducible wobble. \code{NULL}
 uses \code{getOption("ggsketch.seed", 1L)}.}

@@ -1,5 +1,15 @@
 # ggsketch (development version)
 
+* **Sketch geoms follow the theme's ink and paper (ggplot2 >= 4.0).** The
+  geoms' default colours and fills now read the theme's `element_geom()` ink
+  and paper, as ggplot2's own geoms do. So `sketch_style("chalkboard")`,
+  `sketch_style("blueprint")`, `theme_sketch(dark = TRUE)`, and the dark
+  `theme_sketch(paper = )` grounds draw unmapped marks in a light ink instead
+  of black on a dark ground, and `theme(geom = element_geom(ink = ))` restyles
+  sketch layers too. Under the default theme every default resolves to the
+  same colour as before, so existing plots are unchanged; on ggplot2 3.5 the
+  fixed defaults are kept.
+
 # ggsketch 2.0.0
 
 The 2.0 series turns ggsketch from a *line style* into a *drawing-medium*

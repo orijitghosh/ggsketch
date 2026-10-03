@@ -55,6 +55,8 @@ test_that("geom_sketch_boxplot looks right", {
 })
 
 test_that("dark theme preset looks right", {
+  # The dark preset's light default ink needs ggplot2 >= 4.0 theme defaults.
+  skip_if(utils::packageVersion("ggplot2") < "4.0.0")
   p <- ggplot2::ggplot(bars3, ggplot2::aes(x, y)) +
     geom_sketch_col(fill = "#7BAFD4", seed = 1L) + theme_sketch(dark = TRUE)
   expect_doppelganger_sketch("col-dark", p)
