@@ -15,6 +15,26 @@ within_seed <- function(seed, expr) {
   withr::with_seed(as.integer(seed), expr)
 }
 
+#' Evaluate `f(k)` in its own seeded stream for every seed in `seeds`
+#'
+#' The batch form of `within_seed()`: the same as
+#' `lapply(seq_along(seeds), function(k) within_seed(seeds[[k]], f(k)))`, but
+#' the caller's RNG state is saved and restored once for the whole batch rather
+#' than once per stream, which is most of the cost when the streams are short.
+#'
+#' @param seeds Integer seeds, one per stream.
+#' @param f Function of the stream index `k`.
+#' @return List of `f(k)` results.
+#' @noRd
+within_seeds <- function(seeds, f) {
+  withr::with_preserve_seed(
+    lapply(seq_along(seeds), function(k) {
+      set.seed(as.integer(seeds[[k]]))
+      f(k)
+    })
+  )
+}
+
 #' Resolve a user-facing seed to a concrete integer
 #'
 #' If `seed` is `NULL` or `NA`, falls back to `getOption("ggsketch.seed", 1L)`.

@@ -16,6 +16,20 @@ index_gpar <- function(gp, i) {
   do.call(grid::gpar, parts)
 }
 
+# The batched form of index_gpar(): shape i's value of every per-shape
+# component (recycled the same way), repeated for each of its `each` strokes,
+# so a single polylineGrob(id = ) can draw what used to be one grob per stroke.
+#' @noRd
+stroke_gpar <- function(gp, n, each = 1L) {
+  parts <- unclass(gp)
+  if (length(parts) == 0L) return(gp)
+  parts <- lapply(parts, function(v) {
+    if (length(v) > 1L) rep(v[((seq_len(n) - 1L) %% length(v)) + 1L], each = each)
+    else v
+  })
+  do.call(grid::gpar, parts)
+}
+
 # ---- sketch_path_grob -------------------------------------------------------
 
 #' Create a sketchy path grob
@@ -412,8 +426,18 @@ makeContent.SketchEllipseGrob <- function(x) {
               !do_water
   do_solid <- identical(x$fill_style, "solid")
 
-  for (i in seq_len(n)) {
-    if (rx[i] <= 0 || ry[i] <= 0) next
+  # Every outline in one batch up front (also each solid fill's boundary).
+  keep    <- which(rx > 0 & ry > 0)
+  strokes <- rough_ellipses(
+    cx[keep], cy[keep], rx[keep], ry[keep],
+    roughness = pmax(rough_[keep], 0), n_passes = x$n_passes,
+    seed = seed_offset(seed_offset(x$seed, keep * 71L), 2000L)
+  )
+  shape_of <- (strokes$id - 1L) %/% max(x$n_passes, 1L) + 1L
+  by_shape <- split(seq_along(strokes$id), factor(shape_of, seq_along(keep)))
+
+  for (j in seq_along(keep)) {
+    i      <- keep[j]
     s_base <- seed_offset(x$seed, i * 71L)
     outline_gp_i <- index_gpar(x$outline_gp, i)  # per-shape colour (maps per row)
     fill_gp_i    <- index_gpar(x$fill_gp, i)
@@ -427,13 +451,7 @@ makeContent.SketchEllipseGrob <- function(x) {
     fill_base  <- if (is.null(x$fill_seed)) s_base
                   else seed_offset(resolve_seed(x$fill_seed), i * 71L)
 
-    # Roughened outline (also the solid-fill boundary). Computed first; explicit
-    # seed offsets keep the RNG stream independent of draw order.
-    passes <- rough_ellipse(
-      cx = cx[i], cy = cy[i], rx = rx[i], ry = ry[i],
-      roughness = rough_i, n_passes = x$n_passes,
-      seed = seed_offset(s_base, 2000L)
-    )
+    ix <- by_shape[[j]]   # this shape's outline vertices, all passes
 
     # --- fill ---
     if (do_water) {
@@ -480,29 +498,31 @@ makeContent.SketchEllipseGrob <- function(x) {
       )
       fill_gp_seg     <- fill_gp_i
       fill_gp_seg$lwd <- x$fill_weight * ggplot2::.pt
-      for (seg in segs) {
+      if (length(segs)) {
         children[[length(children) + 1L]] <- polylineGrob(
-          x = unit(seg[, "x"], "inches"), y = unit(seg[, "y"], "inches"),
+          x  = unit(unlist(lapply(segs, function(s) s[, "x"])), "inches"),
+          y  = unit(unlist(lapply(segs, function(s) s[, "y"])), "inches"),
+          id = rep(seq_along(segs), vapply(segs, nrow, integer(1L))),
           gp = fill_gp_seg
         )
       }
     } else if (do_solid) {
       # paint the roughened boundary with the fill colour (skip when fill is NA)
       solid_col <- fill_gp_i$col
-      if (length(solid_col) && !is.na(solid_col)) {
-        fp <- passes[[1L]]
+      if (length(solid_col) && !is.na(solid_col) && length(ix)) {
+        fp <- ix[strokes$id[ix] == strokes$id[ix[1L]]]
         children[[length(children) + 1L]] <- polygonGrob(
-          x = unit(fp[, "x"], "inches"), y = unit(fp[, "y"], "inches"),
+          x = unit(strokes$x[fp], "inches"), y = unit(strokes$y[fp], "inches"),
           gp = gpar(fill = solid_col, col = NA)
         )
       }
     }
 
-    # --- roughened outline ---
-    for (pass in passes) {
+    # --- roughened outline: this shape's passes in one grob ---
+    if (length(ix)) {
       children[[length(children) + 1L]] <- polylineGrob(
-        x = unit(pass[, "x"], "inches"), y = unit(pass[, "y"], "inches"),
-        gp = outline_gp_i
+        x  = unit(strokes$x[ix], "inches"), y = unit(strokes$y[ix], "inches"),
+        id = strokes$id[ix], gp = outline_gp_i
       )
     }
   }

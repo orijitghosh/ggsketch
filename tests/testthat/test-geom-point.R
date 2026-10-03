@@ -44,10 +44,11 @@ test_that("per-point colours reach the grob (continuous scale, one group)", {
     gp = grid::gpar(col = built$colour)
   )
   resolved <- grid::makeContent(pg)
-  cols <- unlist(lapply(resolved$children, function(ch) {
-    unlist(lapply(ch$children, function(g) g$gp$col))
-  }))
+  expect_length(resolved$children, 1L)
+  cols <- resolved$children[[1L]]$gp$col
   expect_gt(length(unique(cols)), 1L)
+  # one colour per stroke: each point's two passes in that point's colour
+  expect_identical(cols, rep(built$colour, each = 2L))
 })
 
 test_that("roughness is a mappable aesthetic on points", {
@@ -65,11 +66,7 @@ test_that("roughness is a mappable aesthetic on points", {
   # distinct vertices than wobbly (z=3) ones. Compare two single-point grobs.
   smooth <- grid::makeContent(sketch_point_grob(0.5, 0.5, size = 6, roughness = 0, seed = 1L))
   wobbly <- grid::makeContent(sketch_point_grob(0.5, 0.5, size = 6, roughness = 3, seed = 1L))
-  span <- function(g) {
-    xs <- unlist(lapply(g$children, function(ch)
-      unlist(lapply(ch$children, function(p) as.numeric(p$x)))))
-    diff(range(xs))
-  }
+  span <- function(g) diff(range(as.numeric(g$children[[1L]]$x)))
   expect_gt(span(wobbly), span(smooth))
 })
 
@@ -116,4 +113,27 @@ test_that("facet_grid composition works with geom_sketch_point (AC-2)", {
     dev.off()
     unlink(tmp)
   })
+})
+
+test_that("points draw as one polyline, point by point, pass by pass", {
+  pg <- sketch_point_grob(c(0.2, 0.5, 0.8), c(0.5, 0.5, 0.5), size = 3,
+                          n_passes = 2L, seed = 1L,
+                          gp = grid::gpar(col = c("red", "green", "blue"),
+                                          lwd = 1.5))
+  kids <- grid::makeContent(pg)$children
+  expect_length(kids, 1L)
+  expect_s3_class(kids[[1L]], "polyline")
+  ids <- kids[[1L]]$id
+  expect_identical(unique(ids), 1:6)
+  # data order is draw order: stroke ids rise with x
+  centre <- tapply(as.numeric(kids[[1L]]$x), ids, mean)
+  expect_true(all(diff(centre[c(1, 3, 5)]) > 0))
+  expect_identical(kids[[1L]]$gp$col, rep(c("red", "green", "blue"), each = 2L))
+  expect_identical(kids[[1L]]$gp$lwd, 1.5)
+})
+
+test_that("stroke_gpar repeats per-shape values for each stroke", {
+  gp <- stroke_gpar(grid::gpar(col = c("a", "b"), lwd = 2), 3L, each = 2L)
+  expect_identical(gp$col, c("a", "a", "b", "b", "a", "a"))
+  expect_identical(gp$lwd, 2)
 })

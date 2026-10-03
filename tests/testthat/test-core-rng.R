@@ -41,3 +41,13 @@ test_that("seed_offset() stays within safe integer range", {
   s <- seed_offset(2147483640L, 100L)
   expect_true(s >= 0L && s <= 2147483647L)
 })
+
+test_that("within_seeds() matches within_seed() per stream and restores the seed", {
+  set.seed(7L)
+  before <- .Random.seed
+  batch  <- within_seeds(c(3L, 11L, 3L), function(k) runif(k + 2L))
+  expect_identical(.Random.seed, before)
+  expect_identical(batch, list(within_seed(3L, runif(3L)),
+                               within_seed(11L, runif(4L)),
+                               within_seed(3L, runif(5L))))
+})

@@ -24,6 +24,14 @@
   unchanged. An explicit `hachure_gap` was already drawn in inches and still
   is; the docs that called it an npc fraction are corrected. Hatched
   `geom_sketch_sf()` maps render about twice as fast at half the SVG size.
+* **Much faster sketch points.** `geom_sketch_point()` now roughens every
+  point in one batch and draws them all as a single polyline grob instead of a
+  grob tree per point, so a 5,000-point scatter renders roughly 8-15 times
+  faster (well under a second to SVG, from 6-7 seconds). Every geom that draws
+  sketch points benefits (pointrange, lollipop, dumbbell, slope, network
+  nodes, boxplot outliers, legend keys), and `geom_sketch_circle()` batches its
+  outlines the same way. The drawn geometry is unchanged, bit for bit, for a
+  given seed.
 
 # ggsketch 2.0.0
 

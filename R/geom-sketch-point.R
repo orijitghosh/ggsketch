@@ -33,7 +33,8 @@ sketch_point_grob <- function(x, y,
 #' @method makeContent SketchPointGrob
 #' @export
 makeContent.SketchPointGrob <- function(x) {
-  if (length(x$x) == 0L) {
+  n <- length(x$x)
+  if (n == 0L || x$n_passes < 1L) {
     return(setChildren(x, gList(nullGrob())))
   }
 
@@ -44,36 +45,24 @@ makeContent.SketchPointGrob <- function(x) {
   # Size: ggplot2 uses mm units; 1 mm approx 0.0394 inches
   # Default size 1.5 pt -> radius approx 0.01 inches
   sizes_in <- as.numeric(x$size) * 0.0394 / 2  # radius in inches
-  rough    <- as.numeric(x$roughness)          # may be per-point (aes mappable)
-
-  children <- vector("list", length(xi))
-
-  for (i in seq_along(xi)) {
-    r   <- max(sizes_in[min(i, length(sizes_in))], 0.002)
-    r_i <- max(rough[[((i - 1L) %% length(rough)) + 1L]], 0)
-    s_i <- seed_offset(x$seed, i * 53L)
-    gp_i <- index_gpar(x$gp, i)  # per-point colour/lwd (aesthetics map per row)
-    passes <- rough_ellipse(
-      cx = xi[i], cy = yi[i],
-      rx = r, ry = r,
-      roughness = r_i,
-      n_passes  = x$n_passes,
-      seed      = s_i
-    )
-
-    pass_grobs <- lapply(passes, function(p) {
-      polylineGrob(
-        x  = unit(p[, "x"], "inches"),
-        y  = unit(p[, "y"], "inches"),
-        gp = gp_i
-      )
-    })
-    children[[i]] <- do.call(gList, pass_grobs)
+  r <- if (length(sizes_in)) {
+    pmax(sizes_in[pmin(seq_len(n), length(sizes_in))], 0.002)
+  } else {
+    rep(0.002, n)
   }
+  rough <- pmax(rep_len(as.numeric(x$roughness), n), 0)  # per-point (mappable)
 
-  setChildren(x, do.call(gList, lapply(children, function(g) {
-    gTree(children = g)
-  })))
+  # Every point's passes in one polyline grob, point by point so overlapping
+  # points stack in data order; each stroke takes its point's colour/lwd.
+  strokes <- rough_ellipses(xi, yi, r, r, roughness = rough,
+                            n_passes = x$n_passes,
+                            seed = seed_offset(x$seed, seq_len(n) * 53L))
+  setChildren(x, gList(polylineGrob(
+    x  = unit(strokes$x, "inches"),
+    y  = unit(strokes$y, "inches"),
+    id = strokes$id,
+    gp = stroke_gpar(x$gp, n, each = x$n_passes)
+  )))
 }
 
 # ---- GeomSketchPoint --------------------------------------------------------
