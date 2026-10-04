@@ -96,6 +96,64 @@ ggplot(mtcars, aes(wt, mpg)) +
   theme_sketch(paper = "blueprint")
 ```
 
+A yellow legal pad, with its double red margin, and a ruled index card, whose
+blue rules start below a red header rule:
+
+```{r paper-legal-pad}
+ggplot(sales, aes(product, units)) +
+  geom_sketch_col(fill = "#7BAFD4", seed = 1L) +
+  labs(title = "paper = \"legal_pad\"", x = NULL) +
+  theme_sketch(paper = "legal_pad")
+```
+
+```{r paper-index-card}
+ggplot(mtcars, aes(wt, mpg)) +
+  geom_sketch_point(seed = 1L) +
+  labs(title = "paper = \"index_card\"") +
+  theme_sketch(paper = "index_card")
+```
+
+The whiteboard has no ruling, so the theme keeps a faint grid; its faint grey
+streaks are where earlier marker was wiped off.
+
+```{r paper-whiteboard}
+ggplot(sales, aes(product, units)) +
+  geom_sketch_col(fill = "#E07B1A", seed = 1L) +
+  labs(title = "paper = \"whiteboard\"", x = NULL) +
+  theme_sketch(paper = "whiteboard")
+```
+
+## Style presets
+
+`sketch_style()` adds a paper, a palette that suits it and the default ink in
+one go. `sketch_styles()` lists the presets: notebook, chalkboard, blueprint,
+field notes, graphite and whiteboard. Line geoms look best with the medium
+that matches the surface, such as chalk on the chalkboard or marker on the
+whiteboard.
+
+```{r style-whiteboard}
+temps <- data.frame(
+  month = rep(1:12, 3),
+  city  = rep(c("Oslo", "Rome", "Cairo"), each = 12),
+  temp  = c(-4, -4, 0, 5, 11, 15, 17, 16, 11, 6, 1, -3,
+            8, 9, 11, 14, 18, 22, 25, 25, 21, 17, 12, 9,
+            14, 15, 18, 22, 25, 27, 28, 28, 26, 23, 19, 15)
+)
+ggplot(temps, aes(month, temp, colour = city)) +
+  geom_sketch_line(medium = "marker", seed = 1L) +
+  scale_x_continuous(breaks = c(1, 4, 7, 10)) +
+  labs(title = "sketch_style(\"whiteboard\")", y = "Temperature (C)") +
+  sketch_style("whiteboard")
+```
+
+```{r style-chalkboard}
+ggplot(temps, aes(month, temp, colour = city)) +
+  geom_sketch_line(medium = "chalk", seed = 1L) +
+  scale_x_continuous(breaks = c(1, 4, 7, 10)) +
+  labs(title = "sketch_style(\"chalkboard\")", y = "Temperature (C)") +
+  sketch_style("chalkboard")
+```
+
 For finer control, drop a paper onto any single theme element with
 `element_sketch_paper()`:
 

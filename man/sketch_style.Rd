@@ -33,6 +33,8 @@ single object to add to a plot: \code{p + sketch_style("chalkboard")}. Styles:
 \item \code{"field_notes"} -- kraft expedition journal in sepia and olive.
 \item \code{"graphite"} -- plain ground, grey pencil tones; pair with
 \code{medium = "pencil"}.
+\item \code{"whiteboard"} -- dry-erase marker colours on a whiteboard; pair the
+line geoms with \code{medium = "marker"}.
 }
 }
 \examples{

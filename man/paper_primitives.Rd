@@ -11,13 +11,14 @@ paper_primitives(kind, width_in = 6, height_in = 4, seed = NULL)
 
 \item{width_in, height_in}{Panel size in inches (sets the ruling pitch).}
 
-\item{seed}{Integer seed (for aged blotches).}
+\item{seed}{Integer seed (for aged blotches and whiteboard ghosts).}
 }
 \value{
 A list with \code{ground} (fill colour) and zero or more of \code{segs} (a list
 of homogeneous line groups, each \code{list(x0, y0, x1, y1, colour, lwd)}),
 \code{dots} (\code{list(x, y, r_in, colour)}), and \code{blotches} (a list of
-\code{list(x, y, fill)} polygons), or \code{NULL} for \code{"none"}.
+\code{list(x, y, fill)} polygons: aged stains or whiteboard ghosts), or \code{NULL}
+for \code{"none"}.
 }
 \description{
 Turns a \code{\link[=paper_spec]{paper_spec()}} into draw-ready primitives in npc coordinates, spaced

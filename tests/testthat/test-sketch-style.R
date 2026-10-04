@@ -4,7 +4,7 @@ test_that("sketch_styles lists the presets", {
   s <- sketch_styles()
   expect_true(is.character(s))
   expect_true(all(c("notebook", "chalkboard", "blueprint", "field_notes",
-                    "graphite") %in% s))
+                    "graphite", "whiteboard") %in% s))
 })
 
 test_that("every style has a complete spec with a valid paper", {

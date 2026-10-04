@@ -18,8 +18,8 @@ to feather its edges (the \code{grain} argument of \code{\link[=watercolor_wash]
 grounds wick little; rough grounds (aged, kraft) wick a lot. Smooth, machine
 papers (notebook / graph / dotted) sit low; the textured grounds climb toward
 \enumerate{
-\item \code{theme_sketch(paper = )} reads this so washes drawn on a paper pick up its
-tooth automatically.
+\item A whiteboard does not wick at all. \code{theme_sketch(paper = )} reads this so
+washes drawn on a paper pick up its tooth automatically.
 }
 }
 \examples{

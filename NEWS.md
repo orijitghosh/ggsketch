@@ -113,6 +113,13 @@
   so the tooltip shows anywhere inside a hatched bar, not only on its lines.
   On any other device the layers draw exactly as the sketch geoms do. ggiraph
   is a suggested package.
+* **Three more paper grounds.** `theme_sketch(paper = )` and
+  `element_sketch_paper()` take `"legal_pad"` (a canary pad with wide blue
+  rules and a double red margin), `"index_card"` (a white card with a red
+  header rule and blue rules below it) and `"whiteboard"` (a cool white board
+  with faint streaks of wiped-off marker, and no tooth for washes to feather
+  into). A new `sketch_style("whiteboard")` pairs the board with dry-erase
+  marker colours; draw the lines with `medium = "marker"` to match.
 
 # ggsketch 2.0.0
 

@@ -131,9 +131,9 @@ sketch_font_candidates <- function() {
 #'   `rough_frame = TRUE`). Default 0.5.
 #' @param paper Paper ground drawn behind the data: one of [sketch_papers()]
 #'   (`"none"` (default), `"notebook"`, `"graph"`, `"dotted"`, `"aged"`,
-#'   `"blueprint"`, `"chalkboard"`, `"kraft"`). A non-`"none"` paper paints a
-#'   simulated texture as the panel background, recolours the plot ground and
-#'   text to suit it (light text on the dark blueprint / chalkboard grounds, and
+#'   `"blueprint"`, `"chalkboard"`, `"kraft"`, `"legal_pad"`, `"index_card"`,
+#'   `"whiteboard"`). A non-`"none"` paper paints a simulated texture as the
+#'   panel background, recolours the plot ground and text to suit it (light text on the dark blueprint / chalkboard grounds, and
 #'   on ggplot2 >= 4.0 light default geom ink as well), and suppresses the
 #'   default gridlines where the paper supplies its own ruling.
 #' @param seed Integer seed for the rough frame, for reproducible wobble. `NULL`

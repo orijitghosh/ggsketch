@@ -63,4 +63,9 @@ test_that("paper grounds look right", {
   vd("paper-kraft", ggplot(mpg, aes(class)) +
        geom_sketch_bar(fill = "#7BAFD4", seed = 1L) +
        theme_sketch(paper = "kraft"))
+  for (k in c("legal_pad", "index_card", "whiteboard")) {
+    vd(paste0("paper-", gsub("_", "-", k)), ggplot(mtcars, aes(wt, mpg)) +
+         geom_sketch_point(seed = 1L) +
+         theme_sketch(paper = k, seed = 1L))
+  }
 })

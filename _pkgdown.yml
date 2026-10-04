@@ -205,7 +205,8 @@ reference:
   - title: Paper & ground
     desc: >
       Drawing surfaces for `theme_sketch(paper = )` — ruled, gridded, aged,
-      blueprint, chalkboard and kraft grounds rendered as vector textures.
+      blueprint, chalkboard, kraft, legal pad, index card and whiteboard
+      grounds rendered as vector textures.
     contents:
       - sketch_papers
       - paper_grain
@@ -213,7 +214,7 @@ reference:
   - title: Style presets
     desc: >
       One-call looks — paper, palette and default ink bundled per style
-      (notebook, chalkboard, blueprint, field notes, graphite).
+      (notebook, chalkboard, blueprint, field notes, graphite, whiteboard).
     contents:
       - sketch_style
       - sketch_styles

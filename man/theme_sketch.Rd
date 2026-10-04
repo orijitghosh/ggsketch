@@ -48,9 +48,9 @@ matches the marks. Default \code{FALSE}.}
 
 \item{paper}{Paper ground drawn behind the data: one of \code{\link[=sketch_papers]{sketch_papers()}}
 (\code{"none"} (default), \code{"notebook"}, \code{"graph"}, \code{"dotted"}, \code{"aged"},
-\code{"blueprint"}, \code{"chalkboard"}, \code{"kraft"}). A non-\code{"none"} paper paints a
-simulated texture as the panel background, recolours the plot ground and
-text to suit it (light text on the dark blueprint / chalkboard grounds, and
+\code{"blueprint"}, \code{"chalkboard"}, \code{"kraft"}, \code{"legal_pad"}, \code{"index_card"},
+\code{"whiteboard"}). A non-\code{"none"} paper paints a simulated texture as the
+panel background, recolours the plot ground and text to suit it (light text on the dark blueprint / chalkboard grounds, and
 on ggplot2 >= 4.0 light default geom ink as well), and suppresses the
 default gridlines where the paper supplies its own ruling.}
 

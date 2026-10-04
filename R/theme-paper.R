@@ -1,15 +1,16 @@
 # Layer 2/3 - paper ground theme element (v2)
 # element_sketch_paper() is a panel-background element that paints a simulated
-# paper ground (ruled / graph / dotted / aged / blueprint / chalkboard / kraft)
-# behind the data. Like the other sketch elements it prepends an
+# paper ground (ruled / graph / dotted / aged / blueprint / chalkboard / kraft /
+# legal pad / index card / whiteboard) behind the data. Like the other sketch elements it prepends an
 # "element_sketch_*" S3 class and supplies an element_grob method; the ruling is
 # spaced in physical inches measured from the live panel viewport.
 
 #' Paper-ground theme element
 #'
 #' A panel-background element that paints a simulated paper texture behind the
-#' data: ruled notebook lines, a graph grid, a dot grid, aged blotches, or a
-#' blueprint / chalkboard / kraft ground. Use it as `panel.background` in
+#' data: ruled notebook lines, a graph grid, a dot grid, aged blotches, a
+#' blueprint / chalkboard / kraft ground, a yellow legal pad, a ruled index
+#' card, or a whiteboard with faint ghosts of wiped-off marker. Use it as `panel.background` in
 #' [ggplot2::theme()], or -- more simply -- via `theme_sketch(paper = )`.
 #' Everything is drawn as vector primitives, so it reproduces on every device.
 #'

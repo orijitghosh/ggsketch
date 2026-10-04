@@ -7,7 +7,8 @@ test_that("sketch_papers lists the grounds with none first", {
   p <- sketch_papers()
   expect_identical(p[1L], "none")
   expect_true(all(c("notebook", "graph", "dotted", "aged",
-                    "blueprint", "chalkboard", "kraft") %in% p))
+                    "blueprint", "chalkboard", "kraft", "legal_pad",
+                    "index_card", "whiteboard") %in% p))
 })
 
 test_that("check_paper rejects unknown grounds", {
@@ -57,10 +58,66 @@ test_that("paper_primitives returns the right primitives per kind", {
 
 test_that("paper_primitives is reproducible and leaves .Random.seed alone", {
   set.seed(3L); before <- .Random.seed
-  a <- paper_primitives("aged", 6, 4, seed = 9L)
-  b <- paper_primitives("aged", 6, 4, seed = 9L)
-  expect_identical(a, b)
+  for (k in c("aged", "whiteboard")) {
+    a <- paper_primitives(k, 6, 4, seed = 9L)
+    b <- paper_primitives(k, 6, 4, seed = 9L)
+    expect_identical(a, b, info = k)
+    expect_false(identical(a, paper_primitives(k, 6, 4, seed = 10L)), info = k)
+  }
   expect_identical(.Random.seed, before)
+})
+
+test_that("the notebook keeps one margin rule", {
+  nb <- paper_primitives("notebook", 6, 4)
+  margin <- nb$segs[[2L]]
+  expect_equal(margin$x0, paper_spec("notebook")$margin$x)
+  expect_equal(margin$y0, 0)
+})
+
+test_that("the legal pad has wide rules and a double margin", {
+  spec <- paper_spec("legal_pad")
+  lp <- paper_primitives("legal_pad", 6, 4)
+  rules <- lp$segs[[1L]]
+  expect_equal(diff(rev(rules$y0)) * 4, rep(spec$rule$spacing_in,
+                                            length(rules$y0) - 1L))
+  margin <- lp$segs[[2L]]
+  expect_equal(margin$x0, spec$margin$x + c(0, spec$margin$double_in / 6))
+  expect_identical(margin$colour, spec$margin$colour)
+})
+
+test_that("the index card rules start below its header rule", {
+  spec <- paper_spec("index_card")
+  ic <- paper_primitives("index_card", 5, 3)
+  rules  <- ic$segs[[1L]]
+  header <- ic$segs[[2L]]
+  expect_identical(header$colour, spec$header$colour)
+  expect_equal(header$y0, 1 - spec$header$top_in / 3)
+  # Blue rules sit one, two, ... spacings below the header, none above it.
+  from_top <- (1 - rules$y0) * 3
+  expect_equal(from_top, spec$header$top_in +
+                 seq_along(from_top) * spec$rule$spacing_in)
+  expect_true(all(rules$y0 < header$y0))
+
+  # A panel shorter than the header gap gets neither.
+  expect_length(paper_primitives("index_card", 5, 0.3)$segs, 0L)
+})
+
+test_that("the whiteboard draws faint ghost streaks and no ruling", {
+  wb <- paper_primitives("whiteboard", 6, 4, seed = 1L)
+  expect_length(wb$segs, 0L)
+  expect_null(wb$dots)
+  expect_length(wb$blotches, paper_spec("whiteboard")$ghosts$n)
+  alpha <- vapply(wb$blotches, function(b) grDevices::col2rgb(b$fill,
+                                                              alpha = TRUE)[4L],
+                  numeric(1L)) / 255
+  expect_true(all(alpha > 0 & alpha < 0.1))
+  expect_identical(paper_grain("whiteboard"), 0)
+
+  # With no ruling of its own, the theme keeps a faint major grid.
+  th <- theme_sketch(paper = "whiteboard")
+  expect_s3_class(th$panel.grid.major, "element_line")
+  expect_s3_class(theme_sketch(paper = "legal_pad")$panel.grid.major,
+                  "element_blank")
 })
 
 # ---- element_sketch_paper ---------------------------------------------------

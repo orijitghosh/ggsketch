@@ -20,8 +20,9 @@ A ggplot2 theme element carrying an \code{element_sketch_paper} subclass.
 }
 \description{
 A panel-background element that paints a simulated paper texture behind the
-data: ruled notebook lines, a graph grid, a dot grid, aged blotches, or a
-blueprint / chalkboard / kraft ground. Use it as \code{panel.background} in
+data: ruled notebook lines, a graph grid, a dot grid, aged blotches, a
+blueprint / chalkboard / kraft ground, a yellow legal pad, a ruled index
+card, or a whiteboard with faint ghosts of wiped-off marker. Use it as \code{panel.background} in
 \code{\link[ggplot2:theme]{ggplot2::theme()}}, or -- more simply -- via \code{theme_sketch(paper = )}.
 Everything is drawn as vector primitives, so it reproduces on every device.
 }

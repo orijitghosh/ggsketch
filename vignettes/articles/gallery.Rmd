@@ -1565,7 +1565,7 @@ ggplot(mpg, aes(class, hwy, fill = class)) +
 
 `theme_sketch(paper = )` draws the panel on a textured ground —
 `sketch_papers()` lists them (notebook, graph, dotted, aged, blueprint,
-chalkboard, kraft). Dark grounds flip the text light automatically, and on
+chalkboard, kraft, legal pad, index card, whiteboard). Dark grounds flip the text light automatically, and on
 ggplot2 4.0 or later the geoms' default ink too.
 
 ```{r paper-list}
@@ -1584,6 +1584,27 @@ ggplot(mtcars, aes(wt, mpg)) +
   geom_sketch_point(seed = 1L) +
   labs(title = "Blueprint ground") +
   theme_sketch(paper = "blueprint")
+```
+
+```{r paper-legal-pad}
+ggplot(sales, aes(product, units)) +
+  geom_sketch_col(fill = "#7BAFD4", seed = 1L) +
+  labs(title = "Legal pad", x = NULL) +
+  theme_sketch(paper = "legal_pad")
+```
+
+```{r paper-index-card}
+ggplot(mtcars, aes(wt, mpg)) +
+  geom_sketch_point(seed = 1L) +
+  labs(title = "Index card") +
+  theme_sketch(paper = "index_card")
+```
+
+```{r paper-whiteboard}
+ggplot(sales, aes(product, units, fill = product)) +
+  geom_sketch_col(seed = 1L, show.legend = FALSE) +
+  labs(title = "Whiteboard", x = NULL) +
+  sketch_style("whiteboard")
 ```
 
 You can also drop a paper onto any theme via `element_sketch_paper()`:

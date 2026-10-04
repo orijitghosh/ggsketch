@@ -13,7 +13,8 @@
 #' @examples
 #' sketch_styles()
 sketch_styles <- function() {
-  c("notebook", "chalkboard", "blueprint", "field_notes", "graphite")
+  c("notebook", "chalkboard", "blueprint", "field_notes", "graphite",
+    "whiteboard")
 }
 
 # Recipe for each style: the paper ground, a qualitative palette tuned to it,
@@ -48,6 +49,12 @@ style_spec <- function(style) {
     graphite = list(
       paper = "none", ink = "#3a3a3a",
       palette = c("#3a3a3a", "#6f6f6f", "#545454", "#8f8f8f", "#262626")
+    ),
+    # Dry-erase markers on a whiteboard. Pair with medium = "marker".
+    whiteboard = list(
+      paper = "whiteboard", ink = "#22272e",
+      palette = c("#22272e", "#1f5fbf", "#d1342f", "#1f8a4c",
+                  "#6b3fa0", "#e07b1a")
     )
   )
 }
@@ -65,6 +72,8 @@ style_spec <- function(style) {
 #' * `"field_notes"` -- kraft expedition journal in sepia and olive.
 #' * `"graphite"` -- plain ground, grey pencil tones; pair with
 #'   `medium = "pencil"`.
+#' * `"whiteboard"` -- dry-erase marker colours on a whiteboard; pair the
+#'   line geoms with `medium = "marker"`.
 #'
 #' @param style One of [sketch_styles()].
 #' @param palette If `TRUE` (default), include discrete colour and fill scales

@@ -1,6 +1,7 @@
 # Layer 1 - paper / canvas textures (v2)
 # Vector primitives for simulated paper grounds: ruled notebook lines, graph
-# grids, dot grids, aged blotches, blueprint / chalkboard / kraft. Everything is
+# grids, dot grids, aged blotches, blueprint / chalkboard / kraft, a legal pad,
+# an index card and a whiteboard with ghosts of wiped-off marker. Everything is
 # plain geometry (no raster), so it reproduces on every device. Ruling is spaced
 # in PHYSICAL inches (the caller passes the panel size) so it looks right on any
 # panel aspect. No grid:: or ggplot2:: (T-ARCH-01).
@@ -17,7 +18,8 @@
 #' sketch_papers()
 sketch_papers <- function() {
   c("none", "notebook", "graph", "dotted", "aged",
-    "blueprint", "chalkboard", "kraft")
+    "blueprint", "chalkboard", "kraft", "legal_pad", "index_card",
+    "whiteboard")
 }
 
 #' Validate a paper choice
@@ -76,6 +78,23 @@ paper_spec <- function(kind) {
     ),
     kraft = list(
       ground = "#B49A73", ink = "#3A2E1E", dark_ground = FALSE
+    ),
+    # Canary pad: wide rule and a double red margin.
+    legal_pad = list(
+      ground = "#FAF1B2", ink = "grey20", dark_ground = FALSE,
+      rule   = list(colour = "#9DB9D2", spacing_in = 0.34, lwd = 0.5),
+      margin = list(colour = "#D9827F", x = 0.1, lwd = 0.6, double_in = 0.06)
+    ),
+    # White card: a red header rule near the top, blue rules below it.
+    index_card = list(
+      ground = "#FFFFFD", ink = "grey20", dark_ground = FALSE,
+      rule   = list(colour = "#A9CBEA", spacing_in = 0.25, lwd = 0.5),
+      header = list(colour = "#DB6B6B", top_in = 0.45, lwd = 0.8)
+    ),
+    # Glossy board with faint streaks of wiped-off marker.
+    whiteboard = list(
+      ground = "#F6F8F9", ink = "#22272E", dark_ground = FALSE,
+      ghosts = list(n = 5L, colour = "#7D8A99")
     )
   )
 }
@@ -86,8 +105,8 @@ paper_spec <- function(kind) {
 #' to feather its edges (the `grain` argument of [watercolor_wash()]). Smooth
 #' grounds wick little; rough grounds (aged, kraft) wick a lot. Smooth, machine
 #' papers (notebook / graph / dotted) sit low; the textured grounds climb toward
-#' 1. `theme_sketch(paper = )` reads this so washes drawn on a paper pick up its
-#' tooth automatically.
+#' 1. A whiteboard does not wick at all. `theme_sketch(paper = )` reads this so
+#' washes drawn on a paper pick up its tooth automatically.
 #'
 #' @param kind A value from [sketch_papers()].
 #' @return A numeric grain factor in `[0, 1]` (0 for `"none"`).
@@ -106,7 +125,10 @@ paper_grain <- function(kind) {
     blueprint  = 0.2,
     chalkboard = 0.5,
     aged       = 0.8,
-    kraft      = 1
+    kraft      = 1,
+    legal_pad  = 0.15,
+    index_card = 0.25,
+    whiteboard = 0
   )
 }
 
@@ -129,11 +151,12 @@ ruling_positions <- function(span_in, spacing_in) {
 #'
 #' @param kind A value from [sketch_papers()].
 #' @param width_in,height_in Panel size in inches (sets the ruling pitch).
-#' @param seed Integer seed (for aged blotches).
+#' @param seed Integer seed (for aged blotches and whiteboard ghosts).
 #' @return A list with `ground` (fill colour) and zero or more of `segs` (a list
 #'   of homogeneous line groups, each `list(x0, y0, x1, y1, colour, lwd)`),
 #'   `dots` (`list(x, y, r_in, colour)`), and `blotches` (a list of
-#'   `list(x, y, fill)` polygons), or `NULL` for `"none"`.
+#'   `list(x, y, fill)` polygons: aged stains or whiteboard ghosts), or `NULL`
+#'   for `"none"`.
 #' @family sketch-paper
 #' @export
 paper_primitives <- function(kind, width_in = 6, height_in = 4, seed = NULL) {
@@ -143,9 +166,13 @@ paper_primitives <- function(kind, width_in = 6, height_in = 4, seed = NULL) {
   out <- list(ground = spec$ground, segs = list(), dots = NULL,
               blotches = NULL)
 
-  # Ruled notebook lines (+ optional margin rule).
+  # Ruled lines (+ optional margin rule, single or double, and a header rule
+  # the ruling starts below).
   if (!is.null(spec$rule)) {
-    ys <- 1 - ruling_positions(height_in, spec$rule$spacing_in)
+    top_in <- spec$header$top_in %||% 0
+    ys <- ruling_positions(height_in - top_in, spec$rule$spacing_in)
+    ys <- if (top_in > 0) 1 - (top_in + ys * (height_in - top_in)) / height_in
+          else 1 - ys
     if (length(ys)) {
       out$segs <- c(out$segs, list(list(
         x0 = rep(0, length(ys)), y0 = ys,
@@ -154,9 +181,20 @@ paper_primitives <- function(kind, width_in = 6, height_in = 4, seed = NULL) {
       )))
     }
     if (!is.null(spec$margin)) {
+      mx <- spec$margin$x
+      if (!is.null(spec$margin$double_in)) {
+        mx <- c(mx, mx + spec$margin$double_in / width_in)
+      }
       out$segs <- c(out$segs, list(list(
-        x0 = spec$margin$x, y0 = 0, x1 = spec$margin$x, y1 = 1,
+        x0 = mx, y0 = rep(0, length(mx)), x1 = mx, y1 = rep(1, length(mx)),
         colour = spec$margin$colour, lwd = spec$margin$lwd
+      )))
+    }
+    if (!is.null(spec$header) && top_in < height_in) {
+      hy <- 1 - top_in / height_in
+      out$segs <- c(out$segs, list(list(
+        x0 = 0, y0 = hy, x1 = 1, y1 = hy,
+        colour = spec$header$colour, lwd = spec$header$lwd
       )))
     }
   }
@@ -214,6 +252,31 @@ paper_primitives <- function(kind, width_in = 6, height_in = 4, seed = NULL) {
         rad <- rr * stats::runif(m, 0.7, 1.3)
         list(x = cx + rad * cos(a), y = cy + rad * sin(a),
              fill = scales::alpha("#6B5836", stats::runif(1L, 0.05, 0.12)))
+      })
+    })
+  }
+
+  # Whiteboard ghosts: long, faint, slightly tilted streaks where marker was
+  # wiped off. Sized in inches so they keep their shape on any panel.
+  if (!is.null(spec$ghosts)) {
+    seed <- resolve_seed(seed)
+    gh <- spec$ghosts
+    out$blotches <- within_seed(seed_offset(seed, 73L), {
+      lapply(seq_len(gh$n), function(k) {
+        cx   <- stats::runif(1L, 0.1, 0.9) * width_in
+        cy   <- stats::runif(1L, 0.1, 0.9) * height_in
+        len  <- stats::runif(1L, 0.5, 1.4)
+        half <- stats::runif(1L, 0.05, 0.14)
+        tilt <- stats::runif(1L, -0.12, 0.12)
+        m    <- 24L
+        a    <- seq(0, 2 * pi, length.out = m + 1L)[-(m + 1L)]
+        wob  <- stats::runif(m, 0.85, 1.15)
+        # A squared-off ellipse, like the swipe of an eraser.
+        px <- len  * sign(cos(a)) * abs(cos(a))^0.6 * wob
+        py <- half * sign(sin(a)) * abs(sin(a))^0.6 * wob
+        list(x = (cx + px * cos(tilt) - py * sin(tilt)) / width_in,
+             y = (cy + px * sin(tilt) + py * cos(tilt)) / height_in,
+             fill = scales::alpha(gh$colour, stats::runif(1L, 0.04, 0.08)))
       })
     })
   }
