@@ -19,6 +19,7 @@ sketch_media()
 }
 \seealso{
 Other sketch-media:
-\code{\link[=scale_medium_discrete]{scale_medium_discrete()}}
+\code{\link[=scale_medium_discrete]{scale_medium_discrete()}},
+\code{\link[=sketch_tremor]{sketch_tremor()}}
 }
 \concept{sketch-media}

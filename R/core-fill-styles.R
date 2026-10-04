@@ -155,7 +155,7 @@ zigzag_line_fill <- function(px, py, gap, angle, roughness, bowing, seed) {
     within_seed(seed_offset(seed, 2000L),
       roughen_polyline(pts[, "x"], pts[, "y"],
                        roughness, bowing, n_passes = 1L,
-                       seed = seed_offset(seed, 2000L))
+                       seed = seed_offset(seed, 2000L), tremor = NULL)
     )
   } else {
     list(pts)
@@ -196,7 +196,8 @@ scribble_fill <- function(px, py, gap, angle, roughness, bowing, seed) {
     path <- do.call(rbind, pts)
     if (nrow(path) < 2L) return(list())
     roughen_polyline(path[, "x"], path[, "y"], rough, bowing,
-                     n_passes = 1L, seed = seed_offset(seed, 3000L))
+                     n_passes = 1L, seed = seed_offset(seed, 3000L),
+                     tremor = NULL)
   })
 }
 
@@ -330,7 +331,8 @@ trim_pencil <- function(lines, roughness, bowing, seed, soff) {
       out <- c(out, roughen_polyline(c(ax, bx), c(ay, by),
                                      roughness = max(roughness, 0.4),
                                      bowing = bowing, n_passes = 2L,
-                                     seed = seed_offset(seed, soff + i * 13L)))
+                                     seed = seed_offset(seed, soff + i * 13L),
+                                     tremor = NULL))
     }
     out
   })

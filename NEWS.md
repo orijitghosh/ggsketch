@@ -151,6 +151,16 @@
   `annotate_sketch_tape()` lays a strip of tape anywhere on the plot. Notes
   size themselves to their labels, and the labels use the same font as the
   callouts. The grobs are `sketch_note_grob()` and `sketch_tape_grob()`.
+* **Drift and fatigue in the drawing hand (opt-in).** Set
+  `options(ggsketch.tremor = sketch_tremor(drift = , fatigue = ))` and every
+  roughened stroke -- lines, shape and circle outlines, arrows, leaders and
+  the hand-drawn frame -- picks up two habits of a real hand: long strokes
+  wander gently off course and back while their ends stay put (drift), and
+  each stroke starts steady and grows shakier over its first few inches
+  (fatigue). The effect scales with `roughness` and is seeded like the rest of
+  the sketch. Fills, points and text are unchanged, and with the option unset
+  (the default) every plot draws exactly as before. `roughen_polyline()`
+  gains a matching `tremor` argument.
 
 # ggsketch 2.0.0
 

@@ -200,11 +200,12 @@ reference:
   - title: Drawing media
     desc: >
       The `medium` system — how a stroke is laid down (pen, ink, fountain pen,
-      ballpoint, brush, pencil, charcoal, pastel, marker, crayon, spray) — and
-      its mappable scale.
+      ballpoint, brush, pencil, charcoal, pastel, marker, crayon, spray) — its
+      mappable scale, and the drawing hand's drift and fatigue.
     contents:
       - sketch_media
       - scale_medium_discrete
+      - sketch_tremor
   - title: Paper & ground
     desc: >
       Drawing surfaces for `theme_sketch(paper = )` — ruled, gridded, aged,

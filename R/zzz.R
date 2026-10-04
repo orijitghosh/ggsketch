@@ -11,6 +11,9 @@
 #'     device or thousands of hatched shapes, has all its gaps widened by one
 #'     factor until it fits, with a warning (shown at most once every 8 hours).
 #'     `Inf` turns the cap off.}
+#'   \item{`ggsketch.tremor`}{Drift and fatigue in the drawing hand, a
+#'     [sketch_tremor()]. Default `NULL`: none, so strokes draw as they always
+#'     have.}
 #' }
 #' @keywords internal
 "_PACKAGE"

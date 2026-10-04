@@ -55,6 +55,7 @@ sketch_repel_grob <- function(x, y, label,
     seed = seed,
     text_gp = text_gp, box_gp = box_gp, seg_gp = seg_gp,
     name = name, vp = vp,
+    tremor = resolve_tremor(),
     cl = "SketchRepelGrob"
   )
 }
@@ -62,6 +63,7 @@ sketch_repel_grob <- function(x, y, label,
 #' @method makeContent SketchRepelGrob
 #' @export
 makeContent.SketchRepelGrob <- function(x) {
+  local_tremor(x$tremor)
   n <- length(x$label)
   if (n == 0L) return(setChildren(x, gList(nullGrob())))
 

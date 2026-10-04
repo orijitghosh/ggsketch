@@ -101,6 +101,9 @@ roughen_segment <- function(x0, y0, x1, y1, roughness, bowing,
 #' @param bowing Non-negative bowing multiplier. Default 1.
 #' @param n_passes Positive integer number of stroke passes (default 2).
 #' @param seed Integer seed for reproducibility (ADR-0004).
+#' @param tremor Drift and fatigue to add to every pass, a [sketch_tremor()],
+#'   or `NULL` for none. Defaults to `getOption("ggsketch.tremor")`, which is
+#'   unset.
 #' @return A list of `n_passes` matrices (columns `x`, `y`), one per pass.
 #' @family sketch-core
 #' @export
@@ -108,7 +111,8 @@ roughen_polyline <- function(x, y,
                               roughness = 1,
                               bowing    = 1,
                               n_passes  = 2L,
-                              seed      = NULL) {
+                              seed      = NULL,
+                              tremor    = getOption("ggsketch.tremor")) {
   stopifnot(is.numeric(x), is.numeric(y), length(x) == length(y),
             length(x) >= 2L)
   seed <- resolve_seed(seed)
@@ -133,7 +137,7 @@ roughen_polyline <- function(x, y,
   })
   vx <- verts$vx; vy <- verts$vy
 
-  lapply(seq_len(n_passes), function(pass) {
+  passes <- lapply(seq_len(n_passes), function(pass) {
     s <- seed_offset(seed, (pass - 1L) * 1000L)
     within_seed(s, {
       segs <- vector("list", n - 1L)
@@ -149,5 +153,11 @@ roughen_polyline <- function(x, y,
         if (k > 1L) seg[-1L, , drop = FALSE] else seg
       }))
     })
+  })
+
+  tremor <- resolve_tremor(tremor)
+  if (is.null(tremor)) return(passes)
+  lapply(seq_along(passes), function(pass) {
+    tremor_path(passes[[pass]], tremor, roughness, seed, pass)
   })
 }

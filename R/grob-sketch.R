@@ -62,6 +62,7 @@ sketch_path_grob <- function(x, y,
     roughness = roughness, bowing = bowing, n_passes = as.integer(n_passes),
     seed = seed,
     gp = gp, name = name, vp = vp,
+    tremor = resolve_tremor(),
     cl = "SketchPathGrob"
   )
 }
@@ -69,6 +70,7 @@ sketch_path_grob <- function(x, y,
 #' @method makeContent SketchPathGrob
 #' @export
 makeContent.SketchPathGrob <- function(x) {
+  local_tremor(x$tremor)
   if (length(x$x) == 0L) {
     return(setChildren(x, gList(nullGrob())))
   }
@@ -193,6 +195,7 @@ sketch_polygon_grob <- function(x, y,
     hachure_gap = hachure_gap, fill_weight = fill_weight,
     fill_roughness = fill_roughness, fill_seed = fill_seed,
     name = name, vp = vp,
+    tremor = resolve_tremor(),
     cl = "SketchPolygonGrob"
   )
 }
@@ -200,6 +203,7 @@ sketch_polygon_grob <- function(x, y,
 #' @method makeContent SketchPolygonGrob
 #' @export
 makeContent.SketchPolygonGrob <- function(x) {
+  local_tremor(x$tremor)
   if (length(x$x) == 0L) {
     return(setChildren(x, gList(nullGrob())))
   }
@@ -410,6 +414,7 @@ sketch_ellipse_grob <- function(x, y, rx, ry,
     fill_roughness = fill_roughness, fill_seed = fill_seed,
     fill_gp = fill_gp, outline_gp = outline_gp,
     name = name, vp = vp,
+    tremor = resolve_tremor(),
     cl = "SketchEllipseGrob"
   )
 }
@@ -417,6 +422,7 @@ sketch_ellipse_grob <- function(x, y, rx, ry,
 #' @method makeContent SketchEllipseGrob
 #' @export
 makeContent.SketchEllipseGrob <- function(x) {
+  local_tremor(x$tremor)
   if (length(x$x) == 0L) {
     return(setChildren(x, gList(nullGrob())))
   }
@@ -444,6 +450,11 @@ makeContent.SketchEllipseGrob <- function(x) {
     cx[keep], cy[keep], rx[keep], ry[keep],
     roughness = pmax(rough_[keep], 0), n_passes = x$n_passes,
     seed = seed_offset(seed_offset(x$seed, keep * 71L), 2000L)
+  )
+  strokes <- tremor_strokes(
+    strokes, resolve_tremor(), roughness = pmax(rough_[keep], 0),
+    seed = seed_offset(seed_offset(x$seed, keep * 71L), 2000L),
+    n_passes = max(x$n_passes, 1L)
   )
   shape_of <- (strokes$id - 1L) %/% max(x$n_passes, 1L) + 1L
   by_shape <- split(seq_along(strokes$id), factor(shape_of, seq_along(keep)))
@@ -613,6 +624,7 @@ sketch_wedge_grob <- function(x0, y0, r, r0 = 0,
     fill_roughness = fill_roughness, fill_seed = fill_seed,
     fill_gp = fill_gp, outline_gp = outline_gp,
     name = name, vp = vp,
+    tremor = resolve_tremor(),
     cl = "SketchWedgeGrob"
   )
 }
@@ -620,6 +632,7 @@ sketch_wedge_grob <- function(x0, y0, r, r0 = 0,
 #' @method makeContent SketchWedgeGrob
 #' @export
 makeContent.SketchWedgeGrob <- function(x) {
+  local_tremor(x$tremor)
   n_slice <- length(x$start)
   if (n_slice == 0L) {
     return(setChildren(x, gList(nullGrob())))
@@ -822,6 +835,7 @@ sketch_arrow_grob <- function(x0, y0, cx, cy, x1, y1,
     arrow_length = arrow_length, arrow_angle = arrow_angle,
     arrow_type = arrow_type, arrow_head = arrow_head, ends = ends,
     gp = gp, name = name, vp = vp,
+    tremor = resolve_tremor(),
     cl = "SketchArrowGrob"
   )
 }
@@ -829,6 +843,7 @@ sketch_arrow_grob <- function(x0, y0, cx, cy, x1, y1,
 #' @method makeContent SketchArrowGrob
 #' @export
 makeContent.SketchArrowGrob <- function(x) {
+  local_tremor(x$tremor)
   n_arr <- length(x$x0)
   if (n_arr == 0L) {
     return(setChildren(x, gList(nullGrob())))
@@ -951,6 +966,7 @@ sketch_callout_grob <- function(x, y, xend, yend, label,
     arrow_head = arrow_head, leader = leader, curvature = curvature,
     text_gp = text_gp, box_gp = box_gp, arrow_gp = arrow_gp,
     name = name, vp = vp,
+    tremor = resolve_tremor(),
     cl = "SketchCalloutGrob"
   )
 }
@@ -958,6 +974,7 @@ sketch_callout_grob <- function(x, y, xend, yend, label,
 #' @method makeContent SketchCalloutGrob
 #' @export
 makeContent.SketchCalloutGrob <- function(x) {
+  local_tremor(x$tremor)
   xi <- as.numeric(convertX(unit(x$x, "npc"), "inches"))
   yi <- as.numeric(convertY(unit(x$y, "npc"), "inches"))
 
@@ -1092,6 +1109,7 @@ sketch_note_grob <- function(x, y, label,
     roughness = roughness, bowing = bowing, n_passes = as.integer(n_passes),
     seed = resolve_seed(seed), text_gp = text_gp, note_gp = note_gp,
     tape_gp = tape_gp, name = name, vp = vp,
+    tremor = resolve_tremor(),
     cl = "SketchNoteGrob"
   )
 }
@@ -1099,6 +1117,7 @@ sketch_note_grob <- function(x, y, label,
 #' @method makeContent SketchNoteGrob
 #' @export
 makeContent.SketchNoteGrob <- function(x) {
+  local_tremor(x$tremor)
   xi <- as.numeric(convertX(unit(x$x, "npc"), "inches"))
   yi <- as.numeric(convertY(unit(x$y, "npc"), "inches"))
   if (!is.finite(xi) || !is.finite(yi)) return(setChildren(x, gList()))
@@ -1280,6 +1299,7 @@ sketch_band_grob <- function(rings,
     fill_roughness = fill_roughness, fill_seed = fill_seed,
     fill_col = fill_col, outline_gp = outline_gp,
     name = name, vp = vp,
+    tremor = resolve_tremor(),
     cl = "SketchBandGrob"
   )
 }
@@ -1287,6 +1307,7 @@ sketch_band_grob <- function(rings,
 #' @method makeContent SketchBandGrob
 #' @export
 makeContent.SketchBandGrob <- function(x) {
+  local_tremor(x$tremor)
   rings <- x$rings
   if (length(rings) == 0L) {
     return(setChildren(x, gList(nullGrob())))

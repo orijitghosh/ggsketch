@@ -73,6 +73,17 @@ test_that("arrows and callouts look right", {
                                arrow_head = "triangle_filled", seed = 1L))
 })
 
+test_that("a drifting, tiring hand looks right", {
+  withr::local_options(
+    ggsketch.tremor = sketch_tremor(drift = 1, fatigue = 1)
+  )
+  d <- data.frame(x = 1:6, y = c(3, 5, 2, 6, 4, 7))
+  vd("tremor-drift-fatigue", ggplot(d, aes(x, y)) +
+       geom_sketch_col(fill = "grey80", seed = 1L) +
+       geom_sketch_line(seed = 2L) +
+       theme_sketch(rough_frame = TRUE))
+})
+
 test_that("sticky notes and tape look right", {
   vd("sticky-notes", ggplot() + xlim(0, 1) + ylim(0, 1) + theme_sketch() +
        annotate_sketch_note(x = 0.3, y = 0.6, label = "top tape", seed = 1L) +

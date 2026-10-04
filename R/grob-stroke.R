@@ -52,6 +52,7 @@ sketch_stroke_grob <- function(x, y,
     taper = taper, taper_frac = taper_frac, pressure = pressure,
     nib_angle = nib_angle, jitter_w = jitter_w, cap = cap,
     gp = gp, name = name, vp = vp,
+    tremor = resolve_tremor(),
     cl = "SketchStrokeGrob"
   )
 }
@@ -59,6 +60,7 @@ sketch_stroke_grob <- function(x, y,
 #' @method makeContent SketchStrokeGrob
 #' @export
 makeContent.SketchStrokeGrob <- function(x) {
+  local_tremor(x$tremor)
   if (length(x$x) == 0L) {
     return(setChildren(x, gList(nullGrob())))
   }
@@ -166,6 +168,7 @@ sketch_spray_grob <- function(x, y,
     roughness = roughness, bowing = bowing,
     n_passes = as.integer(n_passes), seed = seed,
     gp = gp, name = name, vp = vp,
+    tremor = resolve_tremor(),
     cl = "SketchSprayGrob"
   )
 }
@@ -173,6 +176,7 @@ sketch_spray_grob <- function(x, y,
 #' @method makeContent SketchSprayGrob
 #' @export
 makeContent.SketchSprayGrob <- function(x) {
+  local_tremor(x$tremor)
   if (length(x$x) == 0L) {
     return(setChildren(x, gList(nullGrob())))
   }

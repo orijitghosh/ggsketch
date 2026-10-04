@@ -43,6 +43,7 @@ ggplot(df, aes(x, y, group = g, medium = g, colour = g)) +
 }
 \seealso{
 Other sketch-media:
-\code{\link[=sketch_media]{sketch_media()}}
+\code{\link[=sketch_media]{sketch_media()}},
+\code{\link[=sketch_tremor]{sketch_tremor()}}
 }
 \concept{sketch-media}

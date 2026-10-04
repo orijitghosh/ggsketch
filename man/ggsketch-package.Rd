@@ -24,6 +24,9 @@ A fill that would draw more, from a tiny \code{hachure_gap}, a very large
 device or thousands of hatched shapes, has all its gaps widened by one
 factor until it fits, with a warning (shown at most once every 8 hours).
 \code{Inf} turns the cap off.}
+\item{\code{ggsketch.tremor}}{Drift and fatigue in the drawing hand, a
+\code{\link[=sketch_tremor]{sketch_tremor()}}. Default \code{NULL}: none, so strokes draw as they always
+have.}
 }
 }
 

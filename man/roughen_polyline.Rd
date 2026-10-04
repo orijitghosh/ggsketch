@@ -4,7 +4,15 @@
 \alias{roughen_polyline}
 \title{Roughen a polyline (multiple connected segments)}
 \usage{
-roughen_polyline(x, y, roughness = 1, bowing = 1, n_passes = 2L, seed = NULL)
+roughen_polyline(
+  x,
+  y,
+  roughness = 1,
+  bowing = 1,
+  n_passes = 2L,
+  seed = NULL,
+  tremor = getOption("ggsketch.tremor")
+)
 }
 \arguments{
 \item{x, y}{Numeric vectors of polyline vertices in inch space. Must have
@@ -17,6 +25,10 @@ the same length >= 2.}
 \item{n_passes}{Positive integer number of stroke passes (default 2).}
 
 \item{seed}{Integer seed for reproducibility (ADR-0004).}
+
+\item{tremor}{Drift and fatigue to add to every pass, a \code{\link[=sketch_tremor]{sketch_tremor()}},
+or \code{NULL} for none. Defaults to \code{getOption("ggsketch.tremor")}, which is
+unset.}
 }
 \value{
 A list of \code{n_passes} matrices (columns \code{x}, \code{y}), one per pass.
