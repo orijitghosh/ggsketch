@@ -142,6 +142,15 @@
   with faint streaks of wiped-off marker, and no tooth for washes to feather
   into). A new `sketch_style("whiteboard")` pairs the board with dry-erase
   marker colours; draw the lines with `medium = "marker"` to match.
+* **Sticky notes and tape.** `annotate_sketch_note()` sticks a handwritten
+  note on a plot: the label on a slightly tilted square of yellow paper with
+  a roughened outline, a faint shadow and a strip of translucent tape with
+  torn ends across its top (`tape = "corners"` tapes both top corners
+  instead, `"none"` leaves it off). `geom_sketch_note()` draws one note per
+  row of data -- map `fill` to colour-code them -- and
+  `annotate_sketch_tape()` lays a strip of tape anywhere on the plot. Notes
+  size themselves to their labels, and the labels use the same font as the
+  callouts. The grobs are `sketch_note_grob()` and `sketch_tape_grob()`.
 
 # ggsketch 2.0.0
 

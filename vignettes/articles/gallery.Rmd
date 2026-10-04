@@ -902,6 +902,45 @@ ggplot(faithful, aes(eruptions, waiting)) +
   theme_sketch()
 ```
 
+### Sticky notes and tape
+
+`annotate_sketch_note()` sticks a handwritten note on the plot: a slightly
+tilted square of paper that sizes itself to the label, with a faint shadow and
+a strip of translucent tape across its top (`tape = "corners"` tapes both top
+corners instead). `annotate_sketch_tape()` lays a strip of tape anywhere.
+
+```{r sticky-note}
+ggplot(economics, aes(date, unemploy / 1000)) +
+  geom_sketch_line(colour = "grey30", seed = 1L) +
+  annotate_sketch_note(x = as.Date("1972-01-01"), y = 13,
+                       label = "check the\n1982 peak", seed = 2L) +
+  annotate_sketch_note(x = as.Date("2000-01-01"), y = 14,
+                       label = "and the\n2010 one", fill = "#F8BBD0",
+                       tape = "corners", seed = 3L) +
+  labs(title = "Sticky notes", x = NULL, y = "unemployed (millions)") +
+  theme_sketch()
+```
+
+`geom_sketch_note()` draws one note per row of data; map `fill` to colour-code
+them.
+
+```{r sticky-board}
+retro <- data.frame(
+  column = factor(rep(c("went well", "to improve", "try next"), c(2, 2, 1)),
+                  levels = c("went well", "to improve", "try next")),
+  row    = c(2, 1, 2, 1, 2),
+  label  = c("new\ndashboard", "quick\nreviews", "flaky\ntests",
+             "long\nmeetings", "pairing\nFridays")
+)
+ggplot(retro, aes(column, row, label = label, fill = column)) +
+  geom_sketch_note(seed = 4L) +
+  scale_fill_manual(values = c("#C5E1A5", "#F8BBD0", "#B3E5FC"),
+                    guide = "none") +
+  scale_y_continuous(limits = c(0.4, 2.6), breaks = NULL) +
+  labs(title = "A retro board", x = NULL, y = NULL) +
+  theme_sketch()
+```
+
 ### Hull marks
 
 `geom_sketch_mark_hull()` circles a group of points with a roughened hull — the

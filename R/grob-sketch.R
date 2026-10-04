@@ -1043,6 +1043,189 @@ makeContent.SketchCalloutGrob <- function(x) {
   setChildren(x, do.call(gList, children))
 }
 
+# ---- sketch_note_grob / sketch_tape_grob ------------------------------------
+
+#' Create a sketchy sticky-note grob
+#'
+#' Draws a handwriting label on a tilted square of paper: a faint shadow, the
+#' paper inside a roughened outline, the label turned with the note, and
+#' optional strips of tape with torn ends across its top. The note sizes to the
+#' label at draw time (device-space text metrics).
+#'
+#' @param x,y Note centre in npc \[0,1\] (scalars).
+#' @param label Label text; `"\n"` breaks lines.
+#' @param width,height Note size in inches. `NULL` (the default) fits a square
+#'   to the label, at least 0.6 inches a side; give `width` alone for a square
+#'   of that side.
+#' @param angle Tilt in degrees, anticlockwise. Default 0.
+#' @param padding Space around the label, in inches. Default 0.12.
+#' @param shadow Draw a faint shadow under the note? Default `TRUE`.
+#' @param tape Tape: `"top"` (a strip across the top edge, the default),
+#'   `"corners"` (a strip across each top corner) or `"none"`.
+#' @param roughness,bowing,n_passes,seed Sketch parameters for the outline.
+#' @param text_gp,note_gp,tape_gp `gpar()`s for the label, the note (its `col`
+#'   the outline, its `fill` the paper) and the tape (its `fill`).
+#' @param name,vp Passed to `grid::gTree()`.
+#' @return A `SketchNoteGrob` grob subclass.
+#' @family grob-layer
+#' @export
+sketch_note_grob <- function(x, y, label,
+                             width     = NULL,
+                             height    = NULL,
+                             angle     = 0,
+                             padding   = 0.12,
+                             shadow    = TRUE,
+                             tape      = "top",
+                             roughness = 0.6,
+                             bowing    = 0.5,
+                             n_passes  = 2L,
+                             seed      = NULL,
+                             text_gp   = gpar(),
+                             note_gp   = gpar(col = "grey15", fill = "#FFF176"),
+                             tape_gp   = gpar(fill = "#E3D6AFB3"),
+                             name      = NULL,
+                             vp        = NULL) {
+  tape <- rlang::arg_match0(tape, c("top", "corners", "none"))
+  gTree(
+    x = x, y = y, label = label, width = width, height = height,
+    angle = angle, padding = padding, shadow = isTRUE(shadow), tape = tape,
+    roughness = roughness, bowing = bowing, n_passes = as.integer(n_passes),
+    seed = resolve_seed(seed), text_gp = text_gp, note_gp = note_gp,
+    tape_gp = tape_gp, name = name, vp = vp,
+    cl = "SketchNoteGrob"
+  )
+}
+
+#' @method makeContent SketchNoteGrob
+#' @export
+makeContent.SketchNoteGrob <- function(x) {
+  xi <- as.numeric(convertX(unit(x$x, "npc"), "inches"))
+  yi <- as.numeric(convertY(unit(x$y, "npc"), "inches"))
+  if (!is.finite(xi) || !is.finite(yi)) return(setChildren(x, gList()))
+
+  tg <- grid::textGrob(as.character(x$label), gp = x$text_gp)
+  tw <- as.numeric(convertWidth(grid::grobWidth(tg), "inches"))
+  th <- as.numeric(convertHeight(grid::grobHeight(tg), "inches"))
+  w  <- x$width %||% max(tw + 2 * x$padding, th + 2 * x$padding, 0.6)
+  h  <- x$height %||% w
+  angle <- x$angle
+
+  children <- list()
+  if (x$shadow) {
+    # Offset down and right, and a little longer at the bottom, where the
+    # paper lifts off the page.
+    sh <- note_corners_xy(xi + 0.025, yi - 0.04, w * 1.01, h * 1.03, angle)
+    children[[length(children) + 1L]] <- polygonGrob(
+      x = unit(sh$x, "inches"), y = unit(sh$y, "inches"),
+      gp = gpar(fill = "#00000021", col = NA)
+    )
+  }
+
+  corners <- note_corners_xy(xi, yi, w, h, angle)
+  passes <- roughen_polyline(
+    c(corners$x, corners$x[1L]), c(corners$y, corners$y[1L]),
+    roughness = max(x$roughness, 0), bowing = x$bowing,
+    n_passes  = x$n_passes, seed = seed_offset(x$seed, 3000L)
+  )
+  paper <- x$note_gp$fill
+  if (length(paper) && !is.na(paper)) {
+    children[[length(children) + 1L]] <- polygonGrob(
+      x = unit(passes[[1L]][, "x"], "inches"),
+      y = unit(passes[[1L]][, "y"], "inches"),
+      gp = gpar(fill = paper, col = NA)
+    )
+  }
+  out_gp <- x$note_gp
+  out_gp$fill <- NA
+  for (pass in passes) {
+    children[[length(children) + 1L]] <- polylineGrob(
+      x = unit(pass[, "x"], "inches"), y = unit(pass[, "y"], "inches"),
+      gp = out_gp
+    )
+  }
+
+  children[[length(children) + 1L]] <- grid::textGrob(
+    as.character(x$label), x = unit(xi, "inches"), y = unit(yi, "inches"),
+    rot = angle, gp = x$text_gp
+  )
+
+  if (x$tape != "none") {
+    tape_w <- max(0.1, min(0.2, 0.25 * h))
+    a <- angle * pi / 180
+    if (x$tape == "top") {
+      # Across the middle of the top edge, a few degrees off the note's tilt.
+      mid  <- rotate_pts(0, h / 2, a)
+      tilt <- within_seed(seed_offset(x$seed, 3100L), stats::runif(1L, -6, 6))
+      strips <- list(list(cx = xi + mid$x, cy = yi + mid$y, len = 0.45 * w,
+                          dir = a + tilt * pi / 180))
+    } else {
+      # Across each top corner, at right angles to its diagonal.
+      tl <- rotate_pts(-w / 2, h / 2, a)
+      tr <- rotate_pts(w / 2, h / 2, a)
+      strips <- list(
+        list(cx = xi + tl$x, cy = yi + tl$y, len = 0.32 * w, dir = a + pi / 4),
+        list(cx = xi + tr$x, cy = yi + tr$y, len = 0.32 * w, dir = a - pi / 4)
+      )
+    }
+    tape_gp <- x$tape_gp
+    tape_gp$col <- NA
+    for (k in seq_along(strips)) {
+      s  <- strips[[k]]
+      dx <- cos(s$dir) * s$len / 2
+      dy <- sin(s$dir) * s$len / 2
+      xy <- torn_strip_xy(s$cx - dx, s$cy - dy, s$cx + dx, s$cy + dy,
+                          width = tape_w, seed = seed_offset(x$seed, 3200L + k))
+      if (is.null(xy)) next
+      children[[length(children) + 1L]] <- polygonGrob(
+        x = unit(xy$x, "inches"), y = unit(xy$y, "inches"), gp = tape_gp
+      )
+    }
+  }
+
+  setChildren(x, do.call(gList, children))
+}
+
+#' Create a sketchy tape-strip grob
+#'
+#' Draws a strip of translucent tape with torn ends along the line from
+#' `(x, y)` to `(xend, yend)`, the building block of [annotate_sketch_tape()].
+#'
+#' @param x,y,xend,yend The strip's ends in npc \[0,1\] (scalars).
+#' @param width The strip's width in inches. Default 0.18.
+#' @param seed Integer seed for the torn ends.
+#' @param gp A `gpar()`; its `fill` colours the tape.
+#' @param name,vp Passed to `grid::gTree()`.
+#' @return A `SketchTapeGrob` grob subclass.
+#' @family grob-layer
+#' @export
+sketch_tape_grob <- function(x, y, xend, yend,
+                             width = 0.18,
+                             seed  = NULL,
+                             gp    = gpar(fill = "#E3D6AFB3"),
+                             name  = NULL,
+                             vp    = NULL) {
+  gTree(
+    x = x, y = y, xend = xend, yend = yend, width = width,
+    seed = resolve_seed(seed), tape_gp = gp, name = name, vp = vp,
+    cl = "SketchTapeGrob"
+  )
+}
+
+#' @method makeContent SketchTapeGrob
+#' @export
+makeContent.SketchTapeGrob <- function(x) {
+  xi <- as.numeric(convertX(unit(c(x$x, x$xend), "npc"), "inches"))
+  yi <- as.numeric(convertY(unit(c(x$y, x$yend), "npc"), "inches"))
+  xy <- torn_strip_xy(xi[1L], yi[1L], xi[2L], yi[2L], width = x$width,
+                      seed = x$seed)
+  if (is.null(xy)) return(setChildren(x, gList()))
+  gp <- x$tape_gp
+  gp$col <- NA
+  setChildren(x, gList(polygonGrob(
+    x = unit(xy$x, "inches"), y = unit(xy$y, "inches"), gp = gp
+  )))
+}
+
 # ---- sketch_band_grob -------------------------------------------------------
 
 #' Create a sketchy filled-band grob (hole-aware region)

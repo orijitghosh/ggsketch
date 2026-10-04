@@ -73,6 +73,16 @@ test_that("arrows and callouts look right", {
                                arrow_head = "triangle_filled", seed = 1L))
 })
 
+test_that("sticky notes and tape look right", {
+  vd("sticky-notes", ggplot() + xlim(0, 1) + ylim(0, 1) + theme_sketch() +
+       annotate_sketch_note(x = 0.3, y = 0.6, label = "top tape", seed = 1L) +
+       annotate_sketch_note(x = 0.7, y = 0.6, label = "corners",
+                            fill = "#B3E5FC", tape = "corners", angle = -3,
+                            seed = 2L) +
+       annotate_sketch_tape(x = 0.2, y = 0.15, xend = 0.8, yend = 0.25,
+                            seed = 3L))
+})
+
 test_that("repel labels look right", {
   df <- head(mtcars, 8); df$name <- rownames(df)
   vd("label-repel", ggplot(df, aes(wt, mpg, label = name)) +

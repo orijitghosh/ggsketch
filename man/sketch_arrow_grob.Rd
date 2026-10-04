@@ -71,11 +71,13 @@ Other grob-layer:
 \code{\link[=sketch_dotplot_grob]{sketch_dotplot_grob()}},
 \code{\link[=sketch_ellipse_grob]{sketch_ellipse_grob()}},
 \code{\link[=sketch_engrave_grob]{sketch_engrave_grob()}},
+\code{\link[=sketch_note_grob]{sketch_note_grob()}},
 \code{\link[=sketch_path_grob]{sketch_path_grob()}},
 \code{\link[=sketch_polygon_grob]{sketch_polygon_grob()}},
 \code{\link[=sketch_repel_grob]{sketch_repel_grob()}},
 \code{\link[=sketch_spray_grob]{sketch_spray_grob()}},
 \code{\link[=sketch_stroke_grob]{sketch_stroke_grob()}},
+\code{\link[=sketch_tape_grob]{sketch_tape_grob()}},
 \code{\link[=sketch_wedge_grob]{sketch_wedge_grob()}}
 }
 \concept{grob-layer}
