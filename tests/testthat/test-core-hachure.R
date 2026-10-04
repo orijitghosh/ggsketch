@@ -34,6 +34,39 @@ test_that("fill lines lie inside convex polygon (T-FILL-01 convex case)", {
   }
 })
 
+test_that("fill lines end on the boundary, wherever the polygon sits", {
+  # Distance from each point to the nearest polygon edge.
+  edge_dist <- function(x, y, px, py) {
+    n <- length(px)
+    d <- vapply(seq_len(n), function(i) {
+      j <- i %% n + 1L
+      ex <- px[j] - px[i]; ey <- py[j] - py[i]
+      t <- pmin(pmax(((x - px[i]) * ex + (y - py[i]) * ey) / (ex^2 + ey^2), 0), 1)
+      sqrt((x - px[i] - t * ex)^2 + (y - py[i] - t * ey)^2)
+    }, numeric(length(x)))
+    apply(matrix(d, nrow = length(x)), 1L, min)
+  }
+  shapes <- list(
+    square   = list(x = c(-0.2, 0.2, 0.2, -0.2), y = c(-0.2, -0.2, 0.2, 0.2),
+                    angle = 45),
+    triangle = list(x = c(0, 1, 0.35), y = c(0, 0.1, 0.9), angle = 0),
+    concave  = list(x = c(0, 1, 0.5, 1, 0), y = c(0, 0, 0.45, 1, 1), angle = 20)
+  )
+  for (nm in names(shapes)) {
+    for (off in list(c(0, 0), c(1.1818, 0.75), c(-3.3, 7.13))) {
+      s  <- shapes[[nm]]
+      px <- s$x + off[1L]; py <- s$y + off[2L]
+      segs <- hachure_fill(px, py, hachure_gap = 0.063,
+                           hachure_angle = s$angle, seed = 1L)
+      expect_gt(length(segs), 3L)
+      ex <- unlist(lapply(segs, function(m) m[c(1L, nrow(m)), "x"]))
+      ey <- unlist(lapply(segs, function(m) m[c(1L, nrow(m)), "y"]))
+      expect_lt(max(edge_dist(ex, ey, px, py)), 1e-9,
+                label = paste(nm, "at", paste(off, collapse = ",")))
+    }
+  }
+})
+
 test_that("fill-line containment for concave C-shape (T-FILL-01 concave, AC-5)", {
   # C-shape (right-open C):
   # outer: (0,0)→(3,0)→(3,1)→(1,1)→(1,2)→(3,2)→(3,3)→(0,3)

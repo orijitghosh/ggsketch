@@ -24,6 +24,15 @@
   unchanged. An explicit `hachure_gap` was already drawn in inches and still
   is; the docs that called it an npc fraction are corrected. Hatched
   `geom_sketch_sf()` maps render about twice as fast at half the SVG size.
+* **Hatching stays inside its outline.** The scan-line filler behind every
+  line-based fill style (hachure, cross-hatch, zigzag, zigzag line, scribble,
+  dots, dashed, pencil shade) and behind `geom_sketch_engrave()` started each
+  sloped edge at its lowest vertex rather than at the first scan line it
+  crosses, so fill lines could stop short of one side of a shape and poke out
+  of the other by up to a `hachure_gap`. Fill lines now end on the boundary,
+  so hatched shapes fit their outlines; hatched output moves slightly for a
+  given seed. `hachure_fill()` and `hachure_fill_multi()` return the
+  corrected lines.
 * **Much faster sketch points.** `geom_sketch_point()` now roughens every
   point in one batch and draws them all as a single polyline grob instead of a
   grob tree per point, so a 5,000-point scatter renders roughly 8-15 times

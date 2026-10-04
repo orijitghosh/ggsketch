@@ -143,10 +143,12 @@ hachure_fill_multi <- function(rings,
 
   y <- y_start
   while (y <= y_global_max + hachure_gap * 0.5) {
-    # Move GET edges starting at or before y into AET
+    # Move GET edges starting at or before y into AET, each at its x on this
+    # scan line (it may have started up to a gap below it)
     while (get_ptr <= n_get && et$y_min[get_ptr] <= y + 1e-9) {
       aet_ymax      <- c(aet_ymax,      et$y_max[get_ptr])
-      aet_x         <- c(aet_x,         et$x_at_ymin[get_ptr])
+      aet_x         <- c(aet_x,         et$x_at_ymin[get_ptr] +
+                         (y - et$y_min[get_ptr]) * et$inv_slope[get_ptr])
       aet_inv_slope <- c(aet_inv_slope, et$inv_slope[get_ptr])
       get_ptr       <- get_ptr + 1L
     }
