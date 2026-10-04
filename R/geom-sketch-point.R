@@ -63,20 +63,15 @@ makeContent.SketchPointGrob <- function(x) {
   xi   <- as.numeric(convertX(unit(x$x, "npc"), "inches"))
   yi   <- rep_len(as.numeric(convertY(unit(x$y, "npc"), "inches")), n)
 
-  # Size: ggplot2 uses mm units; 1 mm approx 0.0394 inches
-  # Default size 1.5 pt -> radius approx 0.01 inches
-  sizes_in <- as.numeric(x$size) * 0.0394 / 2  # radius in inches
-  r <- if (length(sizes_in)) {
-    pmax(sizes_in[pmin(seq_len(n), length(sizes_in))], 0.002)
-  } else {
-    rep(0.002, n)
-  }
+  r <- point_radius(x$size, n)
   rough <- pmax(rep_len(as.numeric(x$roughness), n), 0)  # per-point (mappable)
   seeds <- seed_offset(x$seed, seq_len(n) * 53L)
 
   shape <- rep_len(x$shape %||% 1, n)
   code  <- glyph_code(shape)
   idx   <- which(!is.na(code))
+  # Each child keeps, in `owner`, the point every vertex (or symbol) belongs
+  # to, so an interactive layer can give each point its own tooltip.
   children <- list()
 
   if (length(idx)) {
@@ -93,17 +88,18 @@ makeContent.SketchPointGrob <- function(x) {
     paint[which(with == "fill")] <- fill[which(with == "fill")]
     painted <- intersect(idx, which(!is.na(paint)))
 
-    children[[1L]] <- if (length(painted) == 0L) {
+    if (length(painted) == 0L) {
       # Nothing filled: every point's passes in one polyline grob, point by
       # point so overlapping points stack in data order; each stroke takes its
       # point's colour/lwd.
-      polylineGrob(
+      children[[1L]] <- polylineGrob(
         x  = unit(g$x, "inches"), y = unit(g$y, "inches"), id = g$id,
         gp = row_gpar(x$gp, point)
       )
+      children[[1L]]$owner <- point[g$id]
     } else {
-      filled_point_grob(x, g, point, painted, paint, xi, yi, r, rough, seeds,
-                        code)
+      children[[1L]] <- filled_point_grob(x, g, point, painted, paint, xi, yi,
+                                          r, rough, seeds, code)
     }
   }
 
@@ -117,10 +113,21 @@ makeContent.SketchPointGrob <- function(x) {
       x = unit(xi[other], "inches"), y = unit(yi[other], "inches"),
       pch = shape[other], gp = do.call(gpar, gp)
     )
+    children[[length(children)]]$owner <- other
   }
 
   if (length(children) == 0L) children <- list(nullGrob())
   setChildren(x, do.call(gList, children))
+}
+
+#' Point radii in inches, from ggplot2 sizes in mm
+#'
+#' 1 mm is about 0.0394 inches, so the default size 1.5 is a radius of about
+#' 0.03 inches; a size shorter than `n` repeats its last value.
+#' @noRd
+point_radius <- function(size, n) {
+  r <- as.numeric(size) * 0.0394 / 2
+  if (length(r)) pmax(r[pmin(seq_len(n), length(r))], 0.002) else rep(0.002, n)
 }
 
 #' Glyph codes for point shapes
@@ -204,10 +211,12 @@ filled_point_grob <- function(x, g, point, painted, paint, xi, yi, r, rough,
                     stroke_lwd)
   # A mitre join would spike where an open stroke turns back on itself.
   gp$linejoin <- "round"
-  polygonGrob(
+  out <- polygonGrob(
     x = unit(vx[ov], "inches"), y = unit(vy[ov], "inches"), id = id[ov],
     gp = do.call(gpar, gp)
   )
+  out$owner <- pt[id[ov]]  # the point each vertex belongs to
+  out
 }
 
 #' The hatching strokes inside the painted points (a non-solid fill_style)

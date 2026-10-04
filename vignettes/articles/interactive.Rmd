@@ -1,0 +1,132 @@
+---
+title: "Interactive sketches"
+description: >
+  Tooltips, hover highlighting and click actions on sketch bars, points,
+  polygons and maps with ggiraph.
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>", message = FALSE, warning = FALSE,
+  out.width = "100%", fig.align = "center"
+)
+library(ggplot2)
+library(ggsketch)
+library(ggiraph)
+options(ggsketch.seed = 1)
+```
+
+Five sketch geoms have interactive versions for the
+[ggiraph](https://davidgohel.github.io/ggiraph/) package:
+`geom_sketch_point_interactive()`, `geom_sketch_col_interactive()`,
+`geom_sketch_bar_interactive()`, `geom_sketch_polygon_interactive()` and
+`geom_sketch_sf_interactive()`. They take every argument of their sketch geom,
+plus ggiraph's interactive aesthetics: `tooltip`, `data_id`, `onclick`,
+`hover_css`, `selected_css`, `tooltip_fill` and `hover_nearest`. Build the
+plot as usual, then hand it to `girafe()`.
+
+## Tooltips
+
+Hover over a bar to see its tooltip. Every stroke of the bar carries it, and
+an invisible area sits under the hatching, so the tooltip shows anywhere
+inside the bar, not only on its lines. A shared `data_id` highlights the
+whole bar together.
+
+```{r tooltips}
+sales <- data.frame(
+  item = c("pens", "paper", "ink", "nibs"),
+  sold = c(12, 30, 7, 18)
+)
+
+p <- ggplot(sales, aes(item, sold)) +
+  geom_sketch_col_interactive(
+    aes(tooltip = paste0(item, ": ", sold, " sold"), data_id = item),
+    fill = "#7BAFD4"
+  ) +
+  labs(x = NULL, y = "Units sold") +
+  theme_sketch()
+
+girafe(ggobj = p, width_svg = 6, height_svg = 3.5)
+```
+
+`geom_sketch_bar_interactive()` counts like `geom_sketch_bar()`, so a tooltip
+can use the computed count:
+
+```{r counts}
+p <- ggplot(mpg, aes(class)) +
+  geom_sketch_bar_interactive(
+    aes(tooltip = after_stat(paste(count, "cars")), data_id = class),
+    fill_style = "cross_hatch"
+  ) +
+  labs(x = NULL, y = NULL) +
+  theme_sketch()
+
+girafe(ggobj = p, width_svg = 7, height_svg = 3.5)
+```
+
+## Highlighting a group
+
+Points that share a `data_id` light up together. Here each species is one id,
+and `opts_hover_inv()` fades everything else while one is hovered.
+
+```{r groups}
+p <- ggplot(iris, aes(Sepal.Length, Petal.Length, colour = Species)) +
+  geom_sketch_point_interactive(
+    aes(tooltip = Species, data_id = Species, shape = Species),
+    size = 2.5
+  ) +
+  scale_colour_sketch() +
+  theme_sketch()
+
+girafe(
+  ggobj = p, width_svg = 6, height_svg = 4,
+  options = list(
+    opts_hover(css = "stroke:#c0392b;"),
+    opts_hover_inv(css = "opacity:0.2;")
+  )
+)
+```
+
+## Maps
+
+`geom_sketch_sf_interactive()` gives each feature of an sf map its own
+tooltip, whether it is a polygon, a line or a point.
+
+```{r map, eval = requireNamespace("sf", quietly = TRUE)}
+nc <- sf::st_read(system.file("shape/nc.shp", package = "sf"), quiet = TRUE)
+
+p <- ggplot(nc) +
+  geom_sketch_sf_interactive(
+    aes(fill = BIR74 / 1000, tooltip = paste0(NAME, ": ", BIR74, " births"),
+        data_id = NAME),
+    linewidth = 0.25
+  ) +
+  scale_fill_viridis_c("Births\n(000s)", option = "magma", direction = -1) +
+  theme_void()
+
+girafe(ggobj = p, width_svg = 8, height_svg = 3.2)
+```
+
+## Styling the hover
+
+ggiraph's default hover turns lines orange and fills shapes orange. A sketch
+is drawn with lines (outlines, hatching, glyph strokes), so a hover style that
+sets `stroke` recolours the whole drawing, as in the species plot above. The
+invisible areas under each shape keep their fill hidden whatever colour the
+style gives them. To style the kinds of element apart, build the CSS with
+`girafe_css()`: sketch strokes are its `line` elements, and solid and
+watercolour fills are its `area` elements.
+
+```{r css, eval = FALSE}
+girafe(
+  ggobj = p,
+  options = list(opts_hover(css = girafe_css(
+    css  = "cursor:pointer;",
+    line = "stroke:#c0392b;stroke-width:1.5pt;",
+    area = "fill:#f6d5cf;"
+  )))
+)
+```
+
+Outside `girafe()`, on the screen or in a PNG, PDF or SVG file, the interactive
+geoms draw exactly as their sketch geoms do, so one plot serves both.

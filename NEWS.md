@@ -102,6 +102,17 @@
   points and `geom_sketch_engrave()` all honour it; the engraving's
   `min_gap_in` floor still applies first. Fills under the cap are unchanged.
   The package help page (`?ggsketch`) now lists the package options.
+* **Interactive sketch plots with ggiraph.** New
+  `geom_sketch_point_interactive()`, `geom_sketch_col_interactive()`,
+  `geom_sketch_bar_interactive()`, `geom_sketch_polygon_interactive()` and
+  `geom_sketch_sf_interactive()` take ggiraph's `tooltip`, `data_id`,
+  `onclick` and other interactive aesthetics. Render the plot with
+  `ggiraph::girafe()` and every stroke of a bar, point, polygon or map feature
+  shows its tooltip and highlights with the rest of its shape on hover. Each
+  filled shape and each point also gets an invisible area under its strokes,
+  so the tooltip shows anywhere inside a hatched bar, not only on its lines.
+  On any other device the layers draw exactly as the sketch geoms do. ggiraph
+  is a suggested package.
 
 # ggsketch 2.0.0
 

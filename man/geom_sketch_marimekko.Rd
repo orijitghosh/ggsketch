@@ -148,6 +148,7 @@ Other sketch-geoms:
 \code{\link[=geom_sketch_jitter]{geom_sketch_jitter()}},
 \code{\link[=geom_sketch_mosaic]{geom_sketch_mosaic()}},
 \code{\link[=geom_sketch_parallel]{geom_sketch_parallel()}},
+\code{\link[=geom_sketch_point_interactive]{geom_sketch_point_interactive()}},
 \code{\link[=geom_sketch_qq]{geom_sketch_qq()}},
 \code{\link[=geom_sketch_quantile]{geom_sketch_quantile()}},
 \code{\link[=geom_sketch_rose]{geom_sketch_rose()}},

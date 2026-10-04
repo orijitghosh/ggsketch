@@ -21,7 +21,7 @@
 |   | ggsketch | [ggrough](https://github.com/xvrdm/ggrough) |
 |----|----|----|
 | Approach | **Native ggplot2 geoms** (grid grobs) | Post-hoc convert a finished plot to SVG, redraw in HTML Canvas |
-| Output | Any device: screen / PNG / **PDF** / SVG | HTML widget only (breaks static PDF/PNG) |
+| Output | Any device: screen / PNG / **PDF** / SVG, plus interactive SVG through ggiraph | HTML widget only (breaks static PDF/PNG) |
 | Composes with `aes()` / stats / scales / facets | Yes | No (operates on the rendered plot) |
 | JavaScript / browser | None | Requires rough.js in a browser |
 | Status | Active | Maintainer marks it dormant ("doesn't work with recent releases of ggplot2") |
@@ -118,6 +118,7 @@ It also simulates the *medium*, not just the line. The `"watercolor"` fill paint
 | Charts & diagrams | `geom_sketch_pie()`, `geom_sketch_waffle()`, `geom_sketch_treemap()`, `geom_sketch_sunburst()`, `geom_sketch_radar()`, `geom_sketch_chord()`, `geom_sketch_arc_diagram()`, `geom_sketch_alluvial()`, `geom_sketch_parallel()`, `geom_sketch_mosaic()`, `geom_sketch_marimekko()`, `geom_sketch_rose()`, `geom_sketch_calendar()`, `geom_sketch_gantt()`, `geom_sketch_dendrogram()` |
 | Networks & maps | `geom_sketch_edge()` / `sketch_graph()` (force-directed layout, no graph dep), `geom_sketch_sf()` (hand-drawn simple-features maps) |
 | Motion | `animate_sketch()` (boiling-line shimmer or draw-on reveal → GIF) |
+| Interactive | `geom_sketch_point_interactive()`, `geom_sketch_col_interactive()` / `geom_sketch_bar_interactive()`, `geom_sketch_polygon_interactive()`, `geom_sketch_sf_interactive()` (tooltips and hover highlighting in `ggiraph::girafe()`) |
 | Helpers & annotation | `annotate_sketch()`, `geom_sketch_bracket()` (significance brackets), `annotate_sketch_arrow()` / `annotate_sketch_callout()` (content-aware pointers), `annotate_sketch_highlight()` / `annotate_sketch_underline()` (marker emphasis), `geom_sketch_text_repel()` (non-overlapping labels), `theme_sketch()`, `sketch_style()` (one-call style presets), `ggsketch_save()` |
 | Frame & scales | `element_sketch_line()`, `element_sketch_rect()` (via `theme_sketch(rough_frame = TRUE)`), `coord_sketch()` / `coord_sketch_polar()`, `scale_colour_sketch()`, `scale_fill_sketch()`, `scale_medium_discrete()` (mappable drawing media), `register_sketch_font()` / `sketch_font()` (the handwriting face in use) |
 

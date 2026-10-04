@@ -167,6 +167,12 @@ reference:
     contents:
       - animate_sketch
       - boil_gganimate
+  - title: Interactive
+    desc: >
+      Tooltips, hover highlighting and click actions with ggiraph: draw the
+      layers, then render the plot with `ggiraph::girafe()`.
+    contents:
+      - geom_sketch_point_interactive
   - title: Text, annotations, theme & fonts
     desc: >
       Handwriting text, the content-aware arrow / callout / hull-mark toolkit,

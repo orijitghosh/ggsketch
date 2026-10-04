@@ -120,8 +120,9 @@ ridgeline, beeswarm, boxplot), part-to-whole charts (pie, waffle, treemap),
 streamgraphs, calendar heatmaps, an engraving / tonal-shading family, and a
 content-aware annotation toolkit (arrows, callouts, brackets, hull marks). The
 drawing look extends too — pencil / ink / brush / charcoal **media**,
-**watercolour** fills, textured **paper** grounds, and hand-drawn **coords**. The
-gallery shows every geom; the other articles cover fill styles, theming, and the
+**watercolour** fills, textured **paper** grounds, and hand-drawn **coords**.
+Bars, points, polygons and maps also come in interactive versions for ggiraph,
+with tooltips and hover highlighting. The gallery shows every geom; the other articles cover fill styles, theming, and the
 shared sketch controls in depth.
 
 ## Where the look comes from

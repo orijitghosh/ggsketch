@@ -30,6 +30,7 @@ Imports:
     withr (>= 2.5.0)
 Suggests:
     gganimate,
+    ggiraph,
     gifski,
     hexbin,
     igraph,

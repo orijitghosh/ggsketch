@@ -291,11 +291,19 @@ GeomSketchSf <- ggplot2::ggproto(
     v  <- lapply(v, `[`, ok)
     sp <- resolve_sketch_params(roughness, bowing, n_passes, seed)
 
+    # An interactive layer (geom_sketch_sf_interactive()) gives each grob the
+    # tooltip and other ggiraph columns of the features it draws.
+    tag <- if (inherits(self, "GeomSketchSfInteractive")) {
+      function(grob, f) tag_interactive(grob, data, f)
+    } else {
+      function(grob, f) grob
+    }
+
     # Points are roughened at half the layer's roughness: the default 1 gives
     # the 0.5 that geom_sketch_point() uses.
     point_grob <- function(ix, seed) {
       f <- v$feature[ix]
-      sketch_point_grob(
+      tag(sketch_point_grob(
         x = v$x[ix], y = v$y[ix],
         size      = (data$size %||% rep(1.5, n))[f],
         roughness = sp$roughness * 0.5,
@@ -308,7 +316,7 @@ GeomSketchSf <- ggplot2::ggproto(
           lwd     = (data$stroke %||% rep(0.5, n))[f] * ggplot2::.pt,
           lineend = "round"
         )
-      )
+      ), f)
     }
 
     feature_grobs <- function(i, ix) {
@@ -325,7 +333,7 @@ GeomSketchSf <- ggplot2::ggproto(
       })
       rings <- Filter(function(r) length(r$x) >= 3L, rings)
       if (length(rings)) {
-        out <- c(out, list(sketch_band_grob(
+        out <- c(out, list(tag(sketch_band_grob(
           rings          = rings,
           roughness      = sp$roughness, bowing = sp$bowing,
           n_passes       = sp$n_passes,  seed   = s,
@@ -336,15 +344,15 @@ GeomSketchSf <- ggplot2::ggproto(
             seed_offset(resolve_seed(fill_seed), (i - 1L) * 97L),
           fill_col       = scales::alpha(data$fill[i] %||% NA, data$alpha[i]),
           outline_gp     = gp
-        )))
+        ), i)))
       }
       line <- ix[kind == "line"]
       if (length(line)) {
-        out <- c(out, list(sketch_path_grob(
+        out <- c(out, list(tag(sketch_path_grob(
           v$x[line], v$y[line], id = v$piece[line],
           roughness = sp$roughness, bowing = sp$bowing,
           n_passes = sp$n_passes, seed = seed_offset(s, 1L), gp = gp
-        )))
+        ), i)))
       }
       pts <- ix[kind == "point"]
       if (length(pts)) out <- c(out, list(point_grob(pts, seed_offset(s, 2L))))
