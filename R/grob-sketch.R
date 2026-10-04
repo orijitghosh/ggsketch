@@ -373,7 +373,9 @@ makeContent.SketchPolygonGrob <- function(x) {
 #' @param roughness,n_passes,seed Sketch parameters.
 #' @param fill_style,hachure_angle,hachure_gap,fill_weight Fill parameters; set
 #'   `fill_style = NULL` or `"solid"` for outline only. `"watercolor"` paints
-#'   translucent stacked washes.
+#'   translucent stacked washes. `hachure_gap` is a fraction of each shape's
+#'   diameter (its smaller axis); `NULL` (default) picks 15% of the drawn
+#'   diameter in device inches, clamped to \[0.04, 0.15\] inches.
 #' @param fill_roughness Roughness of the fill strokes. `NULL` (default) ties it
 #'   to the outline as `roughness * 0.4`; set a number to control the fill
 #'   texture independently of the outline.
@@ -391,7 +393,7 @@ sketch_ellipse_grob <- function(x, y, rx, ry,
                                  seed           = NULL,
                                  fill_style     = NULL,
                                  hachure_angle  = 45,
-                                 hachure_gap    = 0.07,
+                                 hachure_gap    = NULL,
                                  fill_weight    = 0.5,
                                  fill_roughness = NULL,
                                  fill_seed      = NULL,
@@ -454,8 +456,10 @@ makeContent.SketchEllipseGrob <- function(x) {
     bound <- lapply(keep, function(i) {
       list(x = cx[i] + rx[i] * cos(th), y = cy[i] + ry[i] * sin(th))
     })
-    gaps  <- vapply(keep, function(i) {
-      max(x$hachure_gap * 2 * min(rx[i], ry[i]), 1e-3)
+    gaps  <- vapply(seq_along(keep), function(j) {
+      i <- keep[j]
+      if (is.null(x$hachure_gap)) auto_hachure_gap(bound[[j]]$x, bound[[j]]$y)
+      else max(x$hachure_gap * 2 * min(rx[i], ry[i]), 1e-3)
     }, numeric(1L))
     gaps  <- govern_fill_gaps(lapply(bound, list), gaps, x$hachure_angle,
                               x$fill_style)
@@ -570,7 +574,9 @@ makeContent.SketchEllipseGrob <- function(x) {
 #' @param fill_style `"solid"` (default) paints each slice in its fill colour;
 #'   any other style (`"hachure"`, ...) hatches it instead.
 #' @param hachure_angle,hachure_gap,fill_weight Fill parameters (`hachure_gap`
-#'   is a fraction of the smaller panel dimension).
+#'   is a fraction of the smaller panel dimension; `NULL`, the default, picks
+#'   15% of each slice's smaller drawn extent in device inches, clamped to
+#'   \[0.04, 0.15\] inches).
 #' @param fill_roughness Roughness of the fill strokes (recycled per slice).
 #'   `NULL` (default) ties it to the outline as `roughness * 0.5`.
 #' @param fill_seed Seed for the fill strokes. `NULL` (default) derives it from
@@ -589,7 +595,7 @@ sketch_wedge_grob <- function(x0, y0, r, r0 = 0,
                               seed           = NULL,
                               fill_style     = "solid",
                               hachure_angle  = 45,
-                              hachure_gap    = 0.07,
+                              hachure_gap    = NULL,
                               fill_weight    = 0.5,
                               fill_roughness = NULL,
                               fill_seed      = NULL,
@@ -637,8 +643,12 @@ makeContent.SketchWedgeGrob <- function(x) {
     sect <- arc_sector(r0_in, r_in, x$start[i], x$end[i])
     slices[[i]] <- list(x = cxi + sect$x, y = cyi + sect$y)
   }
-  gaps <- rep(max(x$hachure_gap * base, 1e-3), n_slice)
+  gaps <- rep(1, n_slice)
   if (!do_solid && length(drawn)) {
+    gaps[drawn] <- vapply(slices[drawn], function(s) {
+      if (is.null(x$hachure_gap)) auto_hachure_gap(s$x, s$y)
+      else max(x$hachure_gap * base, 1e-3)
+    }, numeric(1L))
     gaps[drawn] <- govern_fill_gaps(lapply(slices[drawn], list), gaps[drawn],
                                     x$hachure_angle, x$fill_style)
   }

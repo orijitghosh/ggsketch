@@ -44,7 +44,7 @@ GeomSketchEllipse <- ggplot2::ggproto(
                          seed          = NULL,
                          fill_style    = "hachure",
                          hachure_angle = 45,
-                         hachure_gap   = 0.07,
+                         hachure_gap   = NULL,
                          fill_weight    = 0.5,
                          fill_roughness = NULL,
                          fill_seed      = NULL,
@@ -142,8 +142,11 @@ GeomSketchCircle <- ggplot2::ggproto(
 #'   `"cross_hatch"`, `"zigzag"`, `"scribble"`, `"dots"`, `"dashed"`, `"stipple"`, `"pencil_shade"`. Default
 #'   `"hachure"`.
 #' @param hachure_angle Fill line angle in degrees. Default 45.
-#' @param hachure_gap Fill line gap as a fraction of the shape's diameter.
-#'   Default 0.07.
+#' @param hachure_gap Fill line gap. `NULL` (default) picks it at draw time:
+#'   15% of the drawn diameter (the smaller axis, for an ellipse) in device
+#'   inches, clamped to \[0.04, 0.15\] inches, as for every other filled geom.
+#'   A number is a fraction of the shape's diameter (smaller axis), so `0.07`
+#'   gives the 2.0 look.
 #'   Very fine fills are thinned to `getOption("ggsketch.max_strokes")`
 #'   strokes; see [ggsketch-package].
 #' @param fill_weight Stroke weight for fill lines. Default 0.5.
@@ -173,7 +176,7 @@ geom_sketch_circle <- function(mapping       = NULL,
                                 seed          = NULL,
                                 fill_style    = "hachure",
                                 hachure_angle = 45,
-                                hachure_gap   = 0.07,
+                                hachure_gap   = NULL,
                                 fill_weight   = 0.5,
                                 na.rm         = FALSE,
                                 show.legend   = NA,
@@ -204,7 +207,7 @@ geom_sketch_ellipse <- function(mapping       = NULL,
                                  seed          = NULL,
                                  fill_style    = "hachure",
                                  hachure_angle = 45,
-                                 hachure_gap   = 0.07,
+                                 hachure_gap   = NULL,
                                  fill_weight   = 0.5,
                                  na.rm         = FALSE,
                                  show.legend   = NA,

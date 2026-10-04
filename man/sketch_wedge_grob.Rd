@@ -17,7 +17,7 @@ sketch_wedge_grob(
   seed = NULL,
   fill_style = "solid",
   hachure_angle = 45,
-  hachure_gap = 0.07,
+  hachure_gap = NULL,
   fill_weight = 0.5,
   fill_roughness = NULL,
   fill_seed = NULL,
@@ -41,7 +41,9 @@ dimension (\code{r0 = 0} gives a pie, \code{r0 > 0} a donut).}
 any other style (\code{"hachure"}, ...) hatches it instead.}
 
 \item{hachure_angle, hachure_gap, fill_weight}{Fill parameters (\code{hachure_gap}
-is a fraction of the smaller panel dimension).}
+is a fraction of the smaller panel dimension; \code{NULL}, the default, picks
+15\% of each slice's smaller drawn extent in device inches, clamped to
+[0.04, 0.15] inches).}
 
 \item{fill_roughness}{Roughness of the fill strokes (recycled per slice).
 \code{NULL} (default) ties it to the outline as \code{roughness * 0.5}.}

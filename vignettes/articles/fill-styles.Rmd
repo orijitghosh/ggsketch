@@ -106,7 +106,9 @@ for (a in c(0, 45, 90, 135)) {
 
 Spacing between fill lines, in device inches — smaller means denser shading.
 Left at `NULL` (the default), each shape gets 15% of its smaller drawn side,
-clamped to 0.04–0.15 inches:
+clamped to 0.04–0.15 inches. Pie and donut slices, circles and ellipses take
+the same default, but an explicit number there is relative: a fraction of the
+panel's smaller side for slices, of the diameter for circles and ellipses.
 
 ```{r gap}
 for (g in c(0.05, 0.1, 0.2)) {

@@ -23,7 +23,7 @@ geom_sketch_circle(
   seed = NULL,
   fill_style = "hachure",
   hachure_angle = 45,
-  hachure_gap = 0.07,
+  hachure_gap = NULL,
   fill_weight = 0.5,
   na.rm = FALSE,
   show.legend = NA,
@@ -42,7 +42,7 @@ geom_sketch_ellipse(
   seed = NULL,
   fill_style = "hachure",
   hachure_angle = 45,
-  hachure_gap = 0.07,
+  hachure_gap = NULL,
   fill_weight = 0.5,
   na.rm = FALSE,
   show.legend = NA,
@@ -80,8 +80,11 @@ apart from the outline's (see \code{\link[=geom_sketch_polygon]{geom_sketch_poly
 
 \item{hachure_angle}{Fill line angle in degrees. Default 45.}
 
-\item{hachure_gap}{Fill line gap as a fraction of the shape's diameter.
-Default 0.07.
+\item{hachure_gap}{Fill line gap. \code{NULL} (default) picks it at draw time:
+15\% of the drawn diameter (the smaller axis, for an ellipse) in device
+inches, clamped to [0.04, 0.15] inches, as for every other filled geom.
+A number is a fraction of the shape's diameter (smaller axis), so \code{0.07}
+gives the 2.0 look.
 Very fine fills are thinned to \code{getOption("ggsketch.max_strokes")}
 strokes; see \link{ggsketch-package}.}
 

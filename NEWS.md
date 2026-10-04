@@ -24,6 +24,19 @@
   unchanged. An explicit `hachure_gap` was already drawn in inches and still
   is; the docs that called it an npc fraction are corrected. Hatched
   `geom_sketch_sf()` maps render about twice as fast at half the SVG size.
+* **Pies, donuts, circles and ellipses use the same default gap.**
+  `geom_sketch_pie()`, `geom_sketch_donut()`, `geom_sketch_circle()` and
+  `geom_sketch_ellipse()`, and the `sketch_wedge_grob()` and
+  `sketch_ellipse_grob()` grobs behind them, now default to
+  `hachure_gap = NULL`. The gap is picked at draw time as for every other
+  filled geom: 15% of each slice's or shape's smaller drawn extent in device
+  inches, clamped to \[0.04, 0.15\]. Hatched pies used 2% of the panel's
+  smaller side and circles 7% of their diameter, so small circles and thin
+  slices smeared into near-solid patches. Now big slices and circles hatch at
+  0.15 inches, and slivers and small circles keep a few readable lines. An
+  explicit number keeps its old unit (a fraction of the panel's smaller side
+  for pies and donuts, of the diameter for circles and ellipses), so
+  `hachure_gap = 0.02` on a pie or `0.07` on a circle restores the 2.0 look.
 * **Hatching stays inside its outline.** The scan-line filler behind every
   line-based fill style (hachure, cross-hatch, zigzag, zigzag line, scribble,
   dots, dashed, pencil shade) and behind `geom_sketch_engrave()` started each

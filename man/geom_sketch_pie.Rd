@@ -25,7 +25,7 @@ geom_sketch_pie(
   seed = NULL,
   fill_style = "solid",
   hachure_angle = 45,
-  hachure_gap = 0.02,
+  hachure_gap = NULL,
   fill_weight = 0.5,
   na.rm = FALSE,
   show.legend = NA,
@@ -74,9 +74,11 @@ with a rough edge; any other style (\code{"hachure"}, \code{"cross_hatch"},
 
 \item{hachure_angle}{Fill line angle in degrees. Default 45.}
 
-\item{hachure_gap}{Spacing between fill lines, as a fraction of the smaller
-panel dimension -- this is the hatch \emph{density} knob: smaller is denser.
-Default 0.02.}
+\item{hachure_gap}{Spacing between fill lines -- the hatch \emph{density} knob:
+smaller is denser. \code{NULL} (default) picks it at draw time for each slice:
+15\% of the slice's smaller drawn extent in device inches, clamped to
+[0.04, 0.15] inches, as for every other filled geom. A number is a
+fraction of the smaller panel dimension, so \code{0.02} gives the 2.0 look.}
 
 \item{fill_weight}{Stroke weight for fill lines. Default 0.5.}
 

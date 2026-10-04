@@ -69,7 +69,7 @@ GeomSketchPie <- ggplot2::ggproto(
                          x0 = 0.5, y0 = 0.5, r = 0.45, r0 = 0,
                          roughness = 1, bowing = 0.4, n_passes = 2L, seed = NULL,
                          fill_style = "solid", hachure_angle = 45,
-                         hachure_gap = 0.02, fill_weight = 0.5,
+                         hachure_gap = NULL, fill_weight = 0.5,
                          fill_roughness = NULL, fill_seed = NULL, ...) {
     if (nrow(data) == 0L) return(nullGrob())
     sp <- resolve_sketch_params(roughness, bowing, n_passes, seed)
@@ -124,9 +124,11 @@ GeomSketchPie <- ggplot2::ggproto(
 #'   with a rough edge; any other style (`"hachure"`, `"cross_hatch"`,
 #'   `"zigzag"`, `"scribble"`, `"dots"`, `"dashed"`, `"stipple"`, `"pencil_shade"`) hatches it instead.
 #' @param hachure_angle Fill line angle in degrees. Default 45.
-#' @param hachure_gap Spacing between fill lines, as a fraction of the smaller
-#'   panel dimension -- this is the hatch *density* knob: smaller is denser.
-#'   Default 0.02.
+#' @param hachure_gap Spacing between fill lines -- the hatch *density* knob:
+#'   smaller is denser. `NULL` (default) picks it at draw time for each slice:
+#'   15% of the slice's smaller drawn extent in device inches, clamped to
+#'   \[0.04, 0.15\] inches, as for every other filled geom. A number is a
+#'   fraction of the smaller panel dimension, so `0.02` gives the 2.0 look.
 #' @param fill_weight Stroke weight for fill lines. Default 0.5.
 #' @param na.rm Remove missing values silently? Default `FALSE`.
 #' @param show.legend Logical; include in legend?
@@ -168,7 +170,7 @@ geom_sketch_pie <- function(mapping       = NULL,
                             seed          = NULL,
                             fill_style    = "solid",
                             hachure_angle = 45,
-                            hachure_gap   = 0.02,
+                            hachure_gap   = NULL,
                             fill_weight   = 0.5,
                             na.rm         = FALSE,
                             show.legend   = NA,

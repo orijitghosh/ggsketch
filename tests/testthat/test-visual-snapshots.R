@@ -41,6 +41,18 @@ test_that("new fills look right", {
                        hachure_gap = 0.06, seed = 2L))
 })
 
+test_that("round fills look right", {
+  slices <- data.frame(part = c("a", "b", "c", "d"), amount = c(50, 30, 17, 3))
+  vd("pie-hachure", ggplot(slices, aes(amount = amount, fill = part)) +
+       geom_sketch_pie(fill_style = "hachure", seed = 1L) +
+       theme_sketch())
+  vd("circle-hachure", ggplot(data.frame(x = c(1, 3, 5), y = 1,
+                                         r = c(0.15, 0.5, 1)),
+                              aes(x, y, r = r)) +
+       geom_sketch_circle(fill = "gold", seed = 1L) +
+       coord_equal() + theme_sketch())
+})
+
 test_that("arrows and callouts look right", {
   vd("arrow-barb-double", ggplot() + xlim(0, 1) + ylim(0, 1) + theme_sketch() +
        annotate_sketch_arrow(x = 0.15, y = 0.2, xend = 0.85, yend = 0.8,

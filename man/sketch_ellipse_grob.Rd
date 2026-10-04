@@ -14,7 +14,7 @@ sketch_ellipse_grob(
   seed = NULL,
   fill_style = NULL,
   hachure_angle = 45,
-  hachure_gap = 0.07,
+  hachure_gap = NULL,
   fill_weight = 0.5,
   fill_roughness = NULL,
   fill_seed = NULL,
@@ -33,7 +33,9 @@ sketch_ellipse_grob(
 
 \item{fill_style, hachure_angle, hachure_gap, fill_weight}{Fill parameters; set
 \code{fill_style = NULL} or \code{"solid"} for outline only. \code{"watercolor"} paints
-translucent stacked washes.}
+translucent stacked washes. \code{hachure_gap} is a fraction of each shape's
+diameter (its smaller axis); \code{NULL} (default) picks 15\% of the drawn
+diameter in device inches, clamped to [0.04, 0.15] inches.}
 
 \item{fill_roughness}{Roughness of the fill strokes. \code{NULL} (default) ties it
 to the outline as \code{roughness * 0.4}; set a number to control the fill
