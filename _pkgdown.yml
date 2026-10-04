@@ -169,8 +169,9 @@ reference:
       - boil_gganimate
   - title: Interactive
     desc: >
-      Tooltips, hover highlighting and click actions with ggiraph: draw the
-      layers, then render the plot with `ggiraph::girafe()`.
+      Tooltips, hover highlighting and click actions with ggiraph for bars,
+      points, lines, areas, boxplots, labels and maps: draw the layers, then
+      render the plot with `ggiraph::girafe()`.
     contents:
       - geom_sketch_point_interactive
   - title: Text, annotations, theme & fonts

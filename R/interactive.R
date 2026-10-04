@@ -2,7 +2,7 @@
 # Each geom draws exactly as its sketch geom does; on ggiraph's svg device the
 # strokes it draws carry the layer's tooltips, data ids and click actions.
 # Kept in a file that sorts after the geom files: its ggprotos inherit from
-# GeomSketchPoint, GeomSketchCol, GeomSketchPolygon and GeomSketchSf.
+# the sketch geoms' ggprotos.
 
 # ggiraph's interactive aesthetics.
 ipar_names <- c("data_id", "tooltip", "onclick", "hover_css", "selected_css",
@@ -12,21 +12,30 @@ ipar_names <- c("data_id", "tooltip", "onclick", "hover_css", "selected_css",
 
 #' Interactive sketch geoms for ggiraph
 #'
-#' Versions of [geom_sketch_point()], [geom_sketch_col()],
-#' [geom_sketch_bar()], [geom_sketch_polygon()] and [geom_sketch_sf()] that
-#' take \pkg{ggiraph}'s interactive aesthetics, such as `tooltip`, `data_id`
-#' and `onclick`. Render the plot with [ggiraph::girafe()] to get an
-#' interactive SVG in which every stroke of a bar, point, polygon or map
-#' feature shows its tooltip and highlights together on hover.
+#' Versions of the sketch geoms that take \pkg{ggiraph}'s interactive
+#' aesthetics, such as `tooltip`, `data_id` and `onclick`: points
+#' ([geom_sketch_point()]), bars ([geom_sketch_col()], [geom_sketch_bar()],
+#' [geom_sketch_histogram()]), rectangles and tiles ([geom_sketch_rect()],
+#' [geom_sketch_tile()]), shapes and areas ([geom_sketch_polygon()],
+#' [geom_sketch_area()], [geom_sketch_ribbon()]), lines ([geom_sketch_line()],
+#' [geom_sketch_path()], [geom_sketch_step()], [geom_sketch_segment()]),
+#' [geom_sketch_boxplot()], [geom_sketch_text()] and maps
+#' ([geom_sketch_sf()]). Render the plot with [ggiraph::girafe()] to get an
+#' interactive SVG in which every stroke of a bar, point, line, box, label or
+#' map feature shows its tooltip and highlights together on hover.
 #'
 #' The layers draw as their sketch geoms do. Like any discrete aesthetic, a
 #' discrete `tooltip` or `data_id` splits the data into groups, so map one
 #' that matches the groups the plot already has (the `fill` of a stacked bar,
-#' say). On ggiraph's SVG device
-#' each filled shape (and each point) also gets an invisible area under its
-#' strokes, so the pointer reaches the tooltip anywhere inside a hatched bar,
-#' not only on the lines. ggiraph's hover and selection styles colour the
-#' strokes; set them with [ggiraph::opts_hover()] and
+#' say). A line, area or box takes the values of its group's first row; a bar,
+#' rectangle, segment, point or label takes its own.
+#'
+#' On ggiraph's SVG device each filled shape, each point and each box also
+#' gets an invisible area under its strokes, so the pointer reaches the
+#' tooltip anywhere inside a hatched bar, not only on the lines. Each line gets
+#' an invisible band about an eighth of an inch wide along it, so a thin,
+#' wobbly stroke is easy to hover. ggiraph's hover and selection styles colour
+#' the strokes; set them with [ggiraph::opts_hover()] and
 #' [ggiraph::opts_selection()] in `girafe(options = )`.
 #'
 #' @param ... Arguments passed on to the matching sketch geom, plus
@@ -56,6 +65,13 @@ ipar_names <- c("data_id", "tooltip", "onclick", "hover_css", "selected_css",
 #'     size = 3, seed = 1L
 #'   )
 #' ggiraph::girafe(ggobj = cars)
+#'
+#' trend <- ggplot(economics_long, aes(date, value01, colour = variable)) +
+#'   geom_sketch_line_interactive(
+#'     aes(tooltip = variable, data_id = variable),
+#'     seed = 1L
+#'   )
+#' ggiraph::girafe(ggobj = trend)
 geom_sketch_point_interactive <- function(...) {
   sketch_interactive_layer(geom_sketch_point, GeomSketchPointInteractive, ...)
 }
@@ -83,6 +99,74 @@ geom_sketch_polygon_interactive <- function(...) {
 #' @export
 geom_sketch_sf_interactive <- function(...) {
   sketch_interactive_layer(geom_sketch_sf, GeomSketchSfInteractive, ...)
+}
+
+#' @rdname geom_sketch_point_interactive
+#' @export
+geom_sketch_histogram_interactive <- function(...) {
+  sketch_interactive_layer(geom_sketch_histogram, GeomSketchColInteractive, ...)
+}
+
+#' @rdname geom_sketch_point_interactive
+#' @export
+geom_sketch_rect_interactive <- function(...) {
+  sketch_interactive_layer(geom_sketch_rect, GeomSketchRectInteractive, ...)
+}
+
+#' @rdname geom_sketch_point_interactive
+#' @export
+geom_sketch_tile_interactive <- function(...) {
+  sketch_interactive_layer(geom_sketch_tile, GeomSketchTileInteractive, ...)
+}
+
+#' @rdname geom_sketch_point_interactive
+#' @export
+geom_sketch_area_interactive <- function(...) {
+  sketch_interactive_layer(geom_sketch_area, GeomSketchAreaInteractive, ...)
+}
+
+#' @rdname geom_sketch_point_interactive
+#' @export
+geom_sketch_ribbon_interactive <- function(...) {
+  sketch_interactive_layer(geom_sketch_ribbon, GeomSketchRibbonInteractive, ...)
+}
+
+#' @rdname geom_sketch_point_interactive
+#' @export
+geom_sketch_line_interactive <- function(...) {
+  sketch_interactive_layer(geom_sketch_line, GeomSketchLineInteractive, ...)
+}
+
+#' @rdname geom_sketch_point_interactive
+#' @export
+geom_sketch_path_interactive <- function(...) {
+  sketch_interactive_layer(geom_sketch_path, GeomSketchPathInteractive, ...)
+}
+
+#' @rdname geom_sketch_point_interactive
+#' @export
+geom_sketch_step_interactive <- function(...) {
+  sketch_interactive_layer(geom_sketch_step, GeomSketchStepInteractive, ...)
+}
+
+#' @rdname geom_sketch_point_interactive
+#' @export
+geom_sketch_segment_interactive <- function(...) {
+  sketch_interactive_layer(geom_sketch_segment, GeomSketchSegmentInteractive,
+                           ...)
+}
+
+#' @rdname geom_sketch_point_interactive
+#' @export
+geom_sketch_boxplot_interactive <- function(...) {
+  sketch_interactive_layer(geom_sketch_boxplot, GeomSketchBoxplotInteractive,
+                           ...)
+}
+
+#' @rdname geom_sketch_point_interactive
+#' @export
+geom_sketch_text_interactive <- function(...) {
+  sketch_interactive_layer(geom_sketch_text, GeomSketchTextInteractive, ...)
 }
 
 #' Build an interactive sketch layer
@@ -159,11 +243,42 @@ GeomSketchColInteractive <- ggplot2::ggproto(
     grobs <- ggplot2::ggproto_parent(GeomSketchCol, self)$draw_panel(
       data, panel_params, coord, ...
     )
-    if (!inherits(grobs, "gList")) return(grobs)
-    for (i in seq_along(grobs)) {
-      grobs[[i]] <- tag_interactive(grobs[[i]], data, i)
-    }
-    grobs
+    tag_rows(grobs, data)
+  }
+)
+
+#' @rdname geom_sketch_point_interactive
+#' @format NULL
+#' @usage NULL
+#' @export
+GeomSketchRectInteractive <- ggplot2::ggproto(
+  "GeomSketchRectInteractive", GeomSketchRect,
+
+  optional_aes = ipar_names,
+
+  # One grob per rectangle, in the rows' order.
+  draw_panel = function(self, data, panel_params, coord, ...) {
+    grobs <- ggplot2::ggproto_parent(GeomSketchRect, self)$draw_panel(
+      data, panel_params, coord, ...
+    )
+    tag_rows(grobs, data)
+  }
+)
+
+#' @rdname geom_sketch_point_interactive
+#' @format NULL
+#' @usage NULL
+#' @export
+GeomSketchTileInteractive <- ggplot2::ggproto(
+  "GeomSketchTileInteractive", GeomSketchTile,
+
+  optional_aes = ipar_names,
+
+  draw_panel = function(self, data, panel_params, coord, ...) {
+    grobs <- ggplot2::ggproto_parent(GeomSketchTile, self)$draw_panel(
+      data, panel_params, coord, ...
+    )
+    tag_rows(grobs, data)
   }
 )
 
@@ -181,6 +296,174 @@ GeomSketchPolygonInteractive <- ggplot2::ggproto(
       data, panel_params, coord, ...
     )
     tag_interactive(grob, data, 1L)
+  }
+)
+
+#' @rdname geom_sketch_point_interactive
+#' @format NULL
+#' @usage NULL
+#' @export
+GeomSketchRibbonInteractive <- ggplot2::ggproto(
+  "GeomSketchRibbonInteractive", GeomSketchRibbon,
+
+  optional_aes = ipar_names,
+
+  draw_group = function(self, data, panel_params, coord, ...) {
+    grob <- ggplot2::ggproto_parent(GeomSketchRibbon, self)$draw_group(
+      data, panel_params, coord, ...
+    )
+    tag_interactive(grob, data, 1L)
+  }
+)
+
+#' @rdname geom_sketch_point_interactive
+#' @format NULL
+#' @usage NULL
+#' @export
+GeomSketchAreaInteractive <- ggplot2::ggproto(
+  "GeomSketchAreaInteractive", GeomSketchArea,
+
+  optional_aes = ipar_names,
+
+  draw_group = function(self, data, panel_params, coord, ...) {
+    grob <- ggplot2::ggproto_parent(GeomSketchArea, self)$draw_group(
+      data, panel_params, coord, ...
+    )
+    tag_interactive(grob, data, 1L)
+  }
+)
+
+#' @rdname geom_sketch_point_interactive
+#' @format NULL
+#' @usage NULL
+#' @export
+GeomSketchPathInteractive <- ggplot2::ggproto(
+  "GeomSketchPathInteractive", GeomSketchPath,
+
+  optional_aes = c(GeomSketchPath$optional_aes, ipar_names),
+
+  # The layer parameters come from GeomSketchPath's draw_group(), which this
+  # one wraps with dots.
+  parameters = function(self, extra = FALSE) {
+    GeomSketchPath$parameters(extra)
+  },
+
+  draw_group = function(self, data, panel_params, coord, ...) {
+    grob <- ggplot2::ggproto_parent(GeomSketchPath, self)$draw_group(
+      data, panel_params, coord, ...
+    )
+    tag_interactive(grob, data, 1L)
+  }
+)
+
+#' @rdname geom_sketch_point_interactive
+#' @format NULL
+#' @usage NULL
+#' @export
+GeomSketchLineInteractive <- ggplot2::ggproto(
+  "GeomSketchLineInteractive", GeomSketchLine,
+
+  optional_aes = c(GeomSketchLine$optional_aes, ipar_names),
+
+  parameters = function(self, extra = FALSE) {
+    GeomSketchLine$parameters(extra)
+  },
+
+  # GeomSketchLine sorts by x and draws one grob per group, in group order;
+  # each takes its group's first row.
+  draw_panel = function(self, data, panel_params, coord, ...) {
+    grobs <- ggplot2::ggproto_parent(GeomSketchLine, self)$draw_panel(
+      data, panel_params, coord, ...
+    )
+    data  <- data[order(data$x), , drop = FALSE]
+    first <- vapply(split(seq_len(nrow(data)), data$group), `[`, integer(1L),
+                    1L)
+    tag_rows(grobs, data, first)
+  }
+)
+
+#' @rdname geom_sketch_point_interactive
+#' @format NULL
+#' @usage NULL
+#' @export
+GeomSketchStepInteractive <- ggplot2::ggproto(
+  "GeomSketchStepInteractive", GeomSketchStep,
+
+  optional_aes = c(GeomSketchStep$optional_aes, ipar_names),
+
+  draw_group = function(self, data, panel_params, coord, ...) {
+    grob <- ggplot2::ggproto_parent(GeomSketchStep, self)$draw_group(
+      data, panel_params, coord, ...
+    )
+    tag_interactive(grob, data[order(data$x), , drop = FALSE], 1L)
+  }
+)
+
+#' @rdname geom_sketch_point_interactive
+#' @format NULL
+#' @usage NULL
+#' @export
+GeomSketchSegmentInteractive <- ggplot2::ggproto(
+  "GeomSketchSegmentInteractive", GeomSketchSegment,
+
+  optional_aes = c(GeomSketchSegment$optional_aes, ipar_names),
+
+  # One grob per segment, in the rows' order.
+  draw_panel = function(self, data, panel_params, coord, ...) {
+    grobs <- ggplot2::ggproto_parent(GeomSketchSegment, self)$draw_panel(
+      data, panel_params, coord, ...
+    )
+    tag_rows(grobs, data)
+  }
+)
+
+#' @rdname geom_sketch_point_interactive
+#' @format NULL
+#' @usage NULL
+#' @export
+GeomSketchBoxplotInteractive <- ggplot2::ggproto(
+  "GeomSketchBoxplotInteractive", GeomSketchBoxplot,
+
+  optional_aes = ipar_names,
+
+  # The box, whiskers, median and outliers of a group all take its values,
+  # and the box can be hovered inside even when it has no fill.
+  draw_group = function(self, data, panel_params, coord, ...) {
+    grobs <- ggplot2::ggproto_parent(GeomSketchBoxplot, self)$draw_group(
+      data, panel_params, coord, ...
+    )
+    if (inherits(grobs, "gList")) {
+      grobs[] <- lapply(grobs, function(g) {
+        if (inherits(g, "SketchPolygonGrob")) g$hit_unfilled <- TRUE
+        g
+      })
+    }
+    tag_interactive(grobs, data, 1L)
+  }
+)
+
+#' @rdname geom_sketch_point_interactive
+#' @format NULL
+#' @usage NULL
+#' @export
+GeomSketchTextInteractive <- ggplot2::ggproto(
+  "GeomSketchTextInteractive", ggplot2::GeomText,
+
+  optional_aes = c(ggplot2::GeomText$optional_aes, ipar_names),
+
+  parameters = function(self, extra = FALSE) {
+    ggplot2::GeomText$parameters(extra)
+  },
+
+  # GeomText draws one text grob, a label per row. It goes in a tree so that
+  # on ggiraph's device each label takes its own row's values.
+  draw_panel = function(self, data, panel_params, coord, ...) {
+    grob <- ggplot2::ggproto_parent(ggplot2::GeomText, self)$draw_panel(
+      data, panel_params, coord, ...
+    )
+    if (!inherits(grob, "text")) return(grob)
+    grob$owner <- seq_len(nrow(data))
+    tag_interactive(gTree(children = gList(grob)), data)
   }
 )
 
@@ -212,7 +495,8 @@ GeomSketchSfInteractive <- ggplot2::ggproto(
 
 #' Give a sketch grob the ggiraph columns of the rows it draws
 #'
-#' @param grob A sketch grob; any other grob is returned as it is.
+#' @param grob A sketch grob, or a gList of them (each tagged with the same
+#'   rows); any other grob is returned as it is.
 #' @param data The layer data.
 #' @param rows The rows the grob draws: one, or one per point of a point grob.
 #' @return The grob, with the columns in `ipar` and the `SketchInteractive`
@@ -220,10 +504,29 @@ GeomSketchSfInteractive <- ggplot2::ggproto(
 #' @noRd
 tag_interactive <- function(grob, data, rows = seq_len(nrow(data))) {
   cols <- intersect(ipar_names, names(data))
-  if (length(cols) == 0L || !inherits(grob, "gTree")) return(grob)
+  if (length(cols) == 0L) return(grob)
+  if (inherits(grob, "gList")) {
+    grob[] <- lapply(grob, tag_interactive, data = data, rows = rows)
+    return(grob)
+  }
+  if (!inherits(grob, "gTree")) return(grob)
   grob$ipar <- rlang::set_names(lapply(cols, function(a) data[[a]][rows]), cols)
   class(grob) <- c("SketchInteractive", class(grob))
   grob
+}
+
+#' Tag the grobs of a row-wise sketch geom, one row each
+#'
+#' @param grobs The gList the geom draws.
+#' @param data The layer data.
+#' @param rows The row each grob draws.
+#' @noRd
+tag_rows <- function(grobs, data, rows = seq_len(nrow(data))) {
+  if (!inherits(grobs, "gList")) return(grobs)
+  for (i in seq_along(grobs)) {
+    grobs[[i]] <- tag_interactive(grobs[[i]], data, rows[[i]])
+  }
+  grobs
 }
 
 #' @method makeContent SketchInteractive
@@ -241,13 +544,14 @@ makeContent.SketchInteractive <- function(x) {
 #'
 #' Hovering between the hatch lines of a filled shape, or inside a small open
 #' point, should still reach its tooltip, so each filled shape and each point
-#' gets a shape beneath it. They are painted at the lowest alpha, not left
-#' empty: SVG gives no hover to an unpainted shape, and ggiraph's hover styles
-#' only change the colour, leaving them unseen.
+#' gets a shape beneath it, and each line a band along it. They are painted
+#' at the lowest alpha, not left empty: SVG gives no hover to an unpainted
+#' shape, and ggiraph's hover styles only change the colour, leaving them
+#' unseen.
 #' @return A list of grobs, each with the `owner` of its elements.
 #' @noRd
 hit_areas <- function(x) {
-  gp <- gpar(fill = "#FFFFFF01", col = "#FFFFFF01")
+  gp <- hit_gpar()
   if (inherits(x, "SketchPointGrob")) {
     n  <- length(x$x)
     y  <- rep_len(x$y, n)
@@ -262,9 +566,8 @@ hit_areas <- function(x) {
   }
   if (inherits(x, "SketchPolygonGrob")) {
     col <- x$fill_gp$col
-    if (is.null(x$fill_style) || (!is.null(col) && all(is.na(col)))) {
-      return(list())
-    }
+    unfilled <- is.null(x$fill_style) || (!is.null(col) && all(is.na(col)))
+    if (unfilled && !isTRUE(x$hit_unfilled)) return(list())
     return(list(polygonGrob(unit(x$x, "npc"), unit(x$y, "npc"), id = x$id,
                             gp = gp)))
   }
@@ -280,7 +583,70 @@ hit_areas <- function(x) {
       rule = "evenodd", gp = gp
     )))
   }
+  if (inherits(x, c("SketchPathGrob", "SketchStrokeGrob", "SketchSprayGrob"))) {
+    return(line_hit_area(x$x, x$y, x$id, gp))
+  }
   list()
+}
+
+#' The `gpar()` of the hit areas: white at the lowest alpha that still paints
+#'
+#' grid multiplies a tree's `alpha` into every colour its children draw (a
+#' chalk line's strokes are translucent), and a colour whose alpha comes out
+#' at zero is not painted at all. So the hit colour's alpha is picked from the
+#' alpha in effect where it draws, to come out at 1/255.
+#' @noRd
+hit_gpar <- function() {
+  a <- max(grid::get.gpar("alpha")$alpha %||% 1, 1 / 255)
+  byte <- ceiling(1 / a)
+  if (floor(a * byte) < 1) byte <- byte + 1
+  col <- grDevices::rgb(255, 255, 255, min(byte, 255), maxColorValue = 255)
+  gpar(fill = col, col = col)
+}
+
+#' An invisible band along a line
+#'
+#' One path made of a square-capped rectangle around every segment, filled
+#' with the winding rule so overlaps at the joints stay filled. A filled path
+#' rather than a wide stroke: a hover style that sets `stroke-width` would
+#' shrink a stroke under the pointer, and it would flicker in and out.
+#' @param x,y The line's vertices (npc numbers or units).
+#' @param id Its stroke ids, as for `grid::polylineGrob()`.
+#' @param gp The hit areas' `gpar()`.
+#' @param width The band's width in inches.
+#' @return A list of one path grob, or an empty list.
+#' @noRd
+line_hit_area <- function(x, y, id, gp, width = 0.125) {
+  to_in <- function(v, conv) {
+    if (is.unit(v)) as.numeric(conv(v, "inches"))
+    else as.numeric(conv(unit(v, "npc"), "inches"))
+  }
+  xi <- to_in(x, convertX)
+  yi <- to_in(y, convertY)
+  n  <- length(xi)
+  if (n < 2L) return(list())
+  id <- id %||% rep(1L, n)
+  o  <- order(match(id, unique(id)), method = "radix")
+  a  <- o[-n]
+  b  <- o[-1L]
+  dx <- xi[b] - xi[a]
+  dy <- yi[b] - yi[a]
+  len <- sqrt(dx^2 + dy^2)
+  ok <- id[a] == id[b] & is.finite(len) & len > 0
+  if (!any(ok)) return(list())
+  a <- a[ok]; b <- b[ok]
+  h  <- width / 2
+  ux <- dx[ok] / len[ok] * h
+  uy <- dy[ok] / len[ok] * h
+  x0 <- xi[a] - ux; y0 <- yi[a] - uy
+  x1 <- xi[b] + ux; y1 <- yi[b] + uy
+  qx <- rbind(x0 - uy, x1 - uy, x1 + uy, x0 + uy)
+  qy <- rbind(y0 + ux, y1 + ux, y1 - ux, y0 - ux)
+  list(pathGrob(
+    x = unit(as.vector(qx), "inches"), y = unit(as.vector(qy), "inches"),
+    id = rep(seq_along(a), each = 4L), pathId = rep(1L, 4L * length(a)),
+    rule = "winding", gp = gp
+  ))
 }
 
 #' Rebuild a drawn child as ggiraph's interactive grob
@@ -296,6 +662,13 @@ hit_areas <- function(x) {
 interactive_child <- function(child, ipar) {
   values <- function(owner) {
     lapply(ipar, function(v) if (length(v) == 1L) rep(v, length(owner)) else v[owner])
+  }
+  if (inherits(child, "gTree")) {
+    # A tree inside a tree (a chalk line's dust and core strokes, a text
+    # layer's labels) is tagged in turn and draws its own children.
+    child$ipar <- values(child$owner %||% 1L)
+    class(child) <- c("SketchInteractive", class(child))
+    return(child)
   }
   if (inherits(child, c("polyline", "polygon"))) {
     n <- length(child$x)
@@ -337,6 +710,16 @@ interactive_child <- function(child, ipar) {
     owner <- child$owner %||% rep(1L, n)
     return(do.call(ggiraph::interactive_circle_grob, c(
       list(x = child$x, y = child$y, r = child$r, gp = child$gp,
+           name = child$name, vp = child$vp),
+      values(owner)
+    )))
+  }
+  if (inherits(child, "text")) {
+    owner <- child$owner %||% rep(1L, length(child$label))
+    return(do.call(ggiraph::interactive_text_grob, c(
+      list(label = child$label, x = child$x, y = child$y, just = child$just,
+           hjust = child$hjust, vjust = child$vjust, rot = child$rot,
+           check.overlap = child$check.overlap, gp = child$gp,
            name = child$name, vp = child$vp),
       values(owner)
     )))

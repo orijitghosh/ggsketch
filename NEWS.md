@@ -115,17 +115,19 @@
   points and `geom_sketch_engrave()` all honour it; the engraving's
   `min_gap_in` floor still applies first. Fills under the cap are unchanged.
   The package help page (`?ggsketch`) now lists the package options.
-* **Interactive sketch plots with ggiraph.** New
-  `geom_sketch_point_interactive()`, `geom_sketch_col_interactive()`,
-  `geom_sketch_bar_interactive()`, `geom_sketch_polygon_interactive()` and
-  `geom_sketch_sf_interactive()` take ggiraph's `tooltip`, `data_id`,
-  `onclick` and other interactive aesthetics. Render the plot with
-  `ggiraph::girafe()` and every stroke of a bar, point, polygon or map feature
-  shows its tooltip and highlights with the rest of its shape on hover. Each
-  filled shape and each point also gets an invisible area under its strokes,
-  so the tooltip shows anywhere inside a hatched bar, not only on its lines.
-  On any other device the layers draw exactly as the sketch geoms do. ggiraph
-  is a suggested package.
+* **Interactive sketch plots with ggiraph.** New interactive versions of the
+  point, col, bar, histogram, rect, tile, polygon, area, ribbon, line, path,
+  step, segment, boxplot, text and sf geoms (`geom_sketch_point_interactive()`,
+  `geom_sketch_line_interactive()` and so on) take ggiraph's `tooltip`,
+  `data_id`, `onclick` and other interactive aesthetics. Render the plot with
+  `ggiraph::girafe()` and every stroke of a bar, point, line, box, label or
+  map feature shows its tooltip and highlights with the rest of its shape on
+  hover. Each filled shape, point and box also gets an invisible area under
+  its strokes, so the tooltip shows anywhere inside a hatched bar or an empty
+  box, not only on its lines, and each line gets an invisible band about an
+  eighth of an inch wide, so a thin, wobbly stroke is easy to hover. On any
+  other device the layers draw exactly as the sketch geoms do. ggiraph is a
+  suggested package.
 * **Three more paper grounds.** `theme_sketch(paper = )` and
   `element_sketch_paper()` take `"legal_pad"` (a canary pad with wide blue
   rules and a double red margin), `"index_card"` (a white card with a red

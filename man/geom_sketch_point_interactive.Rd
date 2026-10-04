@@ -6,9 +6,30 @@
 \alias{geom_sketch_bar_interactive}
 \alias{geom_sketch_polygon_interactive}
 \alias{geom_sketch_sf_interactive}
+\alias{geom_sketch_histogram_interactive}
+\alias{geom_sketch_rect_interactive}
+\alias{geom_sketch_tile_interactive}
+\alias{geom_sketch_area_interactive}
+\alias{geom_sketch_ribbon_interactive}
+\alias{geom_sketch_line_interactive}
+\alias{geom_sketch_path_interactive}
+\alias{geom_sketch_step_interactive}
+\alias{geom_sketch_segment_interactive}
+\alias{geom_sketch_boxplot_interactive}
+\alias{geom_sketch_text_interactive}
 \alias{GeomSketchPointInteractive}
 \alias{GeomSketchColInteractive}
+\alias{GeomSketchRectInteractive}
+\alias{GeomSketchTileInteractive}
 \alias{GeomSketchPolygonInteractive}
+\alias{GeomSketchRibbonInteractive}
+\alias{GeomSketchAreaInteractive}
+\alias{GeomSketchPathInteractive}
+\alias{GeomSketchLineInteractive}
+\alias{GeomSketchStepInteractive}
+\alias{GeomSketchSegmentInteractive}
+\alias{GeomSketchBoxplotInteractive}
+\alias{GeomSketchTextInteractive}
 \alias{GeomSketchSfInteractive}
 \title{Interactive sketch geoms for ggiraph}
 \usage{
@@ -21,6 +42,28 @@ geom_sketch_bar_interactive(...)
 geom_sketch_polygon_interactive(...)
 
 geom_sketch_sf_interactive(...)
+
+geom_sketch_histogram_interactive(...)
+
+geom_sketch_rect_interactive(...)
+
+geom_sketch_tile_interactive(...)
+
+geom_sketch_area_interactive(...)
+
+geom_sketch_ribbon_interactive(...)
+
+geom_sketch_line_interactive(...)
+
+geom_sketch_path_interactive(...)
+
+geom_sketch_step_interactive(...)
+
+geom_sketch_segment_interactive(...)
+
+geom_sketch_boxplot_interactive(...)
+
+geom_sketch_text_interactive(...)
 }
 \arguments{
 \item{...}{Arguments passed on to the matching sketch geom, plus
@@ -35,22 +78,31 @@ A layer, as from the matching sketch geom (for
 \code{\link[ggplot2:coord_sf]{ggplot2::coord_sf()}}).
 }
 \description{
-Versions of \code{\link[=geom_sketch_point]{geom_sketch_point()}}, \code{\link[=geom_sketch_col]{geom_sketch_col()}},
-\code{\link[=geom_sketch_bar]{geom_sketch_bar()}}, \code{\link[=geom_sketch_polygon]{geom_sketch_polygon()}} and \code{\link[=geom_sketch_sf]{geom_sketch_sf()}} that
-take \pkg{ggiraph}'s interactive aesthetics, such as \code{tooltip}, \code{data_id}
-and \code{onclick}. Render the plot with \code{\link[ggiraph:girafe]{ggiraph::girafe()}} to get an
-interactive SVG in which every stroke of a bar, point, polygon or map
-feature shows its tooltip and highlights together on hover.
+Versions of the sketch geoms that take \pkg{ggiraph}'s interactive
+aesthetics, such as \code{tooltip}, \code{data_id} and \code{onclick}: points
+(\code{\link[=geom_sketch_point]{geom_sketch_point()}}), bars (\code{\link[=geom_sketch_col]{geom_sketch_col()}}, \code{\link[=geom_sketch_bar]{geom_sketch_bar()}},
+\code{\link[=geom_sketch_histogram]{geom_sketch_histogram()}}), rectangles and tiles (\code{\link[=geom_sketch_rect]{geom_sketch_rect()}},
+\code{\link[=geom_sketch_tile]{geom_sketch_tile()}}), shapes and areas (\code{\link[=geom_sketch_polygon]{geom_sketch_polygon()}},
+\code{\link[=geom_sketch_area]{geom_sketch_area()}}, \code{\link[=geom_sketch_ribbon]{geom_sketch_ribbon()}}), lines (\code{\link[=geom_sketch_line]{geom_sketch_line()}},
+\code{\link[=geom_sketch_path]{geom_sketch_path()}}, \code{\link[=geom_sketch_step]{geom_sketch_step()}}, \code{\link[=geom_sketch_segment]{geom_sketch_segment()}}),
+\code{\link[=geom_sketch_boxplot]{geom_sketch_boxplot()}}, \code{\link[=geom_sketch_text]{geom_sketch_text()}} and maps
+(\code{\link[=geom_sketch_sf]{geom_sketch_sf()}}). Render the plot with \code{\link[ggiraph:girafe]{ggiraph::girafe()}} to get an
+interactive SVG in which every stroke of a bar, point, line, box, label or
+map feature shows its tooltip and highlights together on hover.
 }
 \details{
 The layers draw as their sketch geoms do. Like any discrete aesthetic, a
 discrete \code{tooltip} or \code{data_id} splits the data into groups, so map one
 that matches the groups the plot already has (the \code{fill} of a stacked bar,
-say). On ggiraph's SVG device
-each filled shape (and each point) also gets an invisible area under its
-strokes, so the pointer reaches the tooltip anywhere inside a hatched bar,
-not only on the lines. ggiraph's hover and selection styles colour the
-strokes; set them with \code{\link[ggiraph:opts_hover]{ggiraph::opts_hover()}} and
+say). A line, area or box takes the values of its group's first row; a bar,
+rectangle, segment, point or label takes its own.
+
+On ggiraph's SVG device each filled shape, each point and each box also
+gets an invisible area under its strokes, so the pointer reaches the
+tooltip anywhere inside a hatched bar, not only on the lines. Each line gets
+an invisible band about an eighth of an inch wide along it, so a thin,
+wobbly stroke is easy to hover. ggiraph's hover and selection styles colour
+the strokes; set them with \code{\link[ggiraph:opts_hover]{ggiraph::opts_hover()}} and
 \code{\link[ggiraph:opts_selection]{ggiraph::opts_selection()}} in \code{girafe(options = )}.
 }
 \examples{
@@ -71,6 +123,13 @@ cars <- ggplot(mtcars, aes(wt, mpg)) +
     size = 3, seed = 1L
   )
 ggiraph::girafe(ggobj = cars)
+
+trend <- ggplot(economics_long, aes(date, value01, colour = variable)) +
+  geom_sketch_line_interactive(
+    aes(tooltip = variable, data_id = variable),
+    seed = 1L
+  )
+ggiraph::girafe(ggobj = trend)
 \dontshow{\}) # examplesIf}
 }
 \seealso{

@@ -2,7 +2,7 @@
 title: "Interactive sketches"
 description: >
   Tooltips, hover highlighting and click actions on sketch bars, points,
-  polygons and maps with ggiraph.
+  lines, boxes, labels and maps with ggiraph.
 ---
 
 ```{r setup, include = FALSE}
@@ -16,14 +16,26 @@ library(ggiraph)
 options(ggsketch.seed = 1)
 ```
 
-Five sketch geoms have interactive versions for the
+These sketch geoms have interactive versions for the
 [ggiraph](https://davidgohel.github.io/ggiraph/) package:
-`geom_sketch_point_interactive()`, `geom_sketch_col_interactive()`,
-`geom_sketch_bar_interactive()`, `geom_sketch_polygon_interactive()` and
-`geom_sketch_sf_interactive()`. They take every argument of their sketch geom,
-plus ggiraph's interactive aesthetics: `tooltip`, `data_id`, `onclick`,
-`hover_css`, `selected_css`, `tooltip_fill` and `hover_nearest`. Build the
-plot as usual, then hand it to `girafe()`.
+
+- points: `geom_sketch_point_interactive()`
+- bars: `geom_sketch_col_interactive()`, `geom_sketch_bar_interactive()`,
+  `geom_sketch_histogram_interactive()`
+- rectangles and tiles: `geom_sketch_rect_interactive()`,
+  `geom_sketch_tile_interactive()`
+- shapes and areas: `geom_sketch_polygon_interactive()`,
+  `geom_sketch_area_interactive()`, `geom_sketch_ribbon_interactive()`
+- lines: `geom_sketch_line_interactive()`, `geom_sketch_path_interactive()`,
+  `geom_sketch_step_interactive()`, `geom_sketch_segment_interactive()`
+- boxes and labels: `geom_sketch_boxplot_interactive()`,
+  `geom_sketch_text_interactive()`
+- maps: `geom_sketch_sf_interactive()`
+
+They take every argument of their sketch geom, plus ggiraph's interactive
+aesthetics: `tooltip`, `data_id`, `onclick`, `hover_css`, `selected_css`,
+`tooltip_fill` and `hover_nearest`. Build the plot as usual, then hand it to
+`girafe()`.
 
 ## Tooltips
 
@@ -87,6 +99,77 @@ girafe(
 )
 ```
 
+## Lines
+
+A line takes the tooltip of its group, and every stroke along it carries it.
+A sketched line is thin and wobbly, so each one also gets an invisible band,
+about an eighth of an inch wide, that reaches its tooltip. That holds for
+every medium, chalk and spray included.
+
+```{r lines}
+rates <- subset(economics_long, variable %in% c("psavert", "uempmed"))
+rates$series <- ifelse(rates$variable == "psavert",
+                       "Personal savings rate (%)", "Median weeks unemployed")
+
+p <- ggplot(rates, aes(date, value, colour = series)) +
+  geom_sketch_line_interactive(aes(tooltip = series, data_id = series)) +
+  scale_colour_sketch(name = NULL) +
+  labs(x = NULL, y = NULL) +
+  theme_sketch() +
+  theme(legend.position = "bottom")
+
+girafe(
+  ggobj = p, width_svg = 7, height_svg = 3.8,
+  options = list(
+    opts_hover(css = "stroke:#222222;"),
+    opts_hover_inv(css = "opacity:0.25;")
+  )
+)
+```
+
+## Boxes and labels
+
+A box takes its group's tooltip on its outline, whiskers, median and
+outliers, and an unfilled box can be hovered anywhere inside. Each label of
+`geom_sketch_text_interactive()` takes its own.
+
+```{r boxes}
+p <- ggplot(mpg, aes(class, hwy)) +
+  geom_sketch_boxplot_interactive(
+    aes(tooltip = after_stat(paste0("median ", middle, " mpg")),
+        data_id = class)
+  ) +
+  labs(x = NULL, y = "Highway mpg") +
+  theme_sketch()
+
+girafe(ggobj = p, width_svg = 7, height_svg = 3.5)
+```
+
+```{r labels}
+cars <- mtcars[c("Mazda RX4", "Honda Civic", "Fiat 128", "Merc 240D",
+                 "Duster 360", "Cadillac Fleetwood"), ]
+cars$model <- rownames(cars)
+
+p <- ggplot(cars, aes(wt, mpg)) +
+  geom_sketch_point(size = 2) +
+  geom_sketch_text_interactive(
+    aes(label = model, tooltip = paste0(model, ": ", hp, " hp"),
+        data_id = model),
+    hjust = "inward", vjust = -0.9, size = 4.5
+  ) +
+  scale_x_continuous(expand = expansion(mult = 0.1)) +
+  scale_y_continuous(expand = expansion(mult = 0.15)) +
+  theme_sketch()
+
+girafe(ggobj = p, width_svg = 6, height_svg = 3.8)
+```
+
+`girafe()` keeps text as SVG text, which the browser draws in its own fonts,
+so a handwriting face the browser does not have falls back to a plain one, as
+it may here. To keep the hand in the browser, the font has to reach it too:
+for example, a web font under the family name the layer draws with, added
+through `girafe()`'s `dependencies` argument.
+
 ## Maps
 
 `geom_sketch_sf_interactive()` gives each feature of an sf map its own
@@ -112,8 +195,8 @@ girafe(ggobj = p, width_svg = 8, height_svg = 3.2)
 ggiraph's default hover turns lines orange and fills shapes orange. A sketch
 is drawn with lines (outlines, hatching, glyph strokes), so a hover style that
 sets `stroke` recolours the whole drawing, as in the species plot above. The
-invisible areas under each shape keep their fill hidden whatever colour the
-style gives them. To style the kinds of element apart, build the CSS with
+invisible areas under shapes and the bands along lines keep their fill hidden
+whatever colour the style gives them. To style the kinds of element apart, build the CSS with
 `girafe_css()`: sketch strokes are its `line` elements, and solid and
 watercolour fills are its `area` elements.
 

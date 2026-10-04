@@ -150,8 +150,10 @@ test_that("sf features take their own tooltips, points and lines included", {
   expect_no_warning(els <- svg_elements(p))
   tips <- attr_of(els, "title")
   expect_setequal(present(tips), map$name)
-  # The four counties and four points get hit areas; the road does not.
-  expect_setequal(tips[is_hit(els)], map$name[1:8])
+  # The counties and points get hit areas, the road a band along it.
+  expect_setequal(tips[is_hit(els)], map$name)
+  band <- is_hit(els) & grepl("fill-rule='nonzero'", els)
+  expect_identical(tips[band], "road")
   strokes <- tips[!is_hit(els) & !is.na(tips)]
   expect_identical(rle(strokes)$values, map$name)
 
@@ -261,4 +263,241 @@ test_that("a sketch path keeps one tooltip per path element", {
   grDevices::dev.off()
   svg <- paste(readLines(file, warn = FALSE), collapse = "\n")
   expect_match(svg, "<path[^>]*title='ring'")
+})
+
+test_that("every new layer takes its interactive ggproto", {
+  layers <- list(
+    GeomSketchColInteractive = geom_sketch_histogram_interactive(
+      aes(tooltip = after_stat(count))
+    ),
+    GeomSketchRectInteractive = geom_sketch_rect_interactive(aes(tooltip = a)),
+    GeomSketchTileInteractive = geom_sketch_tile_interactive(aes(tooltip = a)),
+    GeomSketchAreaInteractive = geom_sketch_area_interactive(aes(tooltip = a)),
+    GeomSketchRibbonInteractive = geom_sketch_ribbon_interactive(aes(tooltip = a)),
+    GeomSketchLineInteractive = geom_sketch_line_interactive(aes(tooltip = a)),
+    GeomSketchPathInteractive = geom_sketch_path_interactive(aes(tooltip = a)),
+    GeomSketchStepInteractive = geom_sketch_step_interactive(aes(tooltip = a)),
+    GeomSketchSegmentInteractive =
+      geom_sketch_segment_interactive(aes(tooltip = a)),
+    GeomSketchBoxplotInteractive =
+      geom_sketch_boxplot_interactive(aes(tooltip = a)),
+    GeomSketchTextInteractive = geom_sketch_text_interactive(aes(tooltip = a))
+  )
+  for (cls in names(layers)) {
+    expect_s3_class(layers[[cls]]$geom, cls)
+    expect_true("tooltip" %in% names(layers[[cls]]$mapping), info = cls)
+  }
+  expect_s3_class(layers$GeomSketchLineInteractive$geom, "GeomSketchLine")
+  expect_s3_class(layers$GeomSketchTextInteractive$geom, "GeomText")
+  expect_identical(geom_sketch_histogram_interactive()$stat, ggplot2::StatBin)
+
+  # The sketch geoms' own parameters still reach the layer.
+  expect_no_warning(l <- geom_sketch_line_interactive(medium = "chalk", seed = 4L))
+  expect_identical(l$geom_params$medium, "chalk")
+  expect_identical(l$geom_params$seed, 4L)
+  expect_no_warning(geom_sketch_path_interactive(roughness = 2, data_id = "a"))
+  expect_no_warning(geom_sketch_text_interactive(tooltip = "a", size = 5))
+})
+
+lines <- data.frame(x = rep(1:8, 2), y = c(sin(1:8), cos(1:8)),
+                    name = rep(c("sin", "cos"), each = 8))
+
+test_that("each line takes its group's tooltip, with a band to hover", {
+  p <- ggplot(lines, aes(x, y, colour = name)) +
+    geom_sketch_line_interactive(aes(tooltip = name, data_id = name),
+                                 seed = 1L)
+  expect_no_warning(els <- svg_elements(p))
+  tips <- attr_of(els, "title")
+  expect_identical(tips[is_hit(els)], c("cos", "sin"))
+  expect_identical(rle(present(tips))$values, c("cos", "sin"))
+  expect_identical(present(attr_of(els, "data-id")), present(tips))
+  expect_true(all(grepl("^<path", els[is_hit(els)])))
+
+  for (medium in c("chalk", "pen", "spray")) {
+    p <- ggplot(lines, aes(x, y, group = name)) +
+      geom_sketch_path_interactive(aes(tooltip = name), medium = medium,
+                                   seed = 1L)
+    expect_no_warning(els <- svg_elements(p))
+    tips <- attr_of(els, "title")
+    expect_setequal(tips[is_hit(els)], c("cos", "sin"))
+    # Inside a chalk line's translucent strokes the band is still painted.
+    unpainted <- grepl("fill='none'", els) & grepl("stroke='none'", els)
+    expect_false(any(unpainted & !is.na(tips)), info = medium)
+  }
+})
+
+test_that("a step line and each segment take their own tooltips", {
+  steps <- ggplot(lines[1:8, ], aes(x, y)) +
+    geom_sketch_step_interactive(aes(tooltip = "steps"), seed = 1L)
+  els <- svg_elements(steps)
+  expect_identical(attr_of(els, "title")[is_hit(els)], "steps")
+
+  seg <- data.frame(x = 1:3, y = 1:3, xend = 2:4, yend = c(2, 1, 3),
+                    name = c("a", "b", "c"))
+  p <- ggplot(seg, aes(x, y, xend = xend, yend = yend)) +
+    geom_sketch_segment_interactive(aes(tooltip = name), seed = 1L)
+  els <- svg_elements(p)
+  tips <- attr_of(els, "title")
+  expect_identical(tips[is_hit(els)], seg$name)
+  expect_identical(rle(present(tips))$values, seg$name)
+})
+
+test_that("the band around a line is an eighth of an inch wide", {
+  grDevices::pdf(NULL, width = 4, height = 4)
+  withr::defer(grDevices::dev.off())
+  band <- line_hit_area(grid::unit(c(1, 2, 3), "inches"),
+                        grid::unit(c(1, 1, 1), "inches"), NULL, grid::gpar())
+  expect_length(band, 1L)
+  x <- as.numeric(band[[1L]]$x)
+  y <- as.numeric(band[[1L]]$y)
+  expect_equal(range(x), c(1 - 1 / 16, 3 + 1 / 16))
+  expect_equal(range(y), c(1 - 1 / 16, 1 + 1 / 16))
+  expect_identical(band[[1L]]$rule, "winding")
+  # One quad per segment, none across two strokes.
+  split <- line_hit_area(c(0.1, 0.2, 0.5, 0.6), c(0.1, 0.2, 0.5, 0.6),
+                         c(1, 1, 2, 2), grid::gpar())
+  expect_length(split[[1L]]$x, 8L)
+  expect_length(line_hit_area(0.5, 0.5, NULL, grid::gpar()), 0L)
+})
+
+test_that("the hit colour still paints under a translucent tree", {
+  grDevices::pdf(NULL)
+  withr::defer(grDevices::dev.off())
+  expect_identical(hit_gpar()$fill, "#FFFFFF01")
+  for (a in c(0.02, 0.1, 0.3, 0.7)) {
+    grid::pushViewport(grid::viewport(gp = grid::gpar(alpha = a)))
+    byte <- grDevices::col2rgb(hit_gpar()$fill, alpha = TRUE)[4L, 1L]
+    expect_gte(floor(a * byte), 1, label = paste("alpha", a))
+    expect_lte(floor(a * byte), 2, label = paste("alpha", a))
+    grid::popViewport()
+  }
+})
+
+test_that("rectangles and tiles each take their own tooltip", {
+  rects <- data.frame(xmin = c(1, 3), xmax = c(2, 4), ymin = 0,
+                      ymax = c(2, 3), name = c("r1", "r2"))
+  p <- ggplot(rects, aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax)) +
+    geom_sketch_rect_interactive(aes(tooltip = name), seed = 1L)
+  els <- svg_elements(p)
+  expect_identical(attr_of(els, "title")[is_hit(els)], rects$name)
+
+  tiles <- expand.grid(x = 1:3, y = 1:2)
+  tiles$name <- paste0("t", seq_len(nrow(tiles)))
+  p <- ggplot(tiles, aes(x, y)) +
+    geom_sketch_tile_interactive(aes(tooltip = name), fill = "grey80",
+                                 seed = 1L)
+  els <- svg_elements(p)
+  tips <- attr_of(els, "title")
+  expect_setequal(tips[is_hit(els)], tiles$name)
+  expect_identical(rle(present(tips))$values, tips[is_hit(els)])
+})
+
+test_that("an unfilled box is hoverable inside, its outliers too", {
+  box <- data.frame(g = rep(c("a", "b"), each = 6),
+                    v = c(1:5, 20, 3:7, 5))
+  p <- ggplot(box, aes(g, v)) +
+    geom_sketch_boxplot_interactive(aes(tooltip = g, data_id = g), seed = 1L)
+  expect_no_warning(els <- svg_elements(p))
+  tips <- attr_of(els, "title")
+  expect_identical(rle(present(tips))$values, c("a", "b"))
+  # Each box gets an area inside it, its whiskers and median bands, and the
+  # outlier of box "a" a circle.
+  hit <- is_hit(els)
+  expect_identical(tips[hit & grepl("^<polygon", els)], c("a", "b"))
+  expect_identical(tips[hit & grepl("^<circle", els)], "a")
+  expect_setequal(tips[hit & grepl("fill-rule='nonzero'", els)], c("a", "b"))
+})
+
+test_that("each label takes its own tooltip", {
+  lab <- data.frame(x = 1:3, y = c(2, 1, 3), name = c("alpha", "beta", "gamma"))
+  p <- ggplot(lab, aes(x, y, label = name)) +
+    geom_sketch_text_interactive(aes(tooltip = toupper(name), data_id = name),
+                                 family = "sans")
+  expect_no_warning(els <- svg_elements(p))
+  texts <- els[grepl("^<text", els) & !is.na(attr_of(els, "data-id"))]
+  expect_identical(attr_of(texts, "title"), c("ALPHA", "BETA", "GAMMA"))
+  expect_identical(attr_of(texts, "data-id"), lab$name)
+  expect_equal(sum(is_hit(els)), 0L)
+})
+
+test_that("on ggiraph's device the new layers draw as their sketch geoms", {
+  seg <- data.frame(x = 1:3, y = 1:3, xend = 2:4, yend = c(2, 1, 3))
+  lab <- data.frame(x = 1:3, y = c(2, 1, 3), name = c("alpha", "beta", "gamma"))
+  base <- list(
+    line = ggplot(lines, aes(x, y, colour = name)) +
+      geom_sketch_line(seed = 1L),
+    chalk = ggplot(lines, aes(x, y, group = name)) +
+      geom_sketch_path(medium = "chalk", seed = 1L),
+    segment = ggplot(seg, aes(x, y, xend = xend, yend = yend)) +
+      geom_sketch_segment(seed = 1L),
+    boxplot = ggplot(mpg, aes(class, hwy)) + geom_sketch_boxplot(seed = 1L),
+    area = ggplot(lines, aes(x, y + 2, fill = name)) +
+      geom_sketch_area(seed = 1L),
+    text = ggplot(lab, aes(x, y, label = name)) +
+      geom_sketch_text(family = "sans")
+  )
+  interactive <- list(
+    line = ggplot(lines, aes(x, y, colour = name)) +
+      geom_sketch_line_interactive(aes(tooltip = name), seed = 1L),
+    chalk = ggplot(lines, aes(x, y, group = name)) +
+      geom_sketch_path_interactive(aes(tooltip = name), medium = "chalk",
+                                   seed = 1L),
+    segment = ggplot(seg, aes(x, y, xend = xend, yend = yend)) +
+      geom_sketch_segment_interactive(aes(tooltip = x), seed = 1L),
+    boxplot = ggplot(mpg, aes(class, hwy)) +
+      geom_sketch_boxplot_interactive(aes(tooltip = class), seed = 1L),
+    area = ggplot(lines, aes(x, y + 2, fill = name)) +
+      geom_sketch_area_interactive(aes(tooltip = name), seed = 1L),
+    text = ggplot(lab, aes(x, y, label = name)) +
+      geom_sketch_text_interactive(aes(tooltip = name), family = "sans")
+  )
+  for (kind in names(base)) {
+    expect_identical(drawing(svg_elements(interactive[[kind]])),
+                     drawing(svg_elements(base[[kind]])), info = kind)
+  }
+})
+
+test_that("off ggiraph's device the new layers draw byte for byte the same", {
+  skip_if_not_installed("svglite")
+  svg_text <- function(p) {
+    file <- withr::local_tempfile(fileext = ".svg")
+    svglite::svglite(file, width = 5, height = 4)
+    print(p)
+    grDevices::dev.off()
+    readLines(file, warn = FALSE)
+  }
+  rects <- data.frame(xmin = c(1, 3), xmax = c(2, 4), ymin = 0, ymax = c(2, 3))
+  pairs <- list(
+    line = list(
+      ggplot(lines, aes(x, y, colour = name)) + geom_sketch_line(seed = 1L),
+      ggplot(lines, aes(x, y, colour = name)) +
+        geom_sketch_line_interactive(aes(tooltip = name), seed = 1L)
+    ),
+    step = list(
+      ggplot(lines, aes(x, y, colour = name)) + geom_sketch_step(seed = 1L),
+      ggplot(lines, aes(x, y, colour = name)) +
+        geom_sketch_step_interactive(aes(tooltip = name), seed = 1L)
+    ),
+    rect = list(
+      ggplot(rects, aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax)) +
+        geom_sketch_rect(seed = 1L),
+      ggplot(rects, aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax)) +
+        geom_sketch_rect_interactive(aes(tooltip = xmin), seed = 1L)
+    ),
+    boxplot = list(
+      ggplot(mpg, aes(class, hwy)) + geom_sketch_boxplot(seed = 1L),
+      ggplot(mpg, aes(class, hwy)) +
+        geom_sketch_boxplot_interactive(aes(tooltip = class), seed = 1L)
+    ),
+    text = list(
+      ggplot(mtcars[1:5, ], aes(wt, mpg, label = cyl)) +
+        geom_sketch_text(family = "sans"),
+      ggplot(mtcars[1:5, ], aes(wt, mpg, label = cyl)) +
+        geom_sketch_text_interactive(aes(tooltip = cyl), family = "sans")
+    )
+  )
+  for (kind in names(pairs)) {
+    expect_identical(svg_text(pairs[[kind]][[2L]]), svg_text(pairs[[kind]][[1L]]),
+                     info = kind)
+  }
 })
