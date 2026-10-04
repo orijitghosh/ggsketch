@@ -201,7 +201,8 @@ GeomSketchShade <- ggplot2::ggproto(
 #' @param roughness Non-negative stroke roughness. Default 0.5.
 #' @param bowing Non-negative bowing multiplier. Default 0.3.
 #' @param min_gap_in Pitch floor in inches; finer ladder layers are dropped.
-#'   Default 0.012.
+#'   Default 0.012. Past `getOption("ggsketch.max_strokes")` strokes, the
+#'   remaining layers are thinned evenly instead (see [ggsketch-package]).
 #' @param seed Integer seed. `NULL` uses `getOption("ggsketch.seed", 1L)`.
 #' @param na.rm Remove missing values silently? Default `FALSE`.
 #' @param show.legend Logical; include in legend?

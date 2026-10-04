@@ -81,7 +81,9 @@ apart from the outline's (see \code{\link[=geom_sketch_polygon]{geom_sketch_poly
 \item{hachure_angle}{Fill line angle in degrees. Default 45.}
 
 \item{hachure_gap}{Fill line gap as a fraction of the shape's diameter.
-Default 0.07.}
+Default 0.07.
+Very fine fills are thinned to \code{getOption("ggsketch.max_strokes")}
+strokes; see \link{ggsketch-package}.}
 
 \item{fill_weight}{Stroke weight for fill lines. Default 0.5.}
 

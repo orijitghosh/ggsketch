@@ -73,7 +73,9 @@ peak, trimming long thin feet. Default 0 (keep all).}
 \item{hachure_angle}{Fill line angle in degrees. Default 45.}
 
 \item{hachure_gap}{Fill line gap in device inches (\code{NULL} = 15\% of the
-filled region's smaller drawn extent, clamped to [0.04, 0.15] inches).}
+filled region's smaller drawn extent, clamped to [0.04, 0.15] inches).
+Very fine fills are thinned to \code{getOption("ggsketch.max_strokes")}
+strokes; see \link{ggsketch-package}.}
 
 \item{fill_weight}{Stroke weight for fill lines. Default 0.5.}
 

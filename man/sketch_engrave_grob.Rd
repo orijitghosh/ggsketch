@@ -40,7 +40,9 @@ fraction (converted to inches at draw time).}
 
 \item{min_gap_in}{Hard pitch floor in inches: ladder layers finer than this
 are dropped, so the darkest tones cannot explode into a runaway number of
-strokes. Default 0.012.}
+strokes. Default 0.012. The layers that remain are also held to
+\code{getOption("ggsketch.max_strokes")} strokes in all: past it, every layer's
+pitch widens by one factor (see \link{ggsketch-package}).}
 
 \item{gp}{\code{gpar()} for the engraving strokes (\code{col}, \code{lwd}).}
 

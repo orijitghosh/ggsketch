@@ -82,7 +82,9 @@ apart from the outline's (see \code{\link[=geom_sketch_polygon]{geom_sketch_poly
 \item{hachure_angle}{Fill line angle in degrees. Default 45.}
 
 \item{hachure_gap}{Fill line gap in device inches (\code{NULL} = 15\% of the
-rectangle's smaller drawn side, clamped to [0.04, 0.15] inches).}
+rectangle's smaller drawn side, clamped to [0.04, 0.15] inches).
+Very fine fills are thinned to \code{getOption("ggsketch.max_strokes")}
+strokes; see \link{ggsketch-package}.}
 
 \item{fill_weight}{Stroke weight for fill lines. Default 0.5.}
 

@@ -90,6 +90,18 @@
   layer's parameters. `ggsketch_check_fonts()` now counts fonts registered
   with `register_sketch_font()` as available, lists one font per line, and
   names the family sketch text uses.
+* **A cap on fill strokes.** A fill's stroke count grows as its gap shrinks
+  (dots and dashes with its square), so a tiny `hachure_gap`, a very large
+  device or thousands of hatched shapes could ask for hundreds of thousands
+  of strokes and stall the device (a 5-inch square of dots at a 0.005-inch
+  gap ran for over ten minutes). Each fill grob now estimates its strokes
+  before drawing and, past
+  `options(ggsketch.max_strokes)` (default 20,000), widens all its gaps by one
+  factor so the fill thins evenly, with a warning. `Inf` turns the cap off.
+  Hatched shapes, circles, pie and rose wedges, filled contour bands, hatched
+  points and `geom_sketch_engrave()` all honour it; the engraving's
+  `min_gap_in` floor still applies first. Fills under the cap are unchanged.
+  The package help page (`?ggsketch`) now lists the package options.
 
 # ggsketch 2.0.0
 

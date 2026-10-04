@@ -214,15 +214,26 @@ makeContent.SketchPolygonGrob <- function(x) {
   wash_grain <- getOption("ggsketch.wash_grain", 0)   # paper-tooth coupling (C3)
   wash_polys <- list()                                # for wet-on-wet bleed (C2)
 
+  # Drop non-finite vertices (Inf/NaN from unbounded data or bad transforms)
+  # so no downstream fill/stroke comparison hits an NA. A group left with no
+  # finite vertices is simply skipped.
+  shapes <- lapply(groups, function(idx) {
+    fin <- is.finite(xi[idx]) & is.finite(yi[idx])
+    list(x = xi[idx][fin], y = yi[idx][fin])
+  })
+  # Every group's fill gap up front, so the stroke governor can thin the whole
+  # grob's fill evenly.
+  if (!is.null(x$fill_style) && !x$fill_style %in% c("solid", "watercolor")) {
+    gaps <- vapply(shapes, function(s) {
+      if (length(s$x)) resolve_hachure_gap(x$hachure_gap, s$x, s$y) else 1
+    }, numeric(1L))
+    gaps <- govern_fill_gaps(lapply(shapes, list), gaps, x$hachure_angle,
+                             x$fill_style)
+  }
+
   for (g in seq_along(groups)) {
-    idx  <- groups[[g]]
-    gx   <- xi[idx]
-    gy   <- yi[idx]
-    # Drop non-finite vertices (Inf/NaN from unbounded data or bad transforms)
-    # so no downstream fill/stroke comparison hits an NA. A group left with no
-    # finite vertices is simply skipped.
-    fin  <- is.finite(gx) & is.finite(gy)
-    if (!all(fin)) { gx <- gx[fin]; gy <- gy[fin] }
+    gx   <- shapes[[g]]$x
+    gy   <- shapes[[g]]$y
     if (length(gx) == 0L) next
     s_base <- seed_offset(x$seed, g * 37L)
 
@@ -280,11 +291,10 @@ makeContent.SketchPolygonGrob <- function(x) {
           list(x = gx, y = gy, col = base_col, seed = fill_base)
       }
     } else if (!is.null(x$fill_style) && x$fill_style != "solid") {
-      gap <- resolve_hachure_gap(x$hachure_gap, gx, gy)
       fill_segs <- sketch_fill(
         gx, gy,
         fill_style    = x$fill_style,
-        hachure_gap   = gap,
+        hachure_gap   = gaps[[g]],
         hachure_angle = x$hachure_angle,
         fill_weight   = x$fill_weight,
         roughness     = fill_rough,
@@ -436,6 +446,21 @@ makeContent.SketchEllipseGrob <- function(x) {
   shape_of <- (strokes$id - 1L) %/% max(x$n_passes, 1L) + 1L
   by_shape <- split(seq_along(strokes$id), factor(shape_of, seq_along(keep)))
 
+  # Each hatched shape's boundary (a clean ellipse fed to the scan-line filler)
+  # and gap up front, so the stroke governor can thin the whole grob's fill
+  # evenly.
+  if (do_fill) {
+    th    <- seq(0, 2 * pi, length.out = 64L)
+    bound <- lapply(keep, function(i) {
+      list(x = cx[i] + rx[i] * cos(th), y = cy[i] + ry[i] * sin(th))
+    })
+    gaps  <- vapply(keep, function(i) {
+      max(x$hachure_gap * 2 * min(rx[i], ry[i]), 1e-3)
+    }, numeric(1L))
+    gaps  <- govern_fill_gaps(lapply(bound, list), gaps, x$hachure_angle,
+                              x$fill_style)
+  }
+
   for (j in seq_along(keep)) {
     i      <- keep[j]
     s_base <- seed_offset(x$seed, i * 71L)
@@ -482,14 +507,10 @@ makeContent.SketchEllipseGrob <- function(x) {
         }
       }
     } else if (do_fill) {
-      # a clean ellipse boundary fed to the scan-line filler
-      th   <- seq(0, 2 * pi, length.out = 64L)
-      bx   <- cx[i] + rx[i] * cos(th)
-      by   <- cy[i] + ry[i] * sin(th)
       segs <- sketch_fill(
-        bx, by,
+        bound[[j]]$x, bound[[j]]$y,
         fill_style    = x$fill_style,
-        hachure_gap   = max(x$hachure_gap * 2 * min(rx[i], ry[i]), 1e-3),
+        hachure_gap   = gaps[[j]],
         hachure_angle = x$hachure_angle,
         fill_weight   = x$fill_weight,
         roughness     = fill_rough,
@@ -608,13 +629,23 @@ makeContent.SketchWedgeGrob <- function(x) {
   do_solid <- is.null(x$fill_style) || identical(x$fill_style, "solid")
   children <- list()
 
-  for (i in seq_len(n_slice)) {
-    if (!is.finite(x$start[i]) || !is.finite(x$end[i]) ||
-        x$start[i] == x$end[i]) next
-
+  # Every slice's boundary up front, so the stroke governor can thin the whole
+  # grob's fill evenly.
+  drawn  <- which(is.finite(x$start) & is.finite(x$end) & x$start != x$end)
+  slices <- vector("list", n_slice)
+  for (i in drawn) {
     sect <- arc_sector(r0_in, r_in, x$start[i], x$end[i])
-    gx   <- cxi + sect$x
-    gy   <- cyi + sect$y
+    slices[[i]] <- list(x = cxi + sect$x, y = cyi + sect$y)
+  }
+  gaps <- rep(max(x$hachure_gap * base, 1e-3), n_slice)
+  if (!do_solid && length(drawn)) {
+    gaps[drawn] <- govern_fill_gaps(lapply(slices[drawn], list), gaps[drawn],
+                                    x$hachure_angle, x$fill_style)
+  }
+
+  for (i in drawn) {
+    gx <- slices[[i]]$x
+    gy <- slices[[i]]$y
 
     s_base       <- seed_offset(x$seed, i * 71L)
     outline_gp_i <- index_gpar(x$outline_gp, i)
@@ -648,7 +679,7 @@ makeContent.SketchWedgeGrob <- function(x) {
       segs <- sketch_fill(
         gx, gy,
         fill_style    = x$fill_style,
-        hachure_gap   = max(x$hachure_gap * base, 1e-3),
+        hachure_gap   = gaps[[i]],
         hachure_angle = x$hachure_angle,
         fill_weight   = x$fill_weight,
         roughness     = fill_rough,
@@ -1134,14 +1165,17 @@ makeContent.SketchBandGrob <- function(x) {
       rule = "evenodd", gp = gpar(fill = x$fill_col, col = NA)
     )
   } else if (has_fill) {
+    gap <- resolve_hachure_gap(
+      x$hachure_gap,
+      unlist(lapply(rings_in, `[[`, "x")),
+      unlist(lapply(rings_in, `[[`, "y"))
+    )
+    gap <- govern_fill_gaps(list(rings_in), gap, x$hachure_angle,
+                            x$fill_style, multi = TRUE)
     segs <- sketch_fill_multi(
       rings_in,
       fill_style    = x$fill_style,
-      hachure_gap   = resolve_hachure_gap(
-        x$hachure_gap,
-        unlist(lapply(rings_in, `[[`, "x")),
-        unlist(lapply(rings_in, `[[`, "y"))
-      ),
+      hachure_gap   = gap,
       hachure_angle = x$hachure_angle,
       fill_weight   = x$fill_weight,
       roughness     = x$fill_roughness %||% (max(x$roughness, 0) * 0.5),
@@ -1197,7 +1231,9 @@ makeContent.SketchBandGrob <- function(x) {
 #' @param roughness,bowing,seed Sketch parameters for the engraving strokes.
 #' @param min_gap_in Hard pitch floor in inches: ladder layers finer than this
 #'   are dropped, so the darkest tones cannot explode into a runaway number of
-#'   strokes. Default 0.012.
+#'   strokes. Default 0.012. The layers that remain are also held to
+#'   `getOption("ggsketch.max_strokes")` strokes in all: past it, every layer's
+#'   pitch widens by one factor (see [ggsketch-package]).
 #' @param gp `gpar()` for the engraving strokes (`col`, `lwd`).
 #' @param name,vp Passed to `grid::gTree()`.
 #' @return A `SketchEngraveGrob` grob subclass.
@@ -1275,6 +1311,15 @@ makeContent.SketchEngraveGrob <- function(x) {
   if (length(ladder) == 0L) {
     return(setChildren(x, gList(nullGrob())))
   }
+  # Past the stroke cap, widen every layer's pitch by one factor, so all the
+  # tones survive (thinner) instead of the finest layers dropping out.
+  gaps <- govern_fill_gaps(
+    rep(list(rings_in), length(ladder)),
+    vapply(ladder, function(l) l$gap, numeric(1L)),
+    vapply(ladder, function(l) l$angle, numeric(1L)),
+    "hachure"
+  )
+  for (k in seq_along(ladder)) ladder[[k]]$gap <- gaps[[k]]
 
   segs <- engrave_fill(rings_in, field_inch, ladder = ladder,
                        roughness = x$roughness, bowing = x$bowing,

@@ -1,3 +1,17 @@
+#' @section Options:
+#' \describe{
+#'   \item{`ggsketch.seed`}{The seed a sketch layer uses when its `seed` is
+#'     `NULL`. Default `1L`.}
+#'   \item{`ggsketch.base_family`}{The default `base_family` of
+#'     [theme_sketch()]. Default `""`, the device font; `"auto"` uses the
+#'     handwriting face [sketch_font()] returns.}
+#'   \item{`ggsketch.max_strokes`}{The most strokes one fill grob draws (a
+#'     single bar or tile, or a layer's shapes in one panel). Default `20000`.
+#'     A fill that would draw more, from a tiny `hachure_gap`, a very large
+#'     device or thousands of hatched shapes, has all its gaps widened by one
+#'     factor until it fits, with a warning (shown at most once every 8 hours).
+#'     `Inf` turns the cap off.}
+#' }
 #' @keywords internal
 "_PACKAGE"
 

@@ -216,8 +216,16 @@ filled_point_grob <- function(x, g, point, painted, paint, xi, yi, r, rough,
 #' @noRd
 hatched_point_fills <- function(x, painted, xi, yi, r, rough, seeds, code) {
   check_fill_style(x$fill_style)
-  segs <- lapply(painted, function(i) {
-    b <- glyph_boundary(code[i], xi[i], yi[i], r[i])
+  # Every glyph's boundary and gap up front, so the stroke governor can thin
+  # the whole grob's hatching evenly.
+  bound <- lapply(painted, function(i) glyph_boundary(code[i], xi[i], yi[i], r[i]))
+  gaps  <- vapply(bound, function(b) resolve_hachure_gap(x$hachure_gap, b$x, b$y),
+                  numeric(1L))
+  gaps  <- govern_fill_gaps(lapply(bound, list), gaps, x$hachure_angle %||% 45,
+                            x$fill_style)
+  segs <- lapply(seq_along(painted), function(j) {
+    i <- painted[j]
+    b <- bound[[j]]
     fill_rough <- if (is.null(x$fill_roughness)) rough[i] * 0.5
                   else rep_len(x$fill_roughness, length(xi))[i]
     fill_base  <- if (is.null(x$fill_seed)) seeds[i]
@@ -225,7 +233,7 @@ hatched_point_fills <- function(x, painted, xi, yi, r, rough, seeds, code) {
     sketch_fill(
       b$x, b$y,
       fill_style    = x$fill_style,
-      hachure_gap   = resolve_hachure_gap(x$hachure_gap, b$x, b$y),
+      hachure_gap   = gaps[[j]],
       hachure_angle = x$hachure_angle %||% 45,
       roughness     = fill_rough,
       bowing        = 0,

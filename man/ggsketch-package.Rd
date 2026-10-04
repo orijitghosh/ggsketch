@@ -10,6 +10,23 @@
 
 Provides 'ggplot2' geoms that render with a hand-drawn, sketchy aesthetic: roughened strokes, double-pass lines, and hachure, cross-hatch, zigzag, and dots fill patterns. Implemented as pure-R 'grid' grobs wrapped in 'ggproto' geoms, composable with aes(), stats, scales, and faceting. Works on every R graphics device (PDF, PNG, SVG, screen) with no browser dependency. Algorithms are reimplemented from the published 'rough.js' algorithm description (Shihn, 2020, \url{https://shihn.ca/posts/2020/roughjs-algorithms/}) and Wood and others (2012, \doi{10.1109/TVCG.2012.262}); see the NOTICE file in the package sources for attribution.
 }
+\section{Options}{
+
+\describe{
+\item{\code{ggsketch.seed}}{The seed a sketch layer uses when its \code{seed} is
+\code{NULL}. Default \code{1L}.}
+\item{\code{ggsketch.base_family}}{The default \code{base_family} of
+\code{\link[=theme_sketch]{theme_sketch()}}. Default \code{""}, the device font; \code{"auto"} uses the
+handwriting face \code{\link[=sketch_font]{sketch_font()}} returns.}
+\item{\code{ggsketch.max_strokes}}{The most strokes one fill grob draws (a
+single bar or tile, or a layer's shapes in one panel). Default \code{20000}.
+A fill that would draw more, from a tiny \code{hachure_gap}, a very large
+device or thousands of hatched shapes, has all its gaps widened by one
+factor until it fits, with a warning (shown at most once every 8 hours).
+\code{Inf} turns the cap off.}
+}
+}
+
 \seealso{
 Useful links:
 \itemize{

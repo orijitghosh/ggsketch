@@ -84,7 +84,8 @@ faster). Default 0.62.}
 \item{bowing}{Non-negative bowing multiplier. Default 0.3.}
 
 \item{min_gap_in}{Pitch floor in inches; finer ladder layers are dropped.
-Default 0.012.}
+Default 0.012. Past \code{getOption("ggsketch.max_strokes")} strokes, the
+remaining layers are thinned evenly instead (see \link{ggsketch-package}).}
 
 \item{seed}{Integer seed. \code{NULL} uses \code{getOption("ggsketch.seed", 1L)}.}
 

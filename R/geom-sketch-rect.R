@@ -112,6 +112,8 @@ GeomSketchRect <- ggplot2::ggproto(
 #' @param hachure_angle Fill line angle in degrees. Default 45.
 #' @param hachure_gap Fill line gap in device inches (`NULL` = 15% of the
 #'   rectangle's smaller drawn side, clamped to \[0.04, 0.15\] inches).
+#'   Very fine fills are thinned to `getOption("ggsketch.max_strokes")`
+#'   strokes; see [ggsketch-package].
 #' @param fill_weight Stroke weight for fill lines. Default 0.5.
 #' @param corner_radius Corner rounding as a fraction \[0, 1\] of each
 #'   half-side. `0` (default) gives sharp corners; `1` fully rounds the ends.

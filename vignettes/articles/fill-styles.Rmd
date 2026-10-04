@@ -119,6 +119,17 @@ for (g in c(0.05, 0.1, 0.2)) {
 }
 ```
 
+A fill's strokes multiply as the gap shrinks (dots and dashes with its
+square), so each fill is capped at 20,000 strokes. A fill that would draw more,
+from a very small `hachure_gap`, a poster-sized device or thousands of hatched
+shapes, has all its gaps widened by one factor so it thins evenly, and ggsketch
+warns. Change the cap for the session:
+
+```{r gap-cap, eval = FALSE}
+options(ggsketch.max_strokes = 1e5)   # allow denser fills
+options(ggsketch.max_strokes = Inf)   # draw every stroke, however long it takes
+```
+
 ### `fill_weight`
 
 The stroke weight of the fill lines:

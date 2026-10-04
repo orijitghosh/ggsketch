@@ -130,7 +130,7 @@ It also simulates the *medium*, not just the line. The `"watercolor"` fill paint
 | `n_passes` | Overlaid strokes (2 = the classic "double stroke") |
 | `seed` | Integer for reproducible wobble |
 | `fill_style` | `"hachure"`, `"cross_hatch"`, `"zigzag"`, `"zigzag_line"`, `"scribble"`, `"dots"`, `"dashed"`, `"stipple"`, `"pencil_shade"`, `"solid"`, `"watercolor"` |
-| `hachure_angle`, `hachure_gap`, `fill_weight` | Fill line angle, spacing, and weight |
+| `hachure_angle`, `hachure_gap`, `fill_weight` | Fill line angle, spacing, and weight (a fill is thinned past `options(ggsketch.max_strokes)` strokes, 20,000 by default) |
 
 ## How it works
 
