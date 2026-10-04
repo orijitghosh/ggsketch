@@ -17,6 +17,12 @@ geom_sketch_point(
   bowing = NULL,
   n_passes = 2L,
   seed = NULL,
+  fill_style = "solid",
+  hachure_angle = 45,
+  hachure_gap = NULL,
+  fill_weight = 0.5,
+  fill_roughness = NULL,
+  fill_seed = NULL,
   na.rm = FALSE,
   show.legend = NA,
   inherit.aes = TRUE
@@ -24,7 +30,7 @@ geom_sketch_point(
 }
 \arguments{
 \item{mapping}{Set of aesthetic mappings. Supports \code{x}, \code{y}, \code{colour},
-\code{size}, \code{alpha}, and \code{roughness}.}
+\code{fill}, \code{shape}, \code{size}, \code{stroke}, \code{alpha}, and \code{roughness}.}
 
 \item{data}{Data to display.}
 
@@ -44,6 +50,15 @@ Default 2.}
 \item{seed}{Integer seed for reproducibility. \code{NULL} uses
 \code{getOption("ggsketch.seed", 1L)}.}
 
+\item{fill_style}{How the inside of a filled shape is drawn: \code{"solid"}
+(default) paints it; \code{"hachure"}, \code{"cross_hatch"}, \code{"zigzag"},
+\code{"scribble"}, \code{"dots"}, and the other styles of \code{\link[=geom_sketch_polygon]{geom_sketch_polygon()}}
+(except \code{"watercolor"}) hatch it, which reads best on larger points.}
+
+\item{hachure_angle, hachure_gap, fill_weight, fill_roughness, fill_seed}{Fill
+settings for the hatched styles, as in \code{\link[=geom_sketch_polygon]{geom_sketch_polygon()}}.
+\code{hachure_gap} is in inches; \code{NULL} picks it from each point's size.}
+
 \item{na.rm}{If \code{FALSE} (default), missing values are removed with a warning.}
 
 \item{show.legend}{Logical. Should this layer be included in the legend?}
@@ -55,7 +70,7 @@ A \code{ggplot2} layer (a \code{LayerInstance} object) that can be added to a
 plot with \code{+}.
 }
 \description{
-Draws points as small roughened ellipses, giving each a hand-drawn feel.
+Draws points as small roughened glyphs, giving each a hand-drawn feel.
 Equivalent to \code{geom_point()} with a sketch aesthetic.
 }
 \details{
@@ -67,6 +82,18 @@ more or less. A mapped variable is rescaled to a legible roughness band by
 as \code{scale_size()} rescales to a size range. Wrap values in \code{\link[base:I]{base::I()}} to use
 them as raw roughness instead.
 }
+\section{Shapes}{
+
+\code{shape} takes ggplot2's point shapes 0-25, by number or by name (\code{"square"},
+\code{"triangle filled"}, ...), each drawn as a hand-drawn glyph at the size R
+draws it. The default, shape 1, is an open circle. The solid shapes 15-20
+are filled with the point's \code{colour} and shapes 21-25 with its \code{fill}, so
+mapping a variable to \code{shape} gives filled glyphs, as in \code{geom_point()}; use
+\code{scale_shape(solid = FALSE)} for open ones. Filled points are drawn one at a
+time, fill then outline, so overlapping points stack in data order. Any other
+shape (a single character, say) is drawn as an ordinary point.
+}
+
 \examples{
 library(ggplot2)
 ggplot(mtcars, aes(wt, mpg)) +
@@ -81,6 +108,17 @@ ggplot(mtcars, aes(wt, mpg)) +
 # Map roughness to a variable: rescaled to c(0.01, 0.75) by default.
 ggplot(mtcars, aes(wt, mpg, roughness = hp)) +
   geom_sketch_point(size = 3, seed = 1L)
+
+# Shapes: map a variable, or fill shapes 21-25.
+ggplot(mtcars, aes(wt, mpg, shape = factor(cyl))) +
+  geom_sketch_point(size = 3, seed = 1L)
+ggplot(mtcars, aes(wt, mpg, fill = factor(gear))) +
+  geom_sketch_point(shape = 21, size = 4, seed = 1L)
+
+# Hatch big filled points instead of painting them.
+ggplot(mtcars, aes(wt, mpg)) +
+  geom_sketch_point(shape = 22, fill = "steelblue", size = 7,
+                    fill_style = "hachure", seed = 1L)
 }
 \seealso{
 \code{\link[=scale_roughness_continuous]{scale_roughness_continuous()}} to control how a mapped variable is

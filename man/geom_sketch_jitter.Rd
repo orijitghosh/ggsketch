@@ -23,7 +23,7 @@ geom_sketch_jitter(
 }
 \arguments{
 \item{mapping}{Set of aesthetic mappings. Supports \code{x}, \code{y}, \code{colour},
-\code{size}, \code{alpha}, and \code{roughness}.}
+\code{fill}, \code{shape}, \code{size}, \code{stroke}, \code{alpha}, and \code{roughness}.}
 
 \item{data}{Data to display.}
 

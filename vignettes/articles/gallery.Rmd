@@ -178,7 +178,8 @@ ggplot(econ, aes(date, unemploy)) +
   theme_sketch()
 ```
 
-`geom_sketch_point()` draws each point as a small roughened ellipse:
+`geom_sketch_point()` draws each point as a small roughened ellipse by default
+(see [Point shapes](#point-shapes) for the others):
 
 ```{r point}
 ggplot(mtcars, aes(wt, mpg, colour = factor(cyl))) +
@@ -242,6 +243,53 @@ ggplot(grid, aes(x, y, size = s)) +
   geom_sketch_point(colour = "#884EA0", show.legend = FALSE, seed = 3L) +
   scale_size_identity() +
   labs(title = "Increasing point size", x = NULL, y = NULL) +
+  theme_sketch()
+```
+
+## Point shapes
+
+`shape` takes R's point shapes 0-25, each drawn as a hand-drawn glyph. Shapes
+15-20 are filled with the point's colour and 21-25 with `fill`:
+
+```{r point-shapes-all}
+sh <- data.frame(s = 0:25, x = 0:25 %% 9, y = -(0:25 %/% 9))
+ggplot(sh, aes(x, y)) +
+  geom_sketch_point(aes(shape = I(s)), size = 6, fill = "#F5B041",
+                    colour = "#2C3E50", seed = 1L) +
+  geom_sketch_text(aes(label = s), nudge_y = -0.38, size = 4) +
+  scale_y_continuous(expand = expansion(add = 0.5)) +
+  labs(title = "Shapes 0-25", x = NULL, y = NULL) +
+  theme_sketch() +
+  theme(axis.text = element_blank())
+```
+
+Map `shape` like any ggplot2 aesthetic:
+
+```{r point-shapes-mapped}
+ggplot(mpg, aes(displ, hwy, shape = drv, colour = drv)) +
+  geom_sketch_point(size = 3, seed = 1L) +
+  scale_colour_brewer(palette = "Dark2") +
+  labs(title = "shape and colour mapped to drive train") +
+  theme_sketch()
+```
+
+Shapes 21-25 take a separate `fill`, and `fill_style` hatches it instead of
+painting it solid:
+
+```{r point-shapes-fill}
+ggplot(mtcars, aes(wt, mpg, fill = factor(gear))) +
+  geom_sketch_point(shape = 21, size = 5, seed = 1L) +
+  scale_fill_brewer("gears", palette = "Set2") +
+  labs(title = "shape = 21 with aes(fill)") +
+  theme_sketch()
+```
+
+```{r point-shapes-hatched}
+ggplot(mtcars, aes(wt, mpg, fill = factor(cyl))) +
+  geom_sketch_point(shape = 22, size = 8, fill_style = "hachure",
+                    fill_weight = 0.8, seed = 1L) +
+  scale_fill_brewer("cylinders", palette = "Dark2") +
+  labs(title = "Hatched squares: fill_style = \"hachure\"") +
   theme_sketch()
 ```
 

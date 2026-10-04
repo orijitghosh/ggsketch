@@ -54,6 +54,23 @@
   the layer plus a default `coord_sf()` rather than one layer per geometry
   kind. Points now follow the layer's `roughness`, at half strength, so the
   default still draws them at 0.5.
+* **Sketch points take every point shape.** `geom_sketch_point()` used to draw
+  a rough circle whatever the `shape`; it now draws R's shapes 0-25 as
+  hand-drawn glyphs (squares, triangles, diamonds, pluses, crosses, stars and
+  their combinations) at R's own relative sizes, and named shapes such as
+  `"triangle filled"` work too. Solid shapes 15-20 are filled with the point's
+  colour and shapes 21-25 with `fill`, so `aes(shape = )`, `aes(fill = )` and
+  `scale_shape()` behave as they do for `geom_point()`, overlapping filled
+  points stack in data order, and legend keys match. The new `fill_style`
+  argument hatches the filled shapes instead (any fill style but
+  `"watercolor"`), with the usual `hachure_angle`, `hachure_gap`,
+  `fill_weight`, `fill_roughness` and `fill_seed`. Other shapes, such as
+  single characters, are drawn as ordinary unsketched points, and points with a
+  missing shape are dropped with a warning. The pointrange, network-node,
+  boxplot-outlier and `geom_sketch_sf()` points take shapes and fills the same
+  way. The default shape is now 1, the open circle that was always drawn, so
+  plots that don't set a shape are unchanged, bit for bit; a plot that sets
+  `shape = 19` (the old default value) now gets a filled circle.
 
 # ggsketch 2.0.0
 

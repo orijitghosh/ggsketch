@@ -160,6 +160,18 @@ ggplot(td, aes(x, y, fill = z)) +
   theme_sketch()
 ```
 
+Filled point shapes (15-25) take every style except `"watercolor"`, at sizes
+big enough to show the texture:
+
+```{r point-styles}
+ggplot(mtcars, aes(wt, mpg, fill = factor(cyl))) +
+  geom_sketch_point(shape = 24, size = 9, fill_style = "cross_hatch",
+                    seed = 1L) +
+  scale_fill_brewer("cylinders", palette = "Dark2") +
+  labs(title = "Cross-hatched triangles") +
+  theme_sketch()
+```
+
 ## Working directly with the filler
 
 The fill geometry comes from pure Layer-1 functions you can call yourself —

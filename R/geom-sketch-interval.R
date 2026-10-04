@@ -54,7 +54,7 @@ GeomSketchPointrange <- ggplot2::ggproto(
   "GeomSketchPointrange", ggplot2::Geom,
   required_aes = c("x", "y", "ymin", "ymax"),
   default_aes = ggplot2::aes(colour = "black", linewidth = 0.5, size = 0.5,
-                             linetype = 1, shape = 19, fill = NA, alpha = NA,
+                             linetype = 1, shape = 1, fill = NA, alpha = NA,
                              stroke = 1),
   draw_key = draw_key_sketch_point,
   parameters = function(self, extra = FALSE) {
@@ -77,6 +77,8 @@ GeomSketchPointrange <- ggplot2::ggproto(
         x = pt$x, y = pt$y, size = row$size * fatten,
         roughness = sp$roughness, n_passes = sp$n_passes,
         seed = seed_offset(sp$seed, i * 53L + 1L),
+        shape = point_shape(row$shape),
+        fill = scales::alpha(row$fill, row$alpha),
         gp = gpar(col = scales::alpha(row$colour, row$alpha),
                   lwd = row$stroke * ggplot2::.pt, lineend = "round")
       )

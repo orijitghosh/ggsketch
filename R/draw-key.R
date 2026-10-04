@@ -63,13 +63,19 @@ draw_key_sketch_medium <- function(data, params, size) {
 #' @export
 draw_key_sketch_point <- function(data, params, size) {
   sketch_point_grob(
-    x         = 0.5,
-    y         = 0.5,
-    size      = (data$size %||% 1.5) * 1.2,
-    roughness = params$roughness %||% 0.5,
-    n_passes  = params$n_passes %||% 2L,
-    seed      = params$seed %||% 1L,
-    gp        = gpar(
+    x             = 0.5,
+    y             = 0.5,
+    size          = (data$size %||% 1.5) * 1.2,
+    roughness     = params$roughness %||% 0.5,
+    n_passes      = params$n_passes %||% 2L,
+    seed          = params$seed %||% 1L,
+    shape         = point_shape(data$shape),
+    fill          = scales::alpha(data$fill %||% NA, data$alpha %||% NA),
+    fill_style    = params$fill_style %||% "solid",
+    hachure_angle = params$hachure_angle %||% 45,
+    hachure_gap   = params$hachure_gap,
+    fill_weight   = params$fill_weight %||% 0.5,
+    gp            = gpar(
       col     = scales::alpha(data$colour %||% "black", data$alpha %||% NA),
       lwd     = (data$stroke %||% 0.5) * ggplot2::.pt,
       lineend = "round"

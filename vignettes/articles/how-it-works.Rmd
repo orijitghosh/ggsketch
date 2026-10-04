@@ -29,7 +29,8 @@ Active-Edge-Table scan-line filler for hachure (including concave polygons).
 ggsketch 2.0 adds more pure-geometry modules in the same spirit —
 variable-width stroke ribbons (`stroke_ribbon()`), watercolour washes
 (`watercolor_wash()`), paper textures (`paper_primitives()`), and a squarified
-treemap layout (`treemap_layout()`).
+treemap layout (`treemap_layout()`), plus the hand-drawn glyphs behind the 26
+point shapes.
 
 You can call them directly:
 

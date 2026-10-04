@@ -18,7 +18,7 @@ GeomSketchBoxplot <- ggplot2::ggproto(
     linetype  = 1,
     alpha     = NA,
     width     = 0.75,
-    shape     = 19,
+    shape     = 1,
     size      = 1.5
   ),
 
@@ -110,6 +110,8 @@ GeomSketchBoxplot <- ggplot2::ggproto(
         x = op$x, y = op$y, size = row$size,
         roughness = sp$roughness, n_passes = sp$n_passes,
         seed = seed_offset(sp$seed, 5L),
+        shape = point_shape(row$shape %||% 1),
+        fill = scales::alpha(row$fill, row$alpha),
         gp = gpar(col = col, lwd = 0.5 * ggplot2::.pt, lineend = "round")
       )
     }

@@ -192,9 +192,10 @@ GeomSketchSf <- ggplot2::ggproto(
 
   required_aes = "geometry",
 
-  # The colours, widths and point sizes depend on each feature's geometry, so
-  # they are filled in per kind by use_defaults() below.
+  # The colours, widths, point sizes and shapes depend on each feature's
+  # geometry, so they are filled in per kind by use_defaults() below.
   default_aes = ggplot2::aes(
+    shape     = NULL,
     colour    = NULL,
     fill      = NULL,
     size      = NULL,
@@ -294,6 +295,8 @@ GeomSketchSf <- ggplot2::ggproto(
         roughness = sp$roughness * 0.5,
         n_passes  = sp$n_passes,
         seed      = seed,
+        shape     = point_shape(data$shape %||% rep(1, n))[f],
+        fill      = scales::alpha((data$fill %||% rep(NA, n))[f], data$alpha[f]),
         gp        = gpar(
           col     = scales::alpha(data$colour[f], data$alpha[f]),
           lwd     = (data$stroke %||% rep(0.5, n))[f] * ggplot2::.pt,

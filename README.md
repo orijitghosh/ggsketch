@@ -108,7 +108,7 @@ It also simulates the *medium*, not just the line. The `"watercolor"` fill paint
 
 | Family | Geoms |
 |----|----|
-| Lines & points | `geom_sketch_line()`, `geom_sketch_path()`, `geom_sketch_point()` |
+| Lines & points | `geom_sketch_line()`, `geom_sketch_path()`, `geom_sketch_point()` (all 26 point shapes, solid or hatched) |
 | Bars & tiles | `geom_sketch_col()`, `geom_sketch_bar()`, `geom_sketch_rect()`, `geom_sketch_tile()`, `geom_sketch_lollipop()` |
 | Areas & curves | `geom_sketch_polygon()`, `geom_sketch_ribbon()`, `geom_sketch_area()`, `geom_sketch_density()`, `geom_sketch_smooth()` |
 | Distributions | `geom_sketch_histogram()`, `geom_sketch_violin()`, `geom_sketch_boxplot()`, `geom_sketch_beeswarm()`, `geom_sketch_ridgeline()`, `geom_sketch_dotplot()`, `geom_sketch_ecdf()` |

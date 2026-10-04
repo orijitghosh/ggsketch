@@ -153,7 +153,7 @@ GeomSketchNode <- ggplot2::ggproto(
     size      = 1.5,
     fill      = NA,
     alpha     = NA,
-    shape     = 19,
+    shape     = 1,
     stroke    = 0.5,
     roughness = 0.5
   ),
@@ -179,6 +179,8 @@ GeomSketchNode <- ggplot2::ggproto(
       roughness = coords$roughness,
       n_passes  = max(1L, as.integer(n_passes)),
       seed      = resolve_seed(seed),
+      shape     = point_shape(coords$shape),
+      fill      = scales::alpha(coords$fill, coords$alpha),
       gp        = gpar(
         col = scales::alpha(coords$colour, coords$alpha),
         lwd = coords$stroke * ggplot2::.pt,
