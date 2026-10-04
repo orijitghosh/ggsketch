@@ -31,7 +31,9 @@ geom_sketch_chord(
 \item{value}{Unquoted column name giving the edge weight. Default: every edge
 counts as 1.}
 
-\item{...}{Other arguments passed on to the ribbon layer.}
+\item{...}{Other arguments passed on to the ribbon layer, such as
+\code{fill_roughness} and \code{fill_seed}, which set the fill's roughness and seed
+apart from the outline's (see \code{\link[=geom_sketch_polygon]{geom_sketch_polygon()}}).}
 
 \item{gap}{Angular gap between adjacent nodes, in radians. Default 0.04.}
 

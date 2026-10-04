@@ -34,7 +34,9 @@ and \code{y}; usually map \code{fill} (or \code{group}) to the category.}
 
 \item{position}{Position adjustment. Default \code{"identity"}.}
 
-\item{...}{Other arguments passed on to the layer.}
+\item{...}{Other arguments passed on to the layer, such as
+\code{fill_roughness} and \code{fill_seed}, which set the fill's roughness and seed
+apart from the outline's (see \code{\link[=geom_sketch_polygon]{geom_sketch_polygon()}}).}
 
 \item{offset}{Baseline placement: \code{"silhouette"} (centred, the classic
 streamgraph, default), \code{"zero"} (a normal stacked area), or \code{"wiggle"}

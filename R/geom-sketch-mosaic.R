@@ -88,7 +88,9 @@ mosaic_layout <- function(xcat, ycat, w, gap = 0.012) {
 #' @param label Draw column labels? Default `TRUE`.
 #' @param label_size,label_colour Label text controls.
 #' @param roughness,bowing,n_passes,seed Sketch parameters.
-#' @param ... Other arguments passed on to the tile layer.
+#' @param ... Other arguments passed on to the tile layer, such as
+#'   `fill_roughness` and `fill_seed`, which set the fill's roughness and seed
+#'   apart from the outline's (see [geom_sketch_polygon()]).
 #' @return A list of `ggplot2` layers.
 #' @family sketch-geoms
 #' @export

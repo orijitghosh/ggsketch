@@ -37,7 +37,11 @@ geom_sketch_violin(
 
 \item{position}{Position adjustment. Default \code{"identity"}.}
 
-\item{...}{Other arguments passed on to the layer.}
+\item{...}{Other arguments passed on to the layer. These include
+\code{fill_roughness}, the roughness of the fill strokes (\code{NULL}, the default,
+ties it to the outline as \code{roughness * 0.5}), and \code{fill_seed}, the seed
+of the fill (\code{NULL} derives it from \code{seed}; set an integer to reshuffle
+the fill without moving the outline).}
 
 \item{trim, scale}{Passed to \code{\link[ggplot2:stat_ydensity]{ggplot2::stat_ydensity()}}; further density
 arguments (e.g. \code{bw}, \code{adjust}, \code{kernel}) pass through \code{...}.}

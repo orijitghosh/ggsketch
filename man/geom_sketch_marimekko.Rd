@@ -34,7 +34,9 @@ geom_sketch_marimekko(
 \item{value}{Unquoted column name giving the weight. Default: every row counts
 as 1.}
 
-\item{...}{Other arguments passed on to the tile layer.}
+\item{...}{Other arguments passed on to the tile layer, such as
+\code{fill_roughness} and \code{fill_seed}, which set the fill's roughness and seed
+apart from the outline's (see \code{\link[=geom_sketch_polygon]{geom_sketch_polygon()}}).}
 
 \item{gap}{Gap between columns / segments, as a fraction of the unit square.
 Default 0.008 (Marimekko charts sit closer than mosaics).}

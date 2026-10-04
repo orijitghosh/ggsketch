@@ -85,7 +85,9 @@ and \code{y}; map \code{group}/\code{colour}/\code{fill} to separate the cluster
 
 \item{position}{Position adjustment. Default \code{"identity"}.}
 
-\item{...}{Other arguments passed on to the layer.}
+\item{...}{Other arguments passed on to the layer, such as
+\code{fill_roughness} and \code{fill_seed}, which set the fill's roughness and seed
+apart from the outline's (see \code{\link[=geom_sketch_polygon]{geom_sketch_polygon()}}).}
 
 \item{expand}{Fractional outward inflation of the mark, so it sits around the
 points rather than through them. Default \code{0.05}.}

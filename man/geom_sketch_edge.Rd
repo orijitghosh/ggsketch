@@ -55,7 +55,11 @@ optional \code{label}). Typically the \verb{$edges} and \verb{$nodes} from \code
 \item{stat, position}{Statistical transformation and position adjustment.
 Default \code{"identity"} for both.}
 
-\item{...}{Other arguments passed on to the layer.}
+\item{...}{Other arguments passed on to the layer. For
+\code{geom_sketch_node()} these include the fill settings of
+\code{\link[=geom_sketch_point]{geom_sketch_point()}} (\code{fill_style}, \code{hachure_angle}, \code{hachure_gap},
+\code{fill_weight}, \code{fill_roughness} and \code{fill_seed}), which hatch the filled
+shapes 21-25.}
 
 \item{curvature}{Edge bend. \code{0} (default) draws straight roughened edges;
 non-zero gives arc edges (a quadratic Bezier), like

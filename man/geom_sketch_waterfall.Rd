@@ -44,7 +44,9 @@ geom_sketch_waterfall(
 
 \item{position}{Position adjustment. Default \code{"identity"}.}
 
-\item{...}{Other arguments passed on to the layer.}
+\item{...}{Other arguments passed on to the layer, such as
+\code{fill_roughness} and \code{fill_seed}, which set the fill's roughness and seed
+apart from the outline's (see \code{\link[=geom_sketch_polygon]{geom_sketch_polygon()}}).}
 
 \item{width}{Bar width in x units. Default 0.62.}
 

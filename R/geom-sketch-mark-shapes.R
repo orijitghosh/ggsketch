@@ -63,15 +63,17 @@ mark_shape_setup <- function(shape) {
 #' @noRd
 mark_shape_draw <- function(shape) {
   function(data, panel_params, coord,
-           expand        = 0.05,
-           roughness     = 1,
-           bowing        = 1,
-           n_passes      = 2L,
-           seed          = NULL,
-           fill_style    = "hachure",
-           hachure_angle = 45,
-           hachure_gap   = 0.07,
-           fill_weight   = 0.5,
+           expand         = 0.05,
+           roughness      = 1,
+           bowing         = 1,
+           n_passes       = 2L,
+           seed           = NULL,
+           fill_style     = "hachure",
+           hachure_angle  = 45,
+           hachure_gap    = 0.07,
+           fill_weight    = 0.5,
+           fill_roughness = NULL,
+           fill_seed      = NULL,
            ...) {
     ring <- mark_shape_ring(data$x, data$y, shape, expand)
     if (is.null(ring)) return(nullGrob())
@@ -87,6 +89,7 @@ mark_shape_draw <- function(shape) {
       seed = sp$seed,
       fill_style = fill_style, hachure_angle = hachure_angle,
       hachure_gap = hachure_gap, fill_weight = fill_weight,
+      fill_roughness = fill_roughness, fill_seed = fill_seed,
       fill_gp = gpar(col = scales::alpha(data$fill[1L], data$alpha[1L]),
                      lineend = "round"),
       outline_gp = gpar(col = scales::alpha(data$colour[1L], data$alpha[1L]),
@@ -109,7 +112,8 @@ GeomSketchMarkCircle <- ggplot2::ggproto(
   draw_key = draw_key_sketch_polygon,
   parameters = function(self, extra = FALSE) {
     c("expand", "roughness", "bowing", "n_passes", "seed",
-      "fill_style", "hachure_angle", "hachure_gap", "fill_weight", "na.rm")
+      "fill_style", "hachure_angle", "hachure_gap", "fill_weight",
+      "fill_roughness", "fill_seed", "na.rm")
   },
   setup_data = mark_shape_setup("circle"),
   draw_group = mark_shape_draw("circle")
@@ -188,7 +192,9 @@ mark_shape_layer <- function(geom, mapping, data, stat, position,
 #' @param na.rm Remove missing values silently? Default `FALSE`.
 #' @param show.legend Logical; include in legend?
 #' @param inherit.aes Override default aesthetics?
-#' @param ... Other arguments passed on to the layer.
+#' @param ... Other arguments passed on to the layer, such as
+#'   `fill_roughness` and `fill_seed`, which set the fill's roughness and seed
+#'   apart from the outline's (see [geom_sketch_polygon()]).
 #' @return A `ggplot2` layer object.
 #' @family sketch-geoms
 #' @export

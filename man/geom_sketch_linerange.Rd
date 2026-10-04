@@ -87,8 +87,15 @@ geom_sketch_crossbar(
 )
 }
 \arguments{
-\item{mapping, data, stat, position, na.rm, show.legend, inherit.aes, ...}{Standard
+\item{mapping, data, stat, position, na.rm, show.legend, inherit.aes}{Standard
 layer arguments.}
+
+\item{...}{Other arguments passed on to the layer. The crossbar box takes
+\code{fill_roughness} and \code{fill_seed} here (see \code{\link[=geom_sketch_polygon]{geom_sketch_polygon()}});
+\code{geom_sketch_pointrange()} takes the fill settings of
+\code{\link[=geom_sketch_point]{geom_sketch_point()}} (\code{fill_style}, \code{hachure_angle}, \code{hachure_gap},
+\code{fill_weight}, \code{fill_roughness} and \code{fill_seed}) for its filled shapes
+21-25.}
 
 \item{roughness, bowing, n_passes, seed}{Sketch parameters.}
 

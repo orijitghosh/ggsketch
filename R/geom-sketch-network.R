@@ -91,7 +91,11 @@ GeomSketchEdge <- ggplot2::ggproto(
 #'   aesthetic (per node).
 #' @param na.rm Remove missing values silently? Default `FALSE`.
 #' @param show.legend,inherit.aes Standard layer arguments.
-#' @param ... Other arguments passed on to the layer.
+#' @param ... Other arguments passed on to the layer. For
+#'   `geom_sketch_node()` these include the fill settings of
+#'   [geom_sketch_point()] (`fill_style`, `hachure_angle`, `hachure_gap`,
+#'   `fill_weight`, `fill_roughness` and `fill_seed`), which hatch the filled
+#'   shapes 21-25.
 #' @return A `ggplot2` layer object.
 #' @family sketch-geoms
 #' @seealso [sketch_graph()], [force_layout()].
@@ -161,27 +165,38 @@ GeomSketchNode <- ggplot2::ggproto(
   draw_key = draw_key_sketch_point,
 
   parameters = function(self, extra = FALSE) {
-    c("bowing", "n_passes", "seed", "label_size", "label_colour",
-      "label_family", "na.rm")
+    c("bowing", "n_passes", "seed", "fill_style", "hachure_angle",
+      "hachure_gap", "fill_weight", "fill_roughness", "fill_seed",
+      "label_size", "label_colour", "label_family", "na.rm")
   },
 
   draw_panel = function(data, panel_params, coord,
                          bowing = 1, n_passes = 2L, seed = NULL,
+                         fill_style = "solid", hachure_angle = 45,
+                         hachure_gap = NULL, fill_weight = 0.5,
+                         fill_roughness = NULL, fill_seed = NULL,
                          label_size = 3.2, label_colour = "grey15",
                          label_family = NULL, ...) {
     if (nrow(data) == 0L) return(nullGrob())
+    check_point_fill_style(fill_style)
     coords <- coord$transform(data, panel_params)
 
     pts <- sketch_point_grob(
-      x         = coords$x,
-      y         = coords$y,
-      size      = coords$size,
-      roughness = coords$roughness,
-      n_passes  = max(1L, as.integer(n_passes)),
-      seed      = resolve_seed(seed),
-      shape     = point_shape(coords$shape),
-      fill      = scales::alpha(coords$fill, coords$alpha),
-      gp        = gpar(
+      x              = coords$x,
+      y              = coords$y,
+      size           = coords$size,
+      roughness      = coords$roughness,
+      n_passes       = max(1L, as.integer(n_passes)),
+      seed           = resolve_seed(seed),
+      shape          = point_shape(coords$shape),
+      fill           = scales::alpha(coords$fill, coords$alpha),
+      fill_style     = fill_style,
+      hachure_angle  = hachure_angle,
+      hachure_gap    = hachure_gap,
+      fill_weight    = fill_weight,
+      fill_roughness = fill_roughness,
+      fill_seed      = fill_seed,
+      gp             = gpar(
         col = scales::alpha(coords$colour, coords$alpha),
         lwd = coords$stroke * ggplot2::.pt,
         lineend = "round"

@@ -43,7 +43,9 @@ and a (usually discrete) \code{y}.}
 
 \item{position}{Position adjustment. Default \code{"identity"}.}
 
-\item{...}{Other arguments passed on to the layer.}
+\item{...}{Other arguments passed on to the layer, such as
+\code{fill_roughness} and \code{fill_seed}, which set the fill's roughness and seed
+apart from the outline's (see \code{\link[=geom_sketch_polygon]{geom_sketch_polygon()}}).}
 
 \item{scale}{Vertical scaling: how many \code{y} units the tallest ridge spans.
 Values above 1 make ridges overlap. Default 1.8.}

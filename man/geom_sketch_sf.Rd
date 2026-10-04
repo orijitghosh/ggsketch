@@ -40,8 +40,9 @@ adjustment; as for \code{\link[ggplot2:geom_sf]{ggplot2::geom_sf()}}.}
 \item{...}{Other arguments passed on to \code{\link[ggplot2:layer_sf]{ggplot2::layer_sf()}}: fixed
 aesthetics such as \code{colour = "navy"} or \code{linewidth = 0.3}, and the fill
 parameters \code{hachure_angle}, \code{hachure_gap} (device inches; \code{NULL} picks 15\%
-of each polygon's smaller drawn extent, clamped to [0.04, 0.15] inches)
-and \code{fill_weight}.}
+of each polygon's smaller drawn extent, clamped to [0.04, 0.15] inches),
+\code{fill_weight}, \code{fill_roughness} and \code{fill_seed} (see
+\code{\link[=geom_sketch_polygon]{geom_sketch_polygon()}}).}
 
 \item{fill_style}{Fill style for polygons; see \code{\link[=geom_sketch_polygon]{geom_sketch_polygon()}}.
 Default \code{"hachure"}.}

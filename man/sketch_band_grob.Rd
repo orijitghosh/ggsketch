@@ -14,6 +14,8 @@ sketch_band_grob(
   hachure_angle = 45,
   hachure_gap = 0.05,
   fill_weight = 0.5,
+  fill_roughness = NULL,
+  fill_seed = NULL,
   fill_col = NA,
   outline_gp = gpar(),
   name = NULL,
@@ -32,6 +34,13 @@ vectors. The even-odd arrangement of outer pieces and holes is honoured.}
 \item{hachure_angle, hachure_gap, fill_weight}{Fill parameters (\code{hachure_gap}
 in device inches; \code{NULL} picks 15\% of the region's smaller drawn extent,
 clamped to [0.04, 0.15] inches).}
+
+\item{fill_roughness}{Roughness of the fill strokes. \code{NULL} (default) ties it
+to the outline as \code{roughness * 0.5}.}
+
+\item{fill_seed}{Seed for the fill (hatching or washes). \code{NULL} (default)
+derives it from \code{seed}; set an integer to vary the fill pattern without
+moving the outline.}
 
 \item{fill_col}{Fill colour (\code{NA} leaves the region empty).}
 

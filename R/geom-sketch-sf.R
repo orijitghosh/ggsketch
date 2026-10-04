@@ -140,18 +140,21 @@ GeomSketchSfPolygon <- ggplot2::ggproto(
 
   parameters = function(self, extra = FALSE) {
     c("roughness", "bowing", "n_passes", "seed",
-      "fill_style", "hachure_angle", "hachure_gap", "fill_weight", "na.rm")
+      "fill_style", "hachure_angle", "hachure_gap", "fill_weight",
+      "fill_roughness", "fill_seed", "na.rm")
   },
 
   draw_group = function(data, panel_params, coord,
-                         roughness     = 1,
-                         bowing        = 1,
-                         n_passes      = 2L,
-                         seed          = NULL,
-                         fill_style    = "hachure",
-                         hachure_angle = 45,
-                         hachure_gap   = NULL,
-                         fill_weight   = 0.5,
+                         roughness      = 1,
+                         bowing         = 1,
+                         n_passes       = 2L,
+                         seed           = NULL,
+                         fill_style     = "hachure",
+                         hachure_angle  = 45,
+                         hachure_gap    = NULL,
+                         fill_weight    = 0.5,
+                         fill_roughness = NULL,
+                         fill_seed      = NULL,
                          ...) {
     if (nrow(data) < 3L) return(nullGrob())
     coords <- coord$transform(data, panel_params)
@@ -168,13 +171,14 @@ GeomSketchSfPolygon <- ggplot2::ggproto(
     if (length(rings) == 0L) return(nullGrob())
 
     sketch_band_grob(
-      rings         = rings,
-      roughness     = sp$roughness, bowing = sp$bowing,
-      n_passes      = sp$n_passes,  seed   = sp$seed,
-      fill_style    = fill_style, hachure_angle = hachure_angle,
-      hachure_gap   = hachure_gap, fill_weight = fill_weight,
-      fill_col      = scales::alpha(first$fill, first$alpha),
-      outline_gp    = gpar(
+      rings          = rings,
+      roughness      = sp$roughness, bowing = sp$bowing,
+      n_passes       = sp$n_passes,  seed   = sp$seed,
+      fill_style     = fill_style, hachure_angle = hachure_angle,
+      hachure_gap    = hachure_gap, fill_weight = fill_weight,
+      fill_roughness = fill_roughness, fill_seed = fill_seed,
+      fill_col       = scales::alpha(first$fill, first$alpha),
+      outline_gp     = gpar(
         col = scales::alpha(first$colour, first$alpha),
         lwd = first$linewidth * ggplot2::.pt,
         lty = first$linetype, lineend = "round", linejoin = "round"
@@ -259,15 +263,17 @@ GeomSketchSf <- ggplot2::ggproto(
   },
 
   draw_panel = function(self, data, panel_params, coord, legend = NULL,
-                        roughness     = 1,
-                        bowing        = 1,
-                        n_passes      = 2L,
-                        seed          = NULL,
-                        fill_style    = "hachure",
-                        hachure_angle = 45,
-                        hachure_gap   = NULL,
-                        fill_weight   = 0.5,
-                        na.rm         = FALSE) {
+                        roughness      = 1,
+                        bowing         = 1,
+                        n_passes       = 2L,
+                        seed           = NULL,
+                        fill_style     = "hachure",
+                        hachure_angle  = 45,
+                        hachure_gap    = NULL,
+                        fill_weight    = 0.5,
+                        fill_roughness = NULL,
+                        fill_seed      = NULL,
+                        na.rm          = FALSE) {
     n <- nrow(data)
     if (n == 0L) return(nullGrob())
 
@@ -320,13 +326,16 @@ GeomSketchSf <- ggplot2::ggproto(
       rings <- Filter(function(r) length(r$x) >= 3L, rings)
       if (length(rings)) {
         out <- c(out, list(sketch_band_grob(
-          rings         = rings,
-          roughness     = sp$roughness, bowing = sp$bowing,
-          n_passes      = sp$n_passes,  seed   = s,
-          fill_style    = fill_style, hachure_angle = hachure_angle,
-          hachure_gap   = hachure_gap, fill_weight = fill_weight,
-          fill_col      = scales::alpha(data$fill[i] %||% NA, data$alpha[i]),
-          outline_gp    = gp
+          rings          = rings,
+          roughness      = sp$roughness, bowing = sp$bowing,
+          n_passes       = sp$n_passes,  seed   = s,
+          fill_style     = fill_style, hachure_angle = hachure_angle,
+          hachure_gap    = hachure_gap, fill_weight = fill_weight,
+          fill_roughness = fill_roughness,
+          fill_seed      = if (!is.null(fill_seed))
+            seed_offset(resolve_seed(fill_seed), (i - 1L) * 97L),
+          fill_col       = scales::alpha(data$fill[i] %||% NA, data$alpha[i]),
+          outline_gp     = gp
         )))
       }
       line <- ix[kind == "line"]
@@ -404,8 +413,9 @@ GeomSketchSf <- ggplot2::ggproto(
 #' @param ... Other arguments passed on to [ggplot2::layer_sf()]: fixed
 #'   aesthetics such as `colour = "navy"` or `linewidth = 0.3`, and the fill
 #'   parameters `hachure_angle`, `hachure_gap` (device inches; `NULL` picks 15%
-#'   of each polygon's smaller drawn extent, clamped to \[0.04, 0.15\] inches)
-#'   and `fill_weight`.
+#'   of each polygon's smaller drawn extent, clamped to \[0.04, 0.15\] inches),
+#'   `fill_weight`, `fill_roughness` and `fill_seed` (see
+#'   [geom_sketch_polygon()]).
 #' @return A list holding the layer and a default [ggplot2::coord_sf()], as
 #'   `geom_sf()` returns; add it to a plot with `+`.
 #' @family sketch-geoms

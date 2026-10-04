@@ -108,7 +108,9 @@ sunburst_layout <- function(data, levels, value = NULL,
 #' @param min_label_angle Minimum angular span (radians) a sector needs before it
 #'   is labelled. Default 0.15.
 #' @param roughness,bowing,n_passes,seed Sketch parameters.
-#' @param ... Other arguments passed on to the sector layer.
+#' @param ... Other arguments passed on to the sector layer, such as
+#'   `fill_roughness` and `fill_seed`, which set the fill's roughness and seed
+#'   apart from the outline's (see [geom_sketch_polygon()]).
 #' @return A list of `ggplot2` layers.
 #' @family sketch-geoms
 #' @export

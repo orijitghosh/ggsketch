@@ -155,7 +155,9 @@ chord_layout <- function(from, to, value, nodes = NULL,
 #' @param label Draw node labels? Default `TRUE`.
 #' @param label_size,label_colour Label text controls.
 #' @param roughness,bowing,n_passes,seed Sketch parameters.
-#' @param ... Other arguments passed on to the ribbon layer.
+#' @param ... Other arguments passed on to the ribbon layer, such as
+#'   `fill_roughness` and `fill_seed`, which set the fill's roughness and seed
+#'   apart from the outline's (see [geom_sketch_polygon()]).
 #' @return A list of `ggplot2` layers.
 #' @family sketch-geoms
 #' @export

@@ -36,7 +36,9 @@ geom_sketch_alluvial(
 \item{fill}{Optional column name whose category colours each flow (\code{NULL} =
 the first axis). Add \code{\link[=scale_fill_sketch]{scale_fill_sketch()}} or any fill scale to style it.}
 
-\item{...}{Other arguments passed on to the flow layer.}
+\item{...}{Other arguments passed on to the flow layer, such as
+\code{fill_roughness} and \code{fill_seed}, which set the fill's roughness and seed
+apart from the outline's (see \code{\link[=geom_sketch_polygon]{geom_sketch_polygon()}}).}
 
 \item{box_width}{Width of the stratum boxes in x units. Default 0.18.}
 

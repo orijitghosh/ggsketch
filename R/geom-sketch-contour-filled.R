@@ -28,18 +28,21 @@ GeomSketchContourFilled <- ggplot2::ggproto(
 
   parameters = function(self, extra = FALSE) {
     c("roughness", "bowing", "n_passes", "seed",
-      "fill_style", "hachure_angle", "hachure_gap", "fill_weight", "na.rm")
+      "fill_style", "hachure_angle", "hachure_gap", "fill_weight",
+      "fill_roughness", "fill_seed", "na.rm")
   },
 
   draw_group = function(data, panel_params, coord,
-                         roughness     = 0.7,
-                         bowing        = 0.5,
-                         n_passes      = 2L,
-                         seed          = NULL,
-                         fill_style    = "solid",
-                         hachure_angle = 45,
-                         hachure_gap   = 0.04,
-                         fill_weight   = 0.5,
+                         roughness      = 0.7,
+                         bowing         = 0.5,
+                         n_passes       = 2L,
+                         seed           = NULL,
+                         fill_style     = "solid",
+                         hachure_angle  = 45,
+                         hachure_gap    = 0.04,
+                         fill_weight    = 0.5,
+                         fill_roughness = NULL,
+                         fill_seed      = NULL,
                          ...) {
     n <- nrow(data)
     if (n < 3L) return(nullGrob())
@@ -63,17 +66,19 @@ GeomSketchContourFilled <- ggplot2::ggproto(
 
     first <- data[1L, , drop = FALSE]
     sketch_band_grob(
-      rings         = rings,
-      roughness     = sp$roughness,
-      bowing        = sp$bowing,
-      n_passes      = sp$n_passes,
-      seed          = sp$seed,
-      fill_style    = fill_style,
-      hachure_angle = hachure_angle,
-      hachure_gap   = hachure_gap,
-      fill_weight   = fill_weight,
-      fill_col      = scales::alpha(first$fill, first$alpha),
-      outline_gp    = gpar(
+      rings          = rings,
+      roughness      = sp$roughness,
+      bowing         = sp$bowing,
+      n_passes       = sp$n_passes,
+      seed           = sp$seed,
+      fill_style     = fill_style,
+      hachure_angle  = hachure_angle,
+      hachure_gap    = hachure_gap,
+      fill_weight    = fill_weight,
+      fill_roughness = fill_roughness,
+      fill_seed      = fill_seed,
+      fill_col       = scales::alpha(first$fill, first$alpha),
+      outline_gp     = gpar(
         col = scales::alpha(first$colour, first$alpha),
         lwd = first$linewidth * ggplot2::.pt,
         lty = first$linetype,
@@ -106,6 +111,9 @@ GeomSketchContourFilled <- ggplot2::ggproto(
 #' @param hachure_angle Fill line angle in degrees. Default 45.
 #' @param hachure_gap Fill line gap in device inches. Default 0.04.
 #' @param fill_weight Stroke weight for fill lines. Default 0.5.
+#' @param ... Other arguments passed on to the layer, such as
+#'   `fill_roughness` and `fill_seed`, which set the fill's roughness and seed
+#'   apart from the outline's (see [geom_sketch_polygon()]).
 #' @return A `ggplot2` layer object.
 #' @family sketch-geoms
 #' @export

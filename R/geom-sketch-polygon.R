@@ -99,7 +99,11 @@ GeomSketchPolygon <- ggplot2::ggproto(
 #' @param na.rm Remove missing values silently? Default `FALSE`.
 #' @param show.legend Logical; include in legend?
 #' @param inherit.aes Override default aesthetics?
-#' @param ... Other arguments passed on to the layer.
+#' @param ... Other arguments passed on to the layer. These include
+#'   `fill_roughness`, the roughness of the fill strokes (`NULL`, the default,
+#'   ties it to the outline as `roughness * 0.5`), and `fill_seed`, the seed
+#'   of the fill (`NULL` derives it from `seed`; set an integer to reshuffle
+#'   the fill without moving the outline).
 #' @return A `ggplot2` layer object.
 #' @family sketch-geoms
 #' @export

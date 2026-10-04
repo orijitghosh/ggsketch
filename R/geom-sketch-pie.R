@@ -54,7 +54,8 @@ GeomSketchPie <- ggplot2::ggproto(
 
   parameters = function(self, extra = FALSE) {
     c("x0", "y0", "r", "r0", "roughness", "bowing", "n_passes", "seed",
-      "fill_style", "hachure_angle", "hachure_gap", "fill_weight", "na.rm")
+      "fill_style", "hachure_angle", "hachure_gap", "fill_weight",
+      "fill_roughness", "fill_seed", "na.rm")
   },
 
   # Span the panel [0, 1] so the pie (drawn in npc) sits in a sensible frame.
@@ -68,7 +69,8 @@ GeomSketchPie <- ggplot2::ggproto(
                          x0 = 0.5, y0 = 0.5, r = 0.45, r0 = 0,
                          roughness = 1, bowing = 0.4, n_passes = 2L, seed = NULL,
                          fill_style = "solid", hachure_angle = 45,
-                         hachure_gap = 0.02, fill_weight = 0.5, ...) {
+                         hachure_gap = 0.02, fill_weight = 0.5,
+                         fill_roughness = NULL, fill_seed = NULL, ...) {
     if (nrow(data) == 0L) return(nullGrob())
     sp <- resolve_sketch_params(roughness, bowing, n_passes, seed)
 
@@ -79,6 +81,7 @@ GeomSketchPie <- ggplot2::ggproto(
       seed = sp$seed,
       fill_style = fill_style, hachure_angle = hachure_angle,
       hachure_gap = hachure_gap, fill_weight = fill_weight,
+      fill_roughness = fill_roughness, fill_seed = fill_seed,
       fill_gp = gpar(col = scales::alpha(data$fill, data$alpha),
                      lineend = "round"),
       outline_gp = gpar(col = scales::alpha(data$colour, data$alpha),
@@ -128,7 +131,9 @@ GeomSketchPie <- ggplot2::ggproto(
 #' @param na.rm Remove missing values silently? Default `FALSE`.
 #' @param show.legend Logical; include in legend?
 #' @param inherit.aes Override default aesthetics?
-#' @param ... Other arguments passed on to the layer.
+#' @param ... Other arguments passed on to the layer, such as
+#'   `fill_roughness` and `fill_seed`, which set the fill's roughness and seed
+#'   apart from the outline's (see [geom_sketch_polygon()]).
 #' @return A `ggplot2` layer object.
 #' @family sketch-geoms
 #' @export

@@ -31,7 +31,9 @@ column vertically.}
 
 \item{value}{Optional column name giving each row's weight (\code{NULL} = 1 each).}
 
-\item{...}{Other arguments passed on to the tile layer.}
+\item{...}{Other arguments passed on to the tile layer, such as
+\code{fill_roughness} and \code{fill_seed}, which set the fill's roughness and seed
+apart from the outline's (see \code{\link[=geom_sketch_polygon]{geom_sketch_polygon()}}).}
 
 \item{fill_by}{Which variable colours the tiles: \code{"y"} (default) or \code{"x"}.}
 

@@ -84,7 +84,7 @@ Because it is a wash, the hachure-tuning parameters below (`hachure_angle`,
 
 ## Tuning the hachure
 
-Three parameters control the texture.
+A handful of parameters control the texture.
 
 ### `hachure_angle`
 
@@ -130,6 +130,28 @@ for (w in c(0.3, 0.8, 1.6)) {
       geom_sketch_col(fill = "#AF7AC5", fill_weight = w, seed = 1L) +
       labs(subtitle = paste("fill_weight =", w), x = NULL) +
       theme_sketch(base_size = 9)
+  )
+}
+```
+
+### `fill_roughness` and `fill_seed`
+
+The fill has its own roughness and seed. Left at `NULL`, `fill_roughness` is
+half the outline's `roughness` and `fill_seed` follows `seed`. Set them to
+scribble the fill under a clean edge, or to reshuffle the fill without moving
+the outline. Every filled geom takes them, pies included:
+
+```{r fill-rough}
+slices <- data.frame(part = c("Sketch", "Ink", "Wash"), amount = c(5, 3, 2))
+for (fr in c(0, 1)) {
+  print(
+    ggplot(slices, aes(amount = amount, fill = part)) +
+      geom_sketch_pie(fill_style = "hachure", roughness = 0.3,
+                      fill_roughness = fr, seed = 1L) +
+      scale_fill_sketch() +
+      coord_fixed() +
+      labs(subtitle = paste("fill_roughness =", fr)) +
+      theme_void(base_size = 9)
   )
 }
 ```

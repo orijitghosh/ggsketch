@@ -19,6 +19,8 @@ sketch_wedge_grob(
   hachure_angle = 45,
   hachure_gap = 0.07,
   fill_weight = 0.5,
+  fill_roughness = NULL,
+  fill_seed = NULL,
   fill_gp = gpar(),
   outline_gp = gpar(),
   name = NULL,
@@ -40,6 +42,12 @@ any other style (\code{"hachure"}, ...) hatches it instead.}
 
 \item{hachure_angle, hachure_gap, fill_weight}{Fill parameters (\code{hachure_gap}
 is a fraction of the smaller panel dimension).}
+
+\item{fill_roughness}{Roughness of the fill strokes (recycled per slice).
+\code{NULL} (default) ties it to the outline as \code{roughness * 0.5}.}
+
+\item{fill_seed}{Seed for the fill strokes. \code{NULL} (default) derives it from
+\code{seed}; set an integer to vary the fill pattern without moving the outline.}
 
 \item{fill_gp}{\code{gpar()} for the fill (per-slice \code{col} recycled).}
 

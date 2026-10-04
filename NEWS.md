@@ -71,6 +71,18 @@
   way. The default shape is now 1, the open circle that was always drawn, so
   plots that don't set a shape are unchanged, bit for bit; a plot that sets
   `shape = 19` (the old default value) now gets a filled circle.
+* **`fill_roughness` and `fill_seed` work on every fill.** 2.0.0 gave every
+  fill-bearing geom these two, but `geom_sketch_pie()` / `geom_sketch_donut()`,
+  `geom_sketch_contour_filled()` / `geom_sketch_density_2d_filled()`, the
+  mark geoms (`geom_sketch_mark_hull()`, `_circle()`, `_ellipse()`,
+  `_rect()`), `geom_sketch_radar()` and `geom_sketch_sf()` dropped them with an
+  "Ignoring unknown parameters" warning. They now set the fill's roughness and
+  seed apart from the outline's, as on the other filled geoms, and
+  `sketch_wedge_grob()` and `sketch_band_grob()` take them too.
+  `geom_sketch_pointrange()` and `geom_sketch_node()` also take `fill_style`
+  and the other fill settings of `geom_sketch_point()`, to hatch their filled
+  shapes. Defaults are unchanged, so existing plots draw the same. The help
+  pages of the filled geoms now list both arguments.
 
 # ggsketch 2.0.0
 

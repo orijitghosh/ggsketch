@@ -550,6 +550,10 @@ makeContent.SketchEllipseGrob <- function(x) {
 #'   any other style (`"hachure"`, ...) hatches it instead.
 #' @param hachure_angle,hachure_gap,fill_weight Fill parameters (`hachure_gap`
 #'   is a fraction of the smaller panel dimension).
+#' @param fill_roughness Roughness of the fill strokes (recycled per slice).
+#'   `NULL` (default) ties it to the outline as `roughness * 0.5`.
+#' @param fill_seed Seed for the fill strokes. `NULL` (default) derives it from
+#'   `seed`; set an integer to vary the fill pattern without moving the outline.
 #' @param fill_gp `gpar()` for the fill (per-slice `col` recycled).
 #' @param outline_gp `gpar()` for the rough outline (per-slice `col` recycled).
 #' @param name,vp Passed to `grid::gTree()`.
@@ -558,18 +562,20 @@ makeContent.SketchEllipseGrob <- function(x) {
 #' @export
 sketch_wedge_grob <- function(x0, y0, r, r0 = 0,
                               start, end,
-                              roughness     = 1,
-                              bowing        = 0.4,
-                              n_passes      = 2L,
-                              seed          = NULL,
-                              fill_style    = "solid",
-                              hachure_angle = 45,
-                              hachure_gap   = 0.07,
-                              fill_weight   = 0.5,
-                              fill_gp       = gpar(),
-                              outline_gp    = gpar(),
-                              name          = NULL,
-                              vp            = NULL) {
+                              roughness      = 1,
+                              bowing         = 0.4,
+                              n_passes       = 2L,
+                              seed           = NULL,
+                              fill_style     = "solid",
+                              hachure_angle  = 45,
+                              hachure_gap    = 0.07,
+                              fill_weight    = 0.5,
+                              fill_roughness = NULL,
+                              fill_seed      = NULL,
+                              fill_gp        = gpar(),
+                              outline_gp     = gpar(),
+                              name           = NULL,
+                              vp             = NULL) {
   seed <- resolve_seed(seed)
   gTree(
     x0 = x0, y0 = y0, r = r, r0 = r0, start = start, end = end,
@@ -577,6 +583,7 @@ sketch_wedge_grob <- function(x0, y0, r, r0 = 0,
     seed = seed,
     fill_style = fill_style, hachure_angle = hachure_angle,
     hachure_gap = hachure_gap, fill_weight = fill_weight,
+    fill_roughness = fill_roughness, fill_seed = fill_seed,
     fill_gp = fill_gp, outline_gp = outline_gp,
     name = name, vp = vp,
     cl = "SketchWedgeGrob"
@@ -634,15 +641,19 @@ makeContent.SketchWedgeGrob <- function(x) {
         )
       }
     } else {
+      fill_rough <- if (is.null(x$fill_roughness)) max(x$roughness, 0) * 0.5
+                    else rep_len(x$fill_roughness, n_slice)[i]
+      fill_base  <- if (is.null(x$fill_seed)) s_base
+                    else seed_offset(resolve_seed(x$fill_seed), i * 71L)
       segs <- sketch_fill(
         gx, gy,
         fill_style    = x$fill_style,
         hachure_gap   = max(x$hachure_gap * base, 1e-3),
         hachure_angle = x$hachure_angle,
         fill_weight   = x$fill_weight,
-        roughness     = max(x$roughness, 0) * 0.5,
+        roughness     = fill_rough,
         bowing        = 0,
-        seed          = seed_offset(s_base, 1000L)
+        seed          = seed_offset(fill_base, 1000L)
       )
       fgp     <- fill_gp_i
       fgp$lwd <- x$fill_weight * ggplot2::.pt
@@ -1009,6 +1020,11 @@ makeContent.SketchCalloutGrob <- function(x) {
 #' @param hachure_angle,hachure_gap,fill_weight Fill parameters (`hachure_gap`
 #'   in device inches; `NULL` picks 15% of the region's smaller drawn extent,
 #'   clamped to \[0.04, 0.15\] inches).
+#' @param fill_roughness Roughness of the fill strokes. `NULL` (default) ties it
+#'   to the outline as `roughness * 0.5`.
+#' @param fill_seed Seed for the fill (hatching or washes). `NULL` (default)
+#'   derives it from `seed`; set an integer to vary the fill pattern without
+#'   moving the outline.
 #' @param fill_col Fill colour (`NA` leaves the region empty).
 #' @param outline_gp `gpar()` for the roughened ring outlines.
 #' @param name,vp Passed to `grid::gTree()`.
@@ -1016,18 +1032,20 @@ makeContent.SketchCalloutGrob <- function(x) {
 #' @family grob-layer
 #' @export
 sketch_band_grob <- function(rings,
-                             roughness     = 0.7,
-                             bowing        = 0.5,
-                             n_passes      = 2L,
-                             seed          = NULL,
-                             fill_style    = "solid",
-                             hachure_angle = 45,
-                             hachure_gap   = 0.05,
-                             fill_weight   = 0.5,
-                             fill_col      = NA,
-                             outline_gp    = gpar(),
-                             name          = NULL,
-                             vp            = NULL) {
+                             roughness      = 0.7,
+                             bowing         = 0.5,
+                             n_passes       = 2L,
+                             seed           = NULL,
+                             fill_style     = "solid",
+                             hachure_angle  = 45,
+                             hachure_gap    = 0.05,
+                             fill_weight    = 0.5,
+                             fill_roughness = NULL,
+                             fill_seed      = NULL,
+                             fill_col       = NA,
+                             outline_gp     = gpar(),
+                             name           = NULL,
+                             vp             = NULL) {
   seed <- resolve_seed(seed)
   gTree(
     rings = rings,
@@ -1035,6 +1053,7 @@ sketch_band_grob <- function(rings,
     seed = seed,
     fill_style = fill_style, hachure_angle = hachure_angle,
     hachure_gap = hachure_gap, fill_weight = fill_weight,
+    fill_roughness = fill_roughness, fill_seed = fill_seed,
     fill_col = fill_col, outline_gp = outline_gp,
     name = name, vp = vp,
     cl = "SketchBandGrob"
@@ -1075,6 +1094,7 @@ makeContent.SketchBandGrob <- function(x) {
   do_solid <- !do_water && (is.null(x$fill_style) ||
                             identical(x$fill_style, "solid"))
   has_fill <- length(x$fill_col) && !is.na(x$fill_col)
+  fill_base <- if (is.null(x$fill_seed)) x$seed else resolve_seed(x$fill_seed)
 
   # --- fill ---
   if (has_fill && do_water) {
@@ -1082,7 +1102,7 @@ makeContent.SketchBandGrob <- function(x) {
     # even-odd path so holes stay empty.
     wash <- watercolor_wash_multi(
       rings_in, granulation = 0.4, grain = getOption("ggsketch.wash_grain", 0),
-      seed = seed_offset(x$seed, 1000L)
+      seed = seed_offset(fill_base, 1000L)
     )
     layer_alpha <- 0.13
     for (layer in wash$washes) {
@@ -1124,9 +1144,9 @@ makeContent.SketchBandGrob <- function(x) {
       ),
       hachure_angle = x$hachure_angle,
       fill_weight   = x$fill_weight,
-      roughness     = max(x$roughness, 0) * 0.5,
+      roughness     = x$fill_roughness %||% (max(x$roughness, 0) * 0.5),
       bowing        = 0,
-      seed          = seed_offset(x$seed, 1000L)
+      seed          = seed_offset(fill_base, 1000L)
     )
     fgp     <- gpar(col = x$fill_col, lineend = "round")
     fgp$lwd <- x$fill_weight * ggplot2::.pt

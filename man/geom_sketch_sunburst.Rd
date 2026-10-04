@@ -34,7 +34,9 @@ inner root ring outward (at least one).}
 \item{value}{Optional column name giving the leaf weight (\code{NULL} = every row
 counts as 1).}
 
-\item{...}{Other arguments passed on to the sector layer.}
+\item{...}{Other arguments passed on to the sector layer, such as
+\code{fill_roughness} and \code{fill_seed}, which set the fill's roughness and seed
+apart from the outline's (see \code{\link[=geom_sketch_polygon]{geom_sketch_polygon()}}).}
 
 \item{r0}{Radius of the central hole, in the unit circle. Default 0.15.}
 

@@ -93,24 +93,27 @@ GeomSketchRadar <- ggplot2::ggproto(
   parameters = function(self, extra = FALSE) {
     c("roughness", "bowing", "n_passes", "seed", "rmax",
       "fill_style", "hachure_angle", "hachure_gap", "fill_weight",
+      "fill_roughness", "fill_seed",
       "n_rings", "grid_colour", "label_size", "label_colour", "label_family",
       "na.rm")
   },
 
   draw_panel = function(data, panel_params, coord,
-                         roughness     = 1,
-                         bowing        = 1,
-                         n_passes      = 2L,
-                         seed          = NULL,
-                         fill_style    = "hachure",
-                         hachure_angle = 45,
-                         hachure_gap   = NULL,
-                         fill_weight   = 0.5,
-                         n_rings       = 4L,
-                         grid_colour   = "grey75",
-                         label_size    = 3.2,
-                         label_colour  = "grey30",
-                         label_family  = NULL,
+                         roughness      = 1,
+                         bowing         = 1,
+                         n_passes       = 2L,
+                         seed           = NULL,
+                         fill_style     = "hachure",
+                         hachure_angle  = 45,
+                         hachure_gap    = NULL,
+                         fill_weight    = 0.5,
+                         fill_roughness = NULL,
+                         fill_seed      = NULL,
+                         n_rings        = 4L,
+                         grid_colour    = "grey75",
+                         label_size     = 3.2,
+                         label_colour   = "grey30",
+                         label_family   = NULL,
                          ...) {
     sp <- resolve_sketch_params(roughness, bowing, n_passes, seed)
 
@@ -181,6 +184,9 @@ GeomSketchRadar <- ggplot2::ggproto(
         seed = seed_offset(sp$seed, gi * 53L),
         fill_style = fill_style, hachure_angle = hachure_angle,
         hachure_gap = hachure_gap, fill_weight = fill_weight,
+        fill_roughness = fill_roughness,
+        fill_seed = if (!is.null(fill_seed))
+          seed_offset(resolve_seed(fill_seed), gi * 53L),
         fill_gp = gpar(col = scales::alpha(first$fill, first$alpha),
                        lineend = "round"),
         outline_gp = gpar(
@@ -228,7 +234,9 @@ GeomSketchRadar <- ggplot2::ggproto(
 #' @param na.rm Remove missing values silently? Default `FALSE`.
 #' @param show.legend Logical; include in legend?
 #' @param inherit.aes Override default aesthetics?
-#' @param ... Other arguments passed on to the layer.
+#' @param ... Other arguments passed on to the layer, such as
+#'   `fill_roughness` and `fill_seed`, which set the fill's roughness and seed
+#'   apart from the outline's (see [geom_sketch_polygon()]).
 #' @return A `ggplot2` layer object.
 #' @family sketch-geoms
 #' @export

@@ -58,12 +58,17 @@ GeomSketchPointrange <- ggplot2::ggproto(
                              stroke = 1),
   draw_key = draw_key_sketch_point,
   parameters = function(self, extra = FALSE) {
-    c("roughness", "bowing", "n_passes", "seed", "fatten", "na.rm")
+    c("roughness", "bowing", "n_passes", "seed", "fatten",
+      "fill_style", "hachure_angle", "hachure_gap", "fill_weight",
+      "fill_roughness", "fill_seed", "na.rm")
   },
   draw_panel = function(data, panel_params, coord,
                          roughness = 0.7, bowing = 1, n_passes = 2L, seed = NULL,
-                         fatten = 4, ...) {
+                         fatten = 4, fill_style = "solid", hachure_angle = 45,
+                         hachure_gap = NULL, fill_weight = 0.5,
+                         fill_roughness = NULL, fill_seed = NULL, ...) {
     if (nrow(data) == 0L) return(nullGrob())
+    check_point_fill_style(fill_style)
     sp <- resolve_sketch_params(roughness, bowing, n_passes, seed)
     grobs <- list()
     for (i in seq_len(nrow(data))) {
@@ -79,6 +84,11 @@ GeomSketchPointrange <- ggplot2::ggproto(
         seed = seed_offset(sp$seed, i * 53L + 1L),
         shape = point_shape(row$shape),
         fill = scales::alpha(row$fill, row$alpha),
+        fill_style = fill_style, hachure_angle = hachure_angle,
+        hachure_gap = hachure_gap, fill_weight = fill_weight,
+        fill_roughness = fill_roughness,
+        fill_seed = if (!is.null(fill_seed))
+          seed_offset(resolve_seed(fill_seed), i * 53L),
         gp = gpar(col = scales::alpha(row$colour, row$alpha),
                   lwd = row$stroke * ggplot2::.pt, lineend = "round")
       )
@@ -193,7 +203,13 @@ GeomSketchCrossbar <- ggplot2::ggproto(
 #' [ggplot2::geom_linerange()] and friends. Vertical orientation only in this
 #' release.
 #'
-#' @param mapping,data,stat,position,na.rm,show.legend,inherit.aes,... Standard
+#' @param ... Other arguments passed on to the layer. The crossbar box takes
+#'   `fill_roughness` and `fill_seed` here (see [geom_sketch_polygon()]);
+#'   `geom_sketch_pointrange()` takes the fill settings of
+#'   [geom_sketch_point()] (`fill_style`, `hachure_angle`, `hachure_gap`,
+#'   `fill_weight`, `fill_roughness` and `fill_seed`) for its filled shapes
+#'   21-25.
+#' @param mapping,data,stat,position,na.rm,show.legend,inherit.aes Standard
 #'   layer arguments.
 #' @param roughness,bowing,n_passes,seed Sketch parameters.
 #' @param fatten For `pointrange`, multiply the point `size` by this factor.

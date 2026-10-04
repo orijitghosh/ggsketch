@@ -33,7 +33,9 @@ geom_sketch_rose(
 \item{fill}{Optional unquoted column name of a second category to stack
 radially within each wedge (\code{NULL} = one segment per wedge, coloured by \code{x}).}
 
-\item{...}{Other arguments passed on to the sector layer.}
+\item{...}{Other arguments passed on to the sector layer, such as
+\code{fill_roughness} and \code{fill_seed}, which set the fill's roughness and seed
+apart from the outline's (see \code{\link[=geom_sketch_polygon]{geom_sketch_polygon()}}).}
 
 \item{area_true}{If \code{TRUE}, sector area is proportional to value (radius is the
 square root) - Nightingale's convention. Default \code{FALSE} (radius is

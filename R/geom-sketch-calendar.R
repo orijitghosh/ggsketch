@@ -92,7 +92,9 @@ calendar_axis_scales <- function(week_start = c("sunday", "monday")) {
 #' @param na.rm Remove missing values silently? Default `FALSE`.
 #' @param show.legend Logical; include in legend?
 #' @param inherit.aes Override default aesthetics?
-#' @param ... Other arguments passed on to the layer.
+#' @param ... Other arguments passed on to the layer, such as
+#'   `fill_roughness` and `fill_seed`, which set the fill's roughness and seed
+#'   apart from the outline's (see [geom_sketch_polygon()]).
 #' @return A `ggplot2` layer object (with `labels = TRUE`, a list of the layer
 #'   plus weekday/month axis scales).
 #' @family sketch-geoms

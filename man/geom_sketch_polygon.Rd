@@ -35,7 +35,11 @@ geom_sketch_polygon(
 
 \item{position}{Position adjustment. Default \code{"identity"}.}
 
-\item{...}{Other arguments passed on to the layer.}
+\item{...}{Other arguments passed on to the layer. These include
+\code{fill_roughness}, the roughness of the fill strokes (\code{NULL}, the default,
+ties it to the outline as \code{roughness * 0.5}), and \code{fill_seed}, the seed
+of the fill (\code{NULL} derives it from \code{seed}; set an integer to reshuffle
+the fill without moving the outline).}
 
 \item{roughness}{Non-negative roughness (0 = straight). Default 1.}
 
