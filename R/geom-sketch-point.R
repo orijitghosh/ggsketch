@@ -6,7 +6,7 @@
 #' Create a sketchy point grob
 #'
 #' Each observation is rendered as a small roughened glyph: one of the point
-#' shapes 0-25 (see [rough_glyphs()]), sized by the `size` aesthetic. Solid
+#' shapes 0-25 (see `rough_glyphs()`), sized by the `size` aesthetic. Solid
 #' shapes (15-20) are filled with the stroke colour, shapes 21-25 with `fill`.
 #'
 #' @param x,y npc coordinates.

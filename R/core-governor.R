@@ -82,7 +82,7 @@ fill_load <- function(rings, gap, angle, style, multi = FALSE) {
 
 #' The factor to widen every gap by so the strokes fit under `cap`
 #'
-#' @param loads A 3-row matrix of [fill_load()] results, one column per fill.
+#' @param loads A 3-row matrix of `fill_load()` results, one column per fill.
 #' @return `1` when the fills fit, otherwise the smallest factor (to about
 #'   0.1%) that brings them under `cap`, with the unthinned estimate as its
 #'   `"strokes"` attribute.
