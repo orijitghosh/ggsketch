@@ -83,6 +83,13 @@
   and the other fill settings of `geom_sketch_point()`, to hatch their filled
   shapes. Defaults are unchanged, so existing plots draw the same. The help
   pages of the filled geoms now list both arguments.
+* **`sketch_font()` returns the handwriting font in use.** The new exported
+  getter gives the family that `geom_sketch_text()`, `geom_sketch_label()` and
+  `theme_sketch(base_family = "auto")` resolve to (or `""` when there is
+  none), so other text can match the sketch layers without reaching into a
+  layer's parameters. `ggsketch_check_fonts()` now counts fonts registered
+  with `register_sketch_font()` as available, lists one font per line, and
+  names the family sketch text uses.
 
 # ggsketch 2.0.0
 

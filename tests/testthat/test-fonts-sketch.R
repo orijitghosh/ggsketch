@@ -41,3 +41,29 @@ test_that("resolve_sketch_font() pins an installed family so devices can render 
   # Idempotent: a second call returns the same handle, no error.
   expect_identical(resolve_sketch_font(fonts = fam), res)
 })
+
+test_that("sketch_font() is the family sketch text defaults to", {
+  fam <- sketch_font()
+  expect_type(fam, "character")
+  expect_length(fam, 1L)
+  expect_identical(fam, resolve_sketch_font())
+  expect_identical(geom_sketch_text()$aes_params$family, fam)
+  expect_identical(geom_sketch_label()$aes_params$family, fam)
+})
+
+test_that("ggsketch_check_fonts() counts a registered font as available", {
+  skip_if_not_installed("systemfonts")
+  sf <- systemfonts::system_fonts()
+  skip_if(nrow(sf) == 0L, "no system fonts available")
+  fam <- "ggsketchCheckFamily"
+  suppressMessages(register_sketch_font(fam, sf$path[[1L]]))
+  res <- suppressMessages(ggsketch_check_fonts(fonts = fam))
+  expect_identical(res, c(ggsketchCheckFamily = TRUE))
+})
+
+test_that("ggsketch_check_fonts() names the font sketch text uses", {
+  skip_if_not_installed("systemfonts")
+  fam <- sketch_font()
+  skip_if(!nzchar(fam), "no handwriting font installed")
+  expect_message(ggsketch_check_fonts(), fam, fixed = TRUE)
+})

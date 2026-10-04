@@ -21,8 +21,8 @@ theme_sketch(
 
 \item{base_family}{Base font family. Defaults to
 \code{getOption("ggsketch.base_family", "")}; \code{""} uses the device default.
-\code{"auto"} picks the first installed handwriting font (see
-\code{\link[=ggsketch_check_fonts]{ggsketch_check_fonts()}}), falling back to the device default. Set
+\code{"auto"} picks the first installed handwriting font, the one
+\code{\link[=sketch_font]{sketch_font()}} returns, falling back to the device default. Set
 \code{options(ggsketch.base_family = "auto")} to make every sketch plot's text
 (titles, axes, legend) use handwriting, not just the labels drawn by
 \code{\link[=geom_sketch_text]{geom_sketch_text()}} / \code{\link[=geom_sketch_bracket]{geom_sketch_bracket()}}. Or pass an explicit family
@@ -87,6 +87,7 @@ Other sketch-theme:
 \code{\link[=scale_roughness_continuous]{scale_roughness_continuous()}},
 \code{\link{scale_sketch}},
 \code{\link[=scale_tone_continuous]{scale_tone_continuous()}},
+\code{\link[=sketch_font]{sketch_font()}},
 \code{\link[=sketch_palette]{sketch_palette()}}
 }
 \concept{sketch-theme}

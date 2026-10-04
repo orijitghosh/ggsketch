@@ -20,6 +20,11 @@ Diagnoses whether a handwriting-style font is available on this device.
 The sketch \emph{look} in ggsketch comes from geometry, not fonts, so this is
 purely cosmetic (ADR-0005).
 }
+\details{
+A font counts as available when it is installed or was registered with
+\code{\link[=register_sketch_font]{register_sketch_font()}}. When one is, the report also names the family
+sketch text is drawn in, which \code{\link[=sketch_font]{sketch_font()}} returns.
+}
 \seealso{
 Other sketch-theme:
 \code{\link{CoordSketch}},
@@ -31,6 +36,7 @@ Other sketch-theme:
 \code{\link[=scale_roughness_continuous]{scale_roughness_continuous()}},
 \code{\link{scale_sketch}},
 \code{\link[=scale_tone_continuous]{scale_tone_continuous()}},
+\code{\link[=sketch_font]{sketch_font()}},
 \code{\link[=sketch_palette]{sketch_palette()}},
 \code{\link[=theme_sketch]{theme_sketch()}}
 }

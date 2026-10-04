@@ -46,8 +46,9 @@ Requires a \code{label} aesthetic.}
 \item{...}{Other arguments passed on to \code{\link[ggplot2:layer]{ggplot2::layer()}}, such as \code{size},
 \code{colour}, \code{angle}, or \code{hjust}.}
 
-\item{family}{Font family. By default the first installed handwriting face is
-used; pass an explicit family to override, or \code{""} for the device default.}
+\item{family}{Font family. By default the first installed handwriting face,
+the one \code{\link[=sketch_font]{sketch_font()}} returns, is used; pass an explicit family to
+override, or \code{""} for the device default.}
 
 \item{nudge_x, nudge_y}{Horizontal and vertical adjustment to nudge labels by.
 Useful for offsetting text from points. Cannot be used together with an

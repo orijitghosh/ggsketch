@@ -28,12 +28,16 @@ default to \code{plain}.}
 Invisibly, the registered \code{family} name.
 }
 \description{
-Registers a font file under a family name with \pkg{systemfonts} so that
-\code{\link[=geom_sketch_text]{geom_sketch_text()}}, \code{\link[=theme_sketch]{theme_sketch()}} (\code{base_family = "auto"}), and the
-font resolver can find it on font-aware devices (ragg, svglite, cairo)
-without installing the font system-wide. Call it once per session (e.g. in a
-script or \code{.Rprofile}); ship the \code{.ttf}/\code{.otf} alongside your project for
-fully reproducible output.
+Registers a font file under a family name with \pkg{systemfonts}, so
+font-aware devices (ragg, svglite, cairo) can draw it by that name without
+the font being installed system-wide. Pass the name to \verb{family =} or
+\verb{base_family =}. Registered under one of the handwriting names ggsketch
+looks for (such as \code{"Caveat"}, the first it tries; see
+\code{\link[=ggsketch_check_fonts]{ggsketch_check_fonts()}}), it is found like an installed face, so it can
+become the default face of \code{\link[=geom_sketch_text]{geom_sketch_text()}} and
+\code{theme_sketch(base_family = "auto")}, the one \code{\link[=sketch_font]{sketch_font()}} returns. Call
+it once per session (e.g. in a script or \code{.Rprofile}); ship the
+\code{.ttf}/\code{.otf} alongside your project for fully reproducible output.
 }
 \examples{
 \dontshow{if (requireNamespace("systemfonts", quietly = TRUE)) withAutoprint(\{ # examplesIf}
@@ -55,6 +59,7 @@ Other sketch-theme:
 \code{\link[=scale_roughness_continuous]{scale_roughness_continuous()}},
 \code{\link{scale_sketch}},
 \code{\link[=scale_tone_continuous]{scale_tone_continuous()}},
+\code{\link[=sketch_font]{sketch_font()}},
 \code{\link[=sketch_palette]{sketch_palette()}},
 \code{\link[=theme_sketch]{theme_sketch()}}
 }

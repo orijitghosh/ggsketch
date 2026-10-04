@@ -186,6 +186,7 @@ reference:
       - theme_sketch
       - ggsketch_check_fonts
       - register_sketch_font
+      - sketch_font
       - ggsketch_save
   - title: Drawing media
     desc: >

@@ -67,6 +67,7 @@ Other sketch-theme:
 \code{\link[=scale_pressure_continuous]{scale_pressure_continuous()}},
 \code{\link[=scale_roughness_continuous]{scale_roughness_continuous()}},
 \code{\link{scale_sketch}},
+\code{\link[=sketch_font]{sketch_font()}},
 \code{\link[=sketch_palette]{sketch_palette()}},
 \code{\link[=theme_sketch]{theme_sketch()}}
 }

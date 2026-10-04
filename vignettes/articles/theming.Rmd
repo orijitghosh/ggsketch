@@ -231,12 +231,29 @@ ggplot(sales, aes(product, units)) +
   theme_sketch(base_family = "auto")
 ```
 
+To set the same face on text ggsketch doesn't draw, such as a plain
+`annotate()` or a `theme()` element, ask for it with `sketch_font()`. It
+returns the family the sketch text uses, or `""` (the device default) when no
+handwriting font is installed:
+
+```{r sketch-font, eval = length(fonts) > 0}
+sketch_font()
+
+ggplot(sales, aes(product, units)) +
+  geom_sketch_col(fill = "#7BAFD4", seed = 1L) +
+  annotate("text", x = "Charlie", y = 45, label = "a slow quarter",
+           family = sketch_font(), size = 6) +
+  labs(title = "Only the note is handwritten", x = NULL) +
+  theme_sketch()
+```
+
 Check what is available on your machine:
 
 ```{r check-fonts, eval = FALSE}
 ggsketch_check_fonts()
-#> Available handwriting fonts:
-#>   Caveat
+#> ✔ Available handwriting fonts:
+#> • Caveat
+#> ℹ Sketch text uses "Caveat (ggsketch)".
 ```
 
 ### Reproducible fonts

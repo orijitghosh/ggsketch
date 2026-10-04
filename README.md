@@ -119,7 +119,7 @@ It also simulates the *medium*, not just the line. The `"watercolor"` fill paint
 | Networks & maps | `geom_sketch_edge()` / `sketch_graph()` (force-directed layout, no graph dep), `geom_sketch_sf()` (hand-drawn simple-features maps) |
 | Motion | `animate_sketch()` (boiling-line shimmer or draw-on reveal → GIF) |
 | Helpers & annotation | `annotate_sketch()`, `geom_sketch_bracket()` (significance brackets), `annotate_sketch_arrow()` / `annotate_sketch_callout()` (content-aware pointers), `annotate_sketch_highlight()` / `annotate_sketch_underline()` (marker emphasis), `geom_sketch_text_repel()` (non-overlapping labels), `theme_sketch()`, `sketch_style()` (one-call style presets), `ggsketch_save()` |
-| Frame & scales | `element_sketch_line()`, `element_sketch_rect()` (via `theme_sketch(rough_frame = TRUE)`), `coord_sketch()` / `coord_sketch_polar()`, `scale_colour_sketch()`, `scale_fill_sketch()`, `scale_medium_discrete()` (mappable drawing media), `register_sketch_font()` |
+| Frame & scales | `element_sketch_line()`, `element_sketch_rect()` (via `theme_sketch(rough_frame = TRUE)`), `coord_sketch()` / `coord_sketch_polar()`, `scale_colour_sketch()`, `scale_fill_sketch()`, `scale_medium_discrete()` (mappable drawing media), `register_sketch_font()` / `sketch_font()` (the handwriting face in use) |
 
 ### Shared sketch parameters
 

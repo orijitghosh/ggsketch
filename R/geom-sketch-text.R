@@ -19,8 +19,9 @@
 #' @param data Data to display.
 #' @param stat Statistical transformation (default `"identity"`).
 #' @param position Position adjustment (default `"identity"`).
-#' @param family Font family. By default the first installed handwriting face is
-#'   used; pass an explicit family to override, or `""` for the device default.
+#' @param family Font family. By default the first installed handwriting face,
+#'   the one [sketch_font()] returns, is used; pass an explicit family to
+#'   override, or `""` for the device default.
 #' @param nudge_x,nudge_y Horizontal and vertical adjustment to nudge labels by.
 #'   Useful for offsetting text from points. Cannot be used together with an
 #'   explicit `position`.
@@ -57,7 +58,7 @@ geom_sketch_text <- function(mapping     = NULL,
                              na.rm       = FALSE,
                              show.legend = NA,
                              inherit.aes = TRUE) {
-  family <- family %||% resolve_sketch_font()
+  family <- family %||% sketch_font()
   position <- sketch_text_position(position, nudge_x, nudge_y)
   ggplot2::layer(
     data = data, mapping = mapping, stat = stat, geom = ggplot2::GeomText,
@@ -92,7 +93,7 @@ geom_sketch_label <- function(mapping     = NULL,
                               na.rm       = FALSE,
                               show.legend = NA,
                               inherit.aes = TRUE) {
-  family <- family %||% resolve_sketch_font()
+  family <- family %||% sketch_font()
   position <- sketch_text_position(position, nudge_x, nudge_y)
   ggplot2::layer(
     data = data, mapping = mapping, stat = stat, geom = ggplot2::GeomLabel,

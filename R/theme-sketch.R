@@ -110,8 +110,8 @@ sketch_font_candidates <- function() {
 #' @param base_size Base font size (default 11).
 #' @param base_family Base font family. Defaults to
 #'   `getOption("ggsketch.base_family", "")`; `""` uses the device default.
-#'   `"auto"` picks the first installed handwriting font (see
-#'   [ggsketch_check_fonts()]), falling back to the device default. Set
+#'   `"auto"` picks the first installed handwriting font, the one
+#'   [sketch_font()] returns, falling back to the device default. Set
 #'   `options(ggsketch.base_family = "auto")` to make every sketch plot's text
 #'   (titles, axes, legend) use handwriting, not just the labels drawn by
 #'   [geom_sketch_text()] / [geom_sketch_bracket()]. Or pass an explicit family
@@ -304,6 +304,10 @@ theme_sketch <- function(base_size      = 11,
 #' The sketch *look* in ggsketch comes from geometry, not fonts, so this is
 #' purely cosmetic (ADR-0005).
 #'
+#' A font counts as available when it is installed or was registered with
+#' [register_sketch_font()]. When one is, the report also names the family
+#' sketch text is drawn in, which [sketch_font()] returns.
+#'
 #' @param fonts Character vector of font families to check. Defaults to the
 #'   same candidate list [geom_sketch_text()] resolves against - preferred
 #'   handwriting faces first, then fonts preinstalled on Windows / macOS.
@@ -320,16 +324,19 @@ ggsketch_check_fonts <- function(fonts = sketch_font_candidates()) {
     return(invisible(stats::setNames(rep(NA, length(fonts)), fonts)))
   }
 
-  sys_fonts <- systemfonts::system_fonts()
-  available <- stats::setNames(
-    vapply(fonts, function(f) any(sys_fonts$family == f), logical(1L)),
-    fonts
-  )
+  sys_fonts  <- systemfonts::system_fonts()
+  registered <- tryCatch(systemfonts::registry_fonts()$family,
+                         error = function(e) NULL)
+  available  <- stats::setNames(fonts %in% c(sys_fonts$family, registered),
+                                fonts)
 
   if (any(available)) {
+    found  <- names(available)[available]
+    in_use <- sketch_font()
     cli::cli_inform(c(
       "v" = "Available handwriting fonts:",
-      " " = paste(" ", names(available)[available], collapse = "\n")
+      stats::setNames(found, rep("*", length(found))),
+      if (nzchar(in_use)) c("i" = "Sketch text uses {.val {in_use}}.")
     ))
   } else {
     cli::cli_inform(c(
