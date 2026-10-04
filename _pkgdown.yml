@@ -227,6 +227,7 @@ reference:
       - element_sketch_line
       - coord_sketch
       - coord_sketch_polar
+      - coord_sketch_sf
       - scale_sketch
       - scale_roughness_continuous
       - scale_pressure_continuous

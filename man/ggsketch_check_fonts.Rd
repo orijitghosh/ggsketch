@@ -29,6 +29,7 @@ sketch text is drawn in, which \code{\link[=sketch_font]{sketch_font()}} returns
 Other sketch-theme:
 \code{\link{CoordSketch}},
 \code{\link{CoordSketchPolar}},
+\code{\link{CoordSketchSf}},
 \code{\link[=element_sketch_line]{element_sketch_line()}},
 \code{\link[=ggsketch_save]{ggsketch_save()}},
 \code{\link[=register_sketch_font]{register_sketch_font()}},

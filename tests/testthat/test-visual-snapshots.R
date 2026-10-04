@@ -53,6 +53,16 @@ test_that("round fills look right", {
        coord_equal() + theme_sketch())
 })
 
+test_that("a hand-drawn graticule looks right", {
+  skip_if_not_installed("sf")
+  nc <- sf::st_read(system.file("shape/nc.shp", package = "sf"), quiet = TRUE)
+  vd("sf-graticule", ggplot(nc[1:12, ]) +
+       geom_sketch_sf(fill = "grey90", seed = 1L) +
+       coord_sketch_sf(crs = 32119, seed = 1L) +
+       theme_sketch() +
+       theme(panel.grid.major = element_line(colour = "grey40")))
+})
+
 test_that("arrows and callouts look right", {
   vd("arrow-barb-double", ggplot() + xlim(0, 1) + ylim(0, 1) + theme_sketch() +
        annotate_sketch_arrow(x = 0.15, y = 0.2, xend = 0.85, yend = 0.8,

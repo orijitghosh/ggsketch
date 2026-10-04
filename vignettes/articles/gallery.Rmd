@@ -1642,6 +1642,19 @@ ggplot(rose, aes(g, v, fill = g)) +
   theme_sketch()
 ```
 
+`coord_sketch_sf()` does it for maps: it projects like `coord_sf()` and draws
+the lines of longitude and latitude by hand. Under
+`theme_sketch(rough_frame = TRUE)`, `geom_sketch_sf()`'s own coord does the
+same.
+
+```{r coord-sf, eval = requireNamespace("sf", quietly = TRUE), fig.height = 3.4}
+ggplot(nc) +
+  geom_sketch_sf(fill = "grey92", seed = 1L) +
+  coord_sketch_sf(crs = 32119, seed = 1L) +
+  labs(title = "coord_sketch_sf()") +
+  theme_sketch()
+```
+
 ## Composition: facets, scales, coords
 
 Sketch geoms respect the full grammar.

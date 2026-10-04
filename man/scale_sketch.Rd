@@ -52,6 +52,7 @@ ggplot(mpg, aes(displ, hwy, colour = drv)) +
 Other sketch-theme:
 \code{\link{CoordSketch}},
 \code{\link{CoordSketchPolar}},
+\code{\link{CoordSketchSf}},
 \code{\link[=element_sketch_line]{element_sketch_line()}},
 \code{\link[=ggsketch_check_fonts]{ggsketch_check_fonts()}},
 \code{\link[=ggsketch_save]{ggsketch_save()}},

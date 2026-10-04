@@ -64,9 +64,16 @@
   object or a bare `sfc` still works, and under a non-sf coord such as
   `coord_fixed()` the geometry is drawn unprojected, as before. To match
   `geom_sf()`, `inherit.aes` now defaults to `TRUE`, and the function returns
-  the layer plus a default `coord_sf()` rather than one layer per geometry
-  kind. Points now follow the layer's `roughness`, at half strength, so the
-  default still draws them at 0.5.
+  the layer plus a default coord (a `coord_sketch_sf()`, below) rather than
+  one layer per geometry kind. Points now follow the layer's `roughness`, at
+  half strength, so the default still draws them at 0.5.
+* **Hand-drawn graticules on sf maps.** New `coord_sketch_sf()`, the sf
+  companion to `coord_sketch()`, projects and lays out a map as `coord_sf()`
+  does and draws the graticule and axis ticks hand-drawn under any theme.
+  `geom_sketch_sf()`'s default coord draws the graticule as the theme draws
+  its grid lines: hand-drawn under `theme_sketch(rough_frame = TRUE)` or with
+  an `element_sketch_line()` grid, where `coord_sf()` always drew it straight,
+  and as before under other themes.
 * **Sketch points take every point shape.** `geom_sketch_point()` used to draw
   a rough circle whatever the `shape`; it now draws R's shapes 0-25 as
   hand-drawn glyphs (squares, triangles, diamonds, pluses, crosses, stars and

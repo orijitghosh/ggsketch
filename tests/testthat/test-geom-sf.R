@@ -91,6 +91,7 @@ test_that("geom_sketch_sf returns a layer and a default coord_sf", {
   expect_length(out, 2L)
   expect_s3_class(out[[1L]], "LayerInstance")
   expect_s3_class(out[[2L]], "CoordSf")
+  expect_s3_class(out[[2L]], "CoordSketchSf")
   p <- ggplot2::ggplot() + out + ggplot2::scale_fill_viridis_c()
   expect_silent(ggplot2::ggplot_build(p))
 })

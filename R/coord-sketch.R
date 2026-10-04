@@ -209,3 +209,149 @@ coord_sketch_polar <- function(theta      = "x",
     )
   )
 }
+
+# ---- coord_sketch_sf() ------------------------------------------------------
+# coord_sf() draws its graticule with sf::st_as_grob() and only the colour,
+# width and type of panel.grid.major, so a sketch line element there is never
+# drawn. This coord draws the graticule through the element when it is a
+# sketch line, and leaves everything else to coord_sf().
+
+#' @rdname coord_sketch_sf
+#' @format NULL
+#' @usage NULL
+#' @export
+CoordSketchSf <- ggplot2::ggproto(
+  "CoordSketchSf", ggplot2::CoordSf,
+
+  render_bg = function(self, panel_params, theme) {
+    if (isTRUE(self$sketch$grid)) {
+      theme <- sketchify_line_element(theme, "panel.grid.major", self$sketch,
+                                      seed_offset(resolve_seed(self$sketch$seed),
+                                                  11L))
+    }
+    el <- ggplot2::calc_element("panel.grid.major", theme)
+    lines <- graticule_lines(panel_params$graticule)
+    if (!inherits(el, "element_sketch_line") || is.null(lines)) {
+      return(ggplot2::ggproto_parent(ggplot2::CoordSf, self)$render_bg(
+        panel_params, theme
+      ))
+    }
+    grid::grobTree(
+      ggplot2::element_render(theme, "panel.background"),
+      ggplot2::element_render(theme, "panel.grid.major", x = lines$x,
+                              y = lines$y, id.lengths = lines$lengths),
+      name = grid::grobName(prefix = "grill")
+    )
+  },
+
+  render_axis_h = function(self, panel_params, theme) {
+    if (isTRUE(self$sketch$ticks)) {
+      theme <- sketchify_line_element(theme, "axis.ticks", self$sketch,
+                                      seed_offset(resolve_seed(self$sketch$seed),
+                                                  101L))
+    }
+    ggplot2::ggproto_parent(ggplot2::CoordSf, self)$render_axis_h(
+      panel_params, theme
+    )
+  },
+
+  render_axis_v = function(self, panel_params, theme) {
+    if (isTRUE(self$sketch$ticks)) {
+      theme <- sketchify_line_element(theme, "axis.ticks", self$sketch,
+                                      seed_offset(resolve_seed(self$sketch$seed),
+                                                  211L))
+    }
+    ggplot2::ggproto_parent(ggplot2::CoordSf, self)$render_axis_v(
+      panel_params, theme
+    )
+  }
+)
+
+#' The lines of a graticule, one run of vertices per line
+#'
+#' @param graticule The `graticule` of `coord_sf()`'s panel parameters, its
+#'   geometry already rescaled to the panel.
+#' @return A list of `x`, `y` and `lengths` (vertices per line), or `NULL` when
+#'   there is no line to draw.
+#' @noRd
+graticule_lines <- function(graticule) {
+  if (is.null(graticule) || !nrow(graticule)) return(NULL)
+  geoms <- sf::st_geometry(graticule)
+  runs <- lapply(seq_along(geoms), function(i) {
+    xy <- sf::st_coordinates(geoms[[i]])
+    if (!nrow(xy)) return(NULL)
+    part <- xy[, grepl("^L", colnames(xy)), drop = FALSE]
+    key <- paste(i, do.call(paste, as.data.frame(part)))
+    data.frame(x = xy[, "X"], y = xy[, "Y"], key = key)
+  })
+  pts <- do.call(rbind, runs)
+  if (is.null(pts)) return(NULL)
+  lengths <- rle(pts$key)$lengths
+  keep <- rep(lengths >= 2L, lengths)
+  if (!any(keep)) return(NULL)
+  list(x = pts$x[keep], y = pts$y[keep], lengths = lengths[lengths >= 2L])
+}
+
+#' A hand-drawn coordinate system for sf maps
+#'
+#' The sf companion to [coord_sketch()]: a drop-in replacement for
+#' [ggplot2::coord_sf()] that draws the graticule (the lines of longitude and
+#' latitude) and the axis ticks hand-drawn, under any theme. It projects and
+#' lays out the map exactly as `coord_sf()` does and only swaps how those lines
+#' are drawn.
+#'
+#' [geom_sketch_sf()] adds one of these by default, with `rough_grid` and
+#' `rough_ticks` off: the graticule is then drawn hand-drawn only when the
+#' theme's major grid lines are [element_sketch_line()]s, as under
+#' `theme_sketch(rough_frame = TRUE)`, and crisp otherwise, as with
+#' `coord_sf()`. A `coord_sf()` added to the plot replaces it, and draws a
+#' crisp graticule under any theme; add `coord_sketch_sf()` instead to pick a
+#' projection and keep the graticule hand-drawn.
+#'
+#' @param ... Arguments passed on to [ggplot2::coord_sf()], such as `crs`,
+#'   `xlim`, `ylim`, `expand`, `datum`, `label_graticule`, `label_axes`,
+#'   `default` and `clip`.
+#' @param roughness,bowing,n_passes Sketch parameters for the graticule and
+#'   ticks. Gentle defaults suited to gridlines (`0.5`, `0.5`, `2`).
+#' @param seed Integer seed for reproducible wobble. `NULL` uses
+#'   `getOption("ggsketch.seed", 1L)`.
+#' @param rough_grid,rough_ticks Roughen the graticule / axis ticks under any
+#'   theme? Both default `TRUE`. With `FALSE`, they are drawn as the theme
+#'   draws its grid lines and ticks: hand-drawn when those are
+#'   [element_sketch_line()]s, crisp otherwise.
+#' @return A `ggproto` Coord object to add to a plot.
+#' @family sketch-theme
+#' @export
+#' @examplesIf requireNamespace("sf", quietly = TRUE)
+#' library(ggplot2)
+#' nc <- sf::st_read(system.file("shape/nc.shp", package = "sf"), quiet = TRUE)
+#' ggplot(nc) +
+#'   geom_sketch_sf(fill = "grey85", seed = 1L) +
+#'   coord_sketch_sf(crs = 32119, seed = 1L)
+#'
+#' # Under theme_sketch(rough_frame = TRUE) geom_sketch_sf()'s own coord
+#' # draws the graticule hand-drawn too.
+#' ggplot(nc) +
+#'   geom_sketch_sf(fill = "grey85", seed = 1L) +
+#'   theme_sketch(rough_frame = TRUE)
+coord_sketch_sf <- function(...,
+                            roughness   = 0.5,
+                            bowing      = 0.5,
+                            n_passes    = 2L,
+                            seed        = NULL,
+                            rough_grid  = TRUE,
+                            rough_ticks = TRUE) {
+  # coord_sf() checks and settles its own arguments, which differ between
+  # ggplot2 versions; its fields then move onto this coord.
+  fields <- as.list.environment(ggplot2::coord_sf(...), all.names = TRUE)
+  fields$super <- NULL
+  fields$sketch <- list(
+    roughness = max(0, roughness),
+    bowing    = max(0, bowing),
+    n_passes  = as.integer(n_passes),
+    seed      = seed,
+    grid      = isTRUE(rough_grid),
+    ticks     = isTRUE(rough_ticks)
+  )
+  do.call(ggplot2::ggproto, c(list(NULL, CoordSketchSf), fields))
+}

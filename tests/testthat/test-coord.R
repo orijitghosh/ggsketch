@@ -96,3 +96,110 @@ test_that("coord_sketch_polar honours theta = 'y' and renders under theme_sketch
     theme_sketch()
   expect_no_error(print(p))
 })
+
+# ---- coord_sketch_sf --------------------------------------------------------
+
+nc_map <- function() {
+  sf::st_read(system.file("shape/nc.shp", package = "sf"), quiet = TRUE)[1:6, ]
+}
+
+# The panel background a plot's coord draws under a complete theme.
+background <- function(p, theme) {
+  built <- ggplot2::ggplot_build(p)
+  built$layout$coord$render_bg(built$layout$panel_params[[1L]], theme)
+}
+
+test_that("coord_sketch_sf builds a CoordSf-derived coord with coord_sf()'s settings", {
+  co <- coord_sketch_sf(crs = 32119, xlim = c(0, 1), default = TRUE, seed = 3L)
+  expect_s3_class(co, "CoordSketchSf")
+  expect_s3_class(co, "CoordSf")
+  ref <- ggplot2::coord_sf(crs = 32119, xlim = c(0, 1), default = TRUE)
+  for (field in setdiff(ls(ref, all.names = TRUE), "super")) {
+    expect_identical(co[[field]], ref[[field]], info = field)
+  }
+  expect_identical(co$crs, 32119)
+  expect_true(co$default)
+  expect_identical(co$sketch$seed, 3L)
+  expect_true(co$sketch$grid)
+  expect_true(co$sketch$ticks)
+  expect_false(coord_sketch_sf(rough_grid = FALSE)$sketch$grid)
+})
+
+test_that("coord_sketch_sf roughens the graticule under a plain theme", {
+  skip_if_not_installed("sf")
+  grDevices::pdf(NULL); on.exit(grDevices::dev.off())
+  p <- ggplot2::ggplot(nc_map()) + geom_sketch_sf(seed = 1L) +
+    coord_sketch_sf(crs = 32119, seed = 1L)
+  expect_true("SketchPathGrob" %in% grob_classes(background(p, ggplot2::theme_grey())))
+  expect_no_error(grid::grid.draw(ggplot2::ggplotGrob(p)))
+
+  # With nothing to draw, only the background is left.
+  bg <- background(p, ggplot2::theme_grey() +
+                     ggplot2::theme(panel.grid.major = ggplot2::element_blank()))
+  expect_false("SketchPathGrob" %in% grob_classes(bg))
+})
+
+test_that("coord_sketch_sf can roughen the ticks alone", {
+  skip_if_not_installed("sf")
+  grDevices::pdf(NULL); on.exit(grDevices::dev.off())
+  p <- ggplot2::ggplot(nc_map()) + geom_sketch_sf(seed = 1L) +
+    coord_sketch_sf(rough_grid = FALSE, seed = 1L)
+  built <- ggplot2::ggplot_build(p)
+  theme <- ggplot2::theme_grey()
+  coord <- built$layout$coord
+  params <- built$layout$panel_params[[1L]]
+  expect_false("SketchPathGrob" %in% grob_classes(coord$render_bg(params, theme)))
+  axes <- c(coord$render_axis_h(params, theme), coord$render_axis_v(params, theme))
+  expect_true("SketchPathGrob" %in% unlist(lapply(axes, grob_classes)))
+})
+
+test_that("geom_sketch_sf's coord draws the graticule as the theme draws its grid", {
+  skip_if_not_installed("sf")
+  grDevices::pdf(NULL); on.exit(grDevices::dev.off())
+  p <- ggplot2::ggplot(nc_map()) + geom_sketch_sf(seed = 1L)
+  expect_s3_class(p$coordinates, "CoordSketchSf")
+  expect_false(p$coordinates$sketch$grid)
+  expect_false(p$coordinates$sketch$ticks)
+  expect_true("SketchPathGrob" %in%
+                grob_classes(background(p, theme_sketch(rough_frame = TRUE))))
+  expect_false("SketchPathGrob" %in% grob_classes(background(p, theme_sketch())))
+  expect_false("SketchPathGrob" %in%
+                 grob_classes(background(p, ggplot2::theme_grey())))
+
+  # A coord_sf() added later replaces it, as it replaces geom_sf()'s.
+  expect_silent(q <- p + ggplot2::coord_sf(crs = 32119))
+  expect_false(inherits(q$coordinates, "CoordSketchSf"))
+})
+
+test_that("under a plain theme geom_sketch_sf's coord draws as coord_sf()", {
+  skip_if_not_installed("sf")
+  skip_if_not_installed("svglite")
+  svg_text <- function(p) {
+    file <- withr::local_tempfile(fileext = ".svg")
+    svglite::svglite(file, width = 6, height = 3)
+    print(p)
+    grDevices::dev.off()
+    readLines(file, warn = FALSE)
+  }
+  p <- ggplot2::ggplot(nc_map()) + geom_sketch_sf(seed = 1L)
+  for (theme in list(ggplot2::theme_grey(), theme_sketch())) {
+    expect_identical(svg_text(p + theme),
+                     svg_text(p + ggplot2::coord_sf() + theme))
+  }
+})
+
+test_that("graticule_lines() keeps one run per line", {
+  skip_if_not_installed("sf")
+  graticule <- sf::st_sf(type = c("E", "N", "E"), geometry = sf::st_sfc(
+    sf::st_linestring(rbind(c(0.1, 0), c(0.1, 0.5), c(0.1, 1))),
+    sf::st_multilinestring(list(rbind(c(0, 0.2), c(0.4, 0.2)),
+                                rbind(c(0.6, 0.2), c(1, 0.2)))),
+    sf::st_linestring()
+  ))
+  lines <- graticule_lines(graticule)
+  expect_identical(lines$lengths, c(3L, 2L, 2L))
+  expect_equal(lines$x, c(0.1, 0.1, 0.1, 0, 0.4, 0.6, 1))
+  expect_equal(lines$y, c(0, 0.5, 1, 0.2, 0.2, 0.2, 0.2))
+  expect_null(graticule_lines(graticule[3L, ]))
+  expect_null(graticule_lines(NULL))
+})

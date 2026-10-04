@@ -59,8 +59,10 @@ choose the kind of legend key, as for \code{geom_sf()}.}
 layer's mapping with the plot's.}
 }
 \value{
-A list holding the layer and a default \code{\link[ggplot2:coord_sf]{ggplot2::coord_sf()}}, as
-\code{geom_sf()} returns; add it to a plot with \code{+}.
+A list holding the layer and a default coord, a
+\code{\link[=coord_sketch_sf]{coord_sketch_sf()}} (a \code{\link[ggplot2:coord_sf]{ggplot2::coord_sf()}} that draws the graticule as
+the theme draws its grid lines), as \code{geom_sf()} returns; add it to a plot
+with \code{+}.
 }
 \description{
 A hand-drawn take on \code{\link[ggplot2:geom_sf]{ggplot2::geom_sf()}}. Roughens the boundaries of sf
@@ -76,6 +78,13 @@ of the plot's or the layer's data on its own (so \code{ggplot(my_sf) + geom_sket
 reference system or the one given to \code{coord_sf(crs = )}, and \code{coord_sf()}
 draws the graticule. Under another coord, such as \code{coord_fixed()}, the
 geometry is drawn unprojected in its own units.
+
+The layer's default coord is a \code{\link[=coord_sketch_sf]{coord_sketch_sf()}} that draws the graticule
+hand-drawn when the theme's major grid lines are \code{\link[=element_sketch_line]{element_sketch_line()}}s,
+as under \code{theme_sketch(rough_frame = TRUE)}, and crisp otherwise. To set a
+projection and keep that, add \code{coord_sketch_sf(crs = )} rather than
+\code{coord_sf(crs = )}; \code{coord_sketch_sf()} also roughens the graticule under
+any theme.
 
 Unmapped aesthetics default per geometry: polygons take a grey hachure with
 a dark outline, lines and points the defaults of \code{\link[=geom_sketch_path]{geom_sketch_path()}} and
@@ -94,6 +103,11 @@ ggplot(nc) +
 ggplot(nc[1:20, ]) +
   geom_sketch_sf(fill_style = "cross_hatch", seed = 2L) +
   coord_sf(crs = 32119)
+
+# coord_sketch_sf() projects it too, with a hand-drawn graticule
+ggplot(nc[1:20, ]) +
+  geom_sketch_sf(fill_style = "cross_hatch", seed = 2L) +
+  coord_sketch_sf(crs = 32119, seed = 2L)
 \dontshow{\}) # examplesIf}
 }
 \seealso{

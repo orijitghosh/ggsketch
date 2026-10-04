@@ -211,6 +211,20 @@ ggplot(rose, aes(g, v, fill = g)) +
   theme_sketch()
 ```
 
+For sf maps, `coord_sketch_sf()` projects like `coord_sf()` and draws the
+graticule hand-drawn. `geom_sketch_sf()`'s own default coord follows the
+theme, so under `theme_sketch(rough_frame = TRUE)` a map's graticule is
+hand-drawn without it.
+
+```{r coord-sf, eval = requireNamespace("sf", quietly = TRUE), fig.height = 3.4}
+nc <- sf::st_read(system.file("shape/nc.shp", package = "sf"), quiet = TRUE)
+ggplot(nc) +
+  geom_sketch_sf(fill = "grey92", seed = 1L) +
+  coord_sketch_sf(crs = 32119, seed = 1L) +
+  labs(title = "coord_sketch_sf() under theme_bw()") +
+  theme_bw()
+```
+
 ## Base size and the rest of the grammar
 
 `theme_sketch()` is a normal ggplot2 theme — combine and override freely.

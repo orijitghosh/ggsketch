@@ -398,6 +398,13 @@ GeomSketchSf <- ggplot2::ggproto(
 #' draws the graticule. Under another coord, such as `coord_fixed()`, the
 #' geometry is drawn unprojected in its own units.
 #'
+#' The layer's default coord is a [coord_sketch_sf()] that draws the graticule
+#' hand-drawn when the theme's major grid lines are [element_sketch_line()]s,
+#' as under `theme_sketch(rough_frame = TRUE)`, and crisp otherwise. To set a
+#' projection and keep that, add `coord_sketch_sf(crs = )` rather than
+#' `coord_sf(crs = )`; `coord_sketch_sf()` also roughens the graticule under
+#' any theme.
+#'
 #' Unmapped aesthetics default per geometry: polygons take a grey hachure with
 #' a dark outline, lines and points the defaults of [geom_sketch_path()] and
 #' [geom_sketch_point()].
@@ -424,8 +431,10 @@ GeomSketchSf <- ggplot2::ggproto(
 #'   of each polygon's smaller drawn extent, clamped to \[0.04, 0.15\] inches),
 #'   `fill_weight`, `fill_roughness` and `fill_seed` (see
 #'   [geom_sketch_polygon()]).
-#' @return A list holding the layer and a default [ggplot2::coord_sf()], as
-#'   `geom_sf()` returns; add it to a plot with `+`.
+#' @return A list holding the layer and a default coord, a
+#'   [coord_sketch_sf()] (a [ggplot2::coord_sf()] that draws the graticule as
+#'   the theme draws its grid lines), as `geom_sf()` returns; add it to a plot
+#'   with `+`.
 #' @family sketch-geoms
 #' @export
 #' @examplesIf requireNamespace("sf", quietly = TRUE)
@@ -440,6 +449,11 @@ GeomSketchSf <- ggplot2::ggproto(
 #' ggplot(nc[1:20, ]) +
 #'   geom_sketch_sf(fill_style = "cross_hatch", seed = 2L) +
 #'   coord_sf(crs = 32119)
+#'
+#' # coord_sketch_sf() projects it too, with a hand-drawn graticule
+#' ggplot(nc[1:20, ]) +
+#'   geom_sketch_sf(fill_style = "cross_hatch", seed = 2L) +
+#'   coord_sketch_sf(crs = 32119, seed = 2L)
 geom_sketch_sf <- function(mapping     = ggplot2::aes(),
                            data        = NULL,
                            stat        = "sf",
@@ -482,6 +496,6 @@ geom_sketch_sf <- function(mapping     = ggplot2::aes(),
         n_passes = as.integer(n_passes), seed = seed, na.rm = na.rm, ...
       )
     ),
-    ggplot2::coord_sf(default = TRUE)
+    coord_sketch_sf(default = TRUE, rough_grid = FALSE, rough_ticks = FALSE)
   )
 }
