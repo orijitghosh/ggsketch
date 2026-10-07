@@ -44,12 +44,22 @@ jobs:
       - name: Pin ggplot2 version
         run: |
           if ("${{ matrix.config.ggplot2 }}" == "3.5") {
-            pak::pak("cran/ggplot2@3.5.1")
+            # ggiraph 0.9.0 is the last release that runs on ggplot2 3.5 (it
+            # needs >= 3.5.2; later ones need 4.0). It builds from source with
+            # libpng, so it is pinned on Linux and Windows only; on macOS the
+            # interactive tests skip under ggplot2 3.5.
+            pins <- "cran/ggplot2@3.5.2"
+            if ("${{ runner.os }}" != "macOS") pins <- c(pins, "cran/ggiraph@0.9.0")
+            pak::pak(pins)
           }
         shell: Rscript {0}
 
       - name: Check ggplot2 version
-        run: cat("ggplot2:", as.character(packageVersion("ggplot2")), "\n")
+        run: |
+          cat("ggplot2:", as.character(packageVersion("ggplot2")), "\n")
+          cat("ggiraph:", as.character(packageVersion("ggiraph")),
+              if (requireNamespace("ggiraph", quietly = TRUE)) "" else
+                "(does not load with this ggplot2; its tests skip)", "\n")
         shell: Rscript {0}
 
       - uses: r-lib/actions/check-r-package@v2
