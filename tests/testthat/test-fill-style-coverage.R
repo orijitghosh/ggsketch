@@ -75,6 +75,14 @@ test_that("the new styles are accepted by check_fill_style", {
   expect_silent(check_fill_style("pencil_shade"))
 })
 
+test_that("check_fill_style rejects anything but one known style", {
+  style <- "crosshatch"
+  expect_error(check_fill_style(style), "style.*must be one of")
+  expect_error(check_fill_style(c("hachure", "dots")), "must be one of")
+  expect_error(check_fill_style(NA), "must be one of")
+  expect_error(check_fill_style(1), "must be one of")
+})
+
 test_that("zigzag fill produces output with connectors", {
   px <- c(0, 1, 1, 0)
   py <- c(0, 0, 1, 1)

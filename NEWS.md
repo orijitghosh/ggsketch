@@ -161,6 +161,11 @@
   the sketch. Fills, points and text are unchanged, and with the option unset
   (the default) every plot draws exactly as before. `roughen_polyline()`
   gains a matching `tremor` argument.
+* **Mark geoms cope with a lone point.** `geom_sketch_mark_circle()`,
+  `geom_sketch_mark_ellipse()` and `geom_sketch_mark_rect()` failed to build
+  when one group had a single point and another had more. Now the lone
+  point's group simply gets no mark, as it already did when it was the only
+  group.
 
 # ggsketch 2.0.0
 

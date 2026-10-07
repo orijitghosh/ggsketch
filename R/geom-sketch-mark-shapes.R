@@ -46,11 +46,11 @@ mark_shape_setup <- function(shape) {
   function(data, params) {
     expand <- params$expand %||% 0.05
     parts <- lapply(split(data, data$group %||% rep(1L, nrow(data))), function(d) {
-      ring <- mark_shape_ring(d$x, d$y, shape, expand)
-      if (!is.null(ring)) {
-        d$xmin <- min(ring$x); d$xmax <- max(ring$x)
-        d$ymin <- min(ring$y); d$ymax <- max(ring$y)
-      }
+      # A lone point gets no mark, but still needs the bounds columns so the
+      # groups bind together.
+      ring <- mark_shape_ring(d$x, d$y, shape, expand) %||% list(x = d$x, y = d$y)
+      d$xmin <- min(ring$x); d$xmax <- max(ring$x)
+      d$ymin <- min(ring$y); d$ymax <- max(ring$y)
       d
     })
     data <- do.call(rbind, parts)
