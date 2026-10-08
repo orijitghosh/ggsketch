@@ -1,14 +1,29 @@
+## Submission
+
+This is a minor release, 2.1.0. It adds interactive versions of the sketch
+geoms (through the suggested 'ggiraph'), rebuilds `geom_sketch_sf()` on
+`stat_sf()` and `coord_sf()`, draws R's point shapes, and fixes the default
+fill spacing and theme colours of the filled geoms. See NEWS.md for details.
+
 ## R CMD check results
 
 0 errors | 0 warnings | 1 note
 
-* This is a new submission (the package is not currently on CRAN).
+* checking for future file timestamps ... NOTE: unable to verify current time.
+  This comes from the local machine, which cannot reach the time service the
+  check uses; it is not about the package.
+* One run also listed the README's licence badge link,
+  <https://opensource.org/licenses/MIT>, as 403 Forbidden. Re-running the
+  incoming checks found no URL problems; the site sometimes refuses automated
+  requests.
 
 ## Test environments
 
-* Local: Windows 11, R 4.4.3, ggplot2 4.0.3
+* Local: Windows 11, R 4.4.3. `R CMD check --as-cran` with ggplot2 4.0.3; the
+  full test suite with ggplot2 4.0.3 (and ggiraph 0.9.6) and with ggplot2 3.5.2
+  (and ggiraph 0.9.0).
 * GitHub Actions (see `.github/workflows/check.yaml`): Linux / macOS / Windows,
-  R release, against ggplot2 3.5.x and ggplot2 4.0.x.
+  R release, `R CMD check --as-cran` against ggplot2 3.5.2 and ggplot2 4.0.x.
 
 ## Notes
 
@@ -20,34 +35,20 @@
 * Image-based (vdiffr) snapshot tests are skipped on CRAN and on platforms whose
   rendering toolchain differs from the reference; the primary regression gate is
   deterministic numeric geometry snapshots.
-* The words flagged as possibly misspelled in DESCRIPTION are not misspellings:
-  "geoms"/"Geoms", "hachure", "composable", and "reimplemented" are the correct
-  technical terms, and "Shihn" is a surname (attribution in the description).
-* The `boil_gganimate` example is wrapped in `\donttest{}` and guarded with
-  `@examplesIf requireNamespace(...)` because it renders a GIF animation via the
-  suggested 'gganimate' and 'gifski' packages (slow, and only runnable when
-  those are installed). No `\dontrun{}` is used anywhere in the package. The
-  function is also exercised by the test suite.
+* The examples of `animate_sketch()`, `boil_gganimate()` and `ggsketch_save()`
+  are wrapped in `\donttest{}` because they render animation frames or write
+  image files, which is slow; `boil_gganimate()`'s example also needs the
+  suggested 'gganimate' and 'gifski' and is guarded with
+  `@examplesIf requireNamespace(...)`. No `\dontrun{}` is used anywhere in the
+  package.
 
-## Resubmission
+## Reverse dependencies
 
-This resubmission of 2.0.0 fixes the incoming pre-test failure: an Rd file
-(`geom_sketch_rose`) contained a Unicode "proportional to" sign (U+221D) that
-broke the LaTeX build of the PDF manual (the ERROR and WARNING). It is now
-plain ASCII, and the PDF manual builds cleanly. No other non-ASCII math glyphs
-remain in the documentation.
-
-## Previous review feedback
-
-An earlier version (1.6.0) received review comments but was not published.
-This submission addresses them:
-
-* Added missing `\value` documentation to all exported functions (e.g.
-  `geom_sketch_density`), describing the class and meaning of each return.
-* Replaced `\dontrun{}` with `\donttest{}` (the `boil_gganimate` example above);
-  the other flagged examples (`geom_sketch_text`, `register_sketch_font`) now
-  run unwrapped.
-
-## Downstream dependencies
-
-There are currently no downstream dependencies.
+There is one reverse dependency, glydraw 0.9.0, which suggests ggsketch. I ran
+R CMD check on the CRAN glydraw tarball once against CRAN ggsketch 2.0.0 and
+once against this version. The results are identical, so there are no new
+problems. Its examples run and its tests pass (763 pass, 0 fail, 19 skipped)
+under both versions. Both runs end with the same 1 ERROR and 2 NOTEs, all
+because the Bioconductor package 'ComplexHeatmap' (suggested by glydraw) is not
+installed on the checking machine: one glydraw vignette loads it
+unconditionally.
