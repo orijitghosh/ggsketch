@@ -1,4 +1,4 @@
-# ggsketch (development version)
+# ggsketch 2.1.0
 
 Interactive sketch plots with ggiraph, sf maps built the way `geom_sf()` is,
 R's point shapes, and fixes to the defaults that most plots touch. Some fixes
