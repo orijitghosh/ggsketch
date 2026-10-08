@@ -1,5 +1,117 @@
 # ggsketch (development version)
 
+Interactive sketch plots with ggiraph, sf maps built the way `geom_sf()` is,
+R's point shapes, and fixes to the defaults that most plots touch. Some fixes
+change how existing plots draw (see Bug fixes): hatched fills pick their
+default gap in inches and stay inside their outlines, and on ggplot2 >= 4.0
+dark themes draw unmapped marks in a light ink.
+
+* **Interactive sketch plots with ggiraph.** New interactive versions of the
+  point, col, bar, histogram, rect, tile, polygon, area, ribbon, line, path,
+  step, segment, boxplot, text and sf geoms (`geom_sketch_point_interactive()`,
+  `geom_sketch_line_interactive()` and so on) take ggiraph's `tooltip`,
+  `data_id`, `onclick` and other interactive aesthetics. Render the plot with
+  `ggiraph::girafe()` and every stroke of a bar, point, line, box, label or
+  map feature shows its tooltip and highlights with the rest of its shape on
+  hover. Each filled shape, point and box also gets an invisible area under
+  its strokes, so the tooltip shows anywhere inside a hatched bar or an empty
+  box, not only on its lines, and each line gets an invisible band about an
+  eighth of an inch wide, so a thin, wobbly stroke is easy to hover. On any
+  other device the layers draw exactly as the sketch geoms do. ggiraph is a
+  suggested package.
+* **`geom_sketch_sf()` is a real sf layer.** It is now built the way
+  `geom_sf()` is, on `stat_sf()` and `coord_sf()`: `ggplot(nc) +
+  geom_sketch_sf()` finds the geometry column without `data =`, maps keep
+  their true shape, `coord_sf(crs = )` projects them, and the graticule and
+  degree labels come with it. One layer (the new `GeomSketchSf`) draws every
+  geometry kind, geometry collections included, and polygons, lines and points
+  each take the defaults of their own sketch geom. `data =` with an `sf`
+  object or a bare `sfc` still works, and under a non-sf coord such as
+  `coord_fixed()` the geometry is drawn unprojected, as before. To match
+  `geom_sf()`, `inherit.aes` now defaults to `TRUE`, and the function returns
+  the layer plus a default coord (a `coord_sketch_sf()`, below) rather than
+  one layer per geometry kind. Points now follow the layer's `roughness`, at
+  half strength, so the default still draws them at 0.5.
+* **Hand-drawn graticules on sf maps.** New `coord_sketch_sf()`, the sf
+  companion to `coord_sketch()`, projects and lays out a map as `coord_sf()`
+  does and draws the graticule and axis ticks hand-drawn under any theme.
+  `geom_sketch_sf()`'s default coord draws the graticule as the theme draws
+  its grid lines: hand-drawn under `theme_sketch(rough_frame = TRUE)` or with
+  an `element_sketch_line()` grid, where `coord_sf()` always drew it straight,
+  and as before under other themes.
+* **Sketch points take every point shape.** `geom_sketch_point()` used to draw
+  a rough circle whatever the `shape`; it now draws R's shapes 0-25 as
+  hand-drawn glyphs (squares, triangles, diamonds, pluses, crosses, stars and
+  their combinations) at R's own relative sizes, and named shapes such as
+  `"triangle filled"` work too. Solid shapes 15-20 are filled with the point's
+  colour and shapes 21-25 with `fill`, so `aes(shape = )`, `aes(fill = )` and
+  `scale_shape()` behave as they do for `geom_point()`, overlapping filled
+  points stack in data order, and legend keys match. The new `fill_style`
+  argument hatches the filled shapes instead (any fill style but
+  `"watercolor"`), with the usual `hachure_angle`, `hachure_gap`,
+  `fill_weight`, `fill_roughness` and `fill_seed`. Other shapes, such as
+  single characters, are drawn as ordinary unsketched points, and points with a
+  missing shape are dropped with a warning. The pointrange, network-node,
+  boxplot-outlier and `geom_sketch_sf()` points take shapes and fills the same
+  way. The default shape is now 1, the open circle that was always drawn, so
+  plots that don't set a shape are unchanged, bit for bit; a plot that sets
+  `shape = 19` (the old default value) now gets a filled circle.
+* **Much faster sketch points.** `geom_sketch_point()` now roughens every
+  point in one batch and draws them all as a single polyline grob instead of a
+  grob tree per point, so a 5,000-point scatter renders roughly 8-15 times
+  faster (well under a second to SVG, from 6-7 seconds). Every geom that draws
+  sketch points benefits (pointrange, lollipop, dumbbell, slope, network
+  nodes, boxplot outliers, legend keys), and `geom_sketch_circle()` batches its
+  outlines the same way. The drawn geometry is unchanged, bit for bit, for a
+  given seed.
+* **Sticky notes and tape.** `annotate_sketch_note()` sticks a handwritten
+  note on a plot: the label on a slightly tilted square of yellow paper with
+  a roughened outline, a faint shadow and a strip of translucent tape with
+  torn ends across its top (`tape = "corners"` tapes both top corners
+  instead, `"none"` leaves it off). `geom_sketch_note()` draws one note per
+  row of data -- map `fill` to colour-code them -- and
+  `annotate_sketch_tape()` lays a strip of tape anywhere on the plot. Notes
+  size themselves to their labels, and the labels use the same font as the
+  callouts. The grobs are `sketch_note_grob()` and `sketch_tape_grob()`.
+* **Three more paper grounds.** `theme_sketch(paper = )` and
+  `element_sketch_paper()` take `"legal_pad"` (a canary pad with wide blue
+  rules and a double red margin), `"index_card"` (a white card with a red
+  header rule and blue rules below it) and `"whiteboard"` (a cool white board
+  with faint streaks of wiped-off marker, and no tooth for washes to feather
+  into). A new `sketch_style("whiteboard")` pairs the board with dry-erase
+  marker colours; draw the lines with `medium = "marker"` to match.
+* **Drift and fatigue in the drawing hand (opt-in).** Set
+  `options(ggsketch.tremor = sketch_tremor(drift = , fatigue = ))` and every
+  roughened stroke -- lines, shape and circle outlines, arrows, leaders and
+  the hand-drawn frame -- picks up two habits of a real hand: long strokes
+  wander gently off course and back while their ends stay put (drift), and
+  each stroke starts steady and grows shakier over its first few inches
+  (fatigue). The effect scales with `roughness` and is seeded like the rest of
+  the sketch. Fills, points and text are unchanged, and with the option unset
+  (the default) every plot draws exactly as before. `roughen_polyline()`
+  gains a matching `tremor` argument.
+* **`sketch_font()` returns the handwriting font in use.** The new exported
+  getter gives the family that `geom_sketch_text()`, `geom_sketch_label()` and
+  `theme_sketch(base_family = "auto")` resolve to (or `""` when there is
+  none), so other text can match the sketch layers without reaching into a
+  layer's parameters. `ggsketch_check_fonts()` now counts fonts registered
+  with `register_sketch_font()` as available, lists one font per line, and
+  names the family sketch text uses.
+* **A cap on fill strokes.** A fill's stroke count grows as its gap shrinks
+  (dots and dashes with its square), so a tiny `hachure_gap`, a very large
+  device or thousands of hatched shapes could ask for hundreds of thousands
+  of strokes and stall the device (a 5-inch square of dots at a 0.005-inch
+  gap ran for over ten minutes). Each fill grob now estimates its strokes
+  before drawing and, past
+  `options(ggsketch.max_strokes)` (default 20,000), widens all its gaps by one
+  factor so the fill thins evenly, with a warning. `Inf` turns the cap off.
+  Hatched shapes, circles, pie and rose wedges, filled contour bands, hatched
+  points and `geom_sketch_engrave()` all honour it; the engraving's
+  `min_gap_in` floor still applies first. Fills under the cap are unchanged.
+  The package help page (`?ggsketch`) now lists the package options.
+
+### Bug fixes
+
 * **Sketch geoms follow the theme's ink and paper (ggplot2 >= 4.0).** The
   geoms' default colours and fills now read the theme's `element_geom()` ink
   and paper, as ggplot2's own geoms do. So `sketch_style("chalkboard")`,
@@ -46,51 +158,6 @@
   so hatched shapes fit their outlines; hatched output moves slightly for a
   given seed. `hachure_fill()` and `hachure_fill_multi()` return the
   corrected lines.
-* **Much faster sketch points.** `geom_sketch_point()` now roughens every
-  point in one batch and draws them all as a single polyline grob instead of a
-  grob tree per point, so a 5,000-point scatter renders roughly 8-15 times
-  faster (well under a second to SVG, from 6-7 seconds). Every geom that draws
-  sketch points benefits (pointrange, lollipop, dumbbell, slope, network
-  nodes, boxplot outliers, legend keys), and `geom_sketch_circle()` batches its
-  outlines the same way. The drawn geometry is unchanged, bit for bit, for a
-  given seed.
-* **`geom_sketch_sf()` is a real sf layer.** It is now built the way
-  `geom_sf()` is, on `stat_sf()` and `coord_sf()`: `ggplot(nc) +
-  geom_sketch_sf()` finds the geometry column without `data =`, maps keep
-  their true shape, `coord_sf(crs = )` projects them, and the graticule and
-  degree labels come with it. One layer (the new `GeomSketchSf`) draws every
-  geometry kind, geometry collections included, and polygons, lines and points
-  each take the defaults of their own sketch geom. `data =` with an `sf`
-  object or a bare `sfc` still works, and under a non-sf coord such as
-  `coord_fixed()` the geometry is drawn unprojected, as before. To match
-  `geom_sf()`, `inherit.aes` now defaults to `TRUE`, and the function returns
-  the layer plus a default coord (a `coord_sketch_sf()`, below) rather than
-  one layer per geometry kind. Points now follow the layer's `roughness`, at
-  half strength, so the default still draws them at 0.5.
-* **Hand-drawn graticules on sf maps.** New `coord_sketch_sf()`, the sf
-  companion to `coord_sketch()`, projects and lays out a map as `coord_sf()`
-  does and draws the graticule and axis ticks hand-drawn under any theme.
-  `geom_sketch_sf()`'s default coord draws the graticule as the theme draws
-  its grid lines: hand-drawn under `theme_sketch(rough_frame = TRUE)` or with
-  an `element_sketch_line()` grid, where `coord_sf()` always drew it straight,
-  and as before under other themes.
-* **Sketch points take every point shape.** `geom_sketch_point()` used to draw
-  a rough circle whatever the `shape`; it now draws R's shapes 0-25 as
-  hand-drawn glyphs (squares, triangles, diamonds, pluses, crosses, stars and
-  their combinations) at R's own relative sizes, and named shapes such as
-  `"triangle filled"` work too. Solid shapes 15-20 are filled with the point's
-  colour and shapes 21-25 with `fill`, so `aes(shape = )`, `aes(fill = )` and
-  `scale_shape()` behave as they do for `geom_point()`, overlapping filled
-  points stack in data order, and legend keys match. The new `fill_style`
-  argument hatches the filled shapes instead (any fill style but
-  `"watercolor"`), with the usual `hachure_angle`, `hachure_gap`,
-  `fill_weight`, `fill_roughness` and `fill_seed`. Other shapes, such as
-  single characters, are drawn as ordinary unsketched points, and points with a
-  missing shape are dropped with a warning. The pointrange, network-node,
-  boxplot-outlier and `geom_sketch_sf()` points take shapes and fills the same
-  way. The default shape is now 1, the open circle that was always drawn, so
-  plots that don't set a shape are unchanged, bit for bit; a plot that sets
-  `shape = 19` (the old default value) now gets a filled circle.
 * **`fill_roughness` and `fill_seed` work on every fill.** 2.0.0 gave every
   fill-bearing geom these two, but `geom_sketch_pie()` / `geom_sketch_donut()`,
   `geom_sketch_contour_filled()` / `geom_sketch_density_2d_filled()`, the
@@ -103,64 +170,6 @@
   and the other fill settings of `geom_sketch_point()`, to hatch their filled
   shapes. Defaults are unchanged, so existing plots draw the same. The help
   pages of the filled geoms now list both arguments.
-* **`sketch_font()` returns the handwriting font in use.** The new exported
-  getter gives the family that `geom_sketch_text()`, `geom_sketch_label()` and
-  `theme_sketch(base_family = "auto")` resolve to (or `""` when there is
-  none), so other text can match the sketch layers without reaching into a
-  layer's parameters. `ggsketch_check_fonts()` now counts fonts registered
-  with `register_sketch_font()` as available, lists one font per line, and
-  names the family sketch text uses.
-* **A cap on fill strokes.** A fill's stroke count grows as its gap shrinks
-  (dots and dashes with its square), so a tiny `hachure_gap`, a very large
-  device or thousands of hatched shapes could ask for hundreds of thousands
-  of strokes and stall the device (a 5-inch square of dots at a 0.005-inch
-  gap ran for over ten minutes). Each fill grob now estimates its strokes
-  before drawing and, past
-  `options(ggsketch.max_strokes)` (default 20,000), widens all its gaps by one
-  factor so the fill thins evenly, with a warning. `Inf` turns the cap off.
-  Hatched shapes, circles, pie and rose wedges, filled contour bands, hatched
-  points and `geom_sketch_engrave()` all honour it; the engraving's
-  `min_gap_in` floor still applies first. Fills under the cap are unchanged.
-  The package help page (`?ggsketch`) now lists the package options.
-* **Interactive sketch plots with ggiraph.** New interactive versions of the
-  point, col, bar, histogram, rect, tile, polygon, area, ribbon, line, path,
-  step, segment, boxplot, text and sf geoms (`geom_sketch_point_interactive()`,
-  `geom_sketch_line_interactive()` and so on) take ggiraph's `tooltip`,
-  `data_id`, `onclick` and other interactive aesthetics. Render the plot with
-  `ggiraph::girafe()` and every stroke of a bar, point, line, box, label or
-  map feature shows its tooltip and highlights with the rest of its shape on
-  hover. Each filled shape, point and box also gets an invisible area under
-  its strokes, so the tooltip shows anywhere inside a hatched bar or an empty
-  box, not only on its lines, and each line gets an invisible band about an
-  eighth of an inch wide, so a thin, wobbly stroke is easy to hover. On any
-  other device the layers draw exactly as the sketch geoms do. ggiraph is a
-  suggested package.
-* **Three more paper grounds.** `theme_sketch(paper = )` and
-  `element_sketch_paper()` take `"legal_pad"` (a canary pad with wide blue
-  rules and a double red margin), `"index_card"` (a white card with a red
-  header rule and blue rules below it) and `"whiteboard"` (a cool white board
-  with faint streaks of wiped-off marker, and no tooth for washes to feather
-  into). A new `sketch_style("whiteboard")` pairs the board with dry-erase
-  marker colours; draw the lines with `medium = "marker"` to match.
-* **Sticky notes and tape.** `annotate_sketch_note()` sticks a handwritten
-  note on a plot: the label on a slightly tilted square of yellow paper with
-  a roughened outline, a faint shadow and a strip of translucent tape with
-  torn ends across its top (`tape = "corners"` tapes both top corners
-  instead, `"none"` leaves it off). `geom_sketch_note()` draws one note per
-  row of data -- map `fill` to colour-code them -- and
-  `annotate_sketch_tape()` lays a strip of tape anywhere on the plot. Notes
-  size themselves to their labels, and the labels use the same font as the
-  callouts. The grobs are `sketch_note_grob()` and `sketch_tape_grob()`.
-* **Drift and fatigue in the drawing hand (opt-in).** Set
-  `options(ggsketch.tremor = sketch_tremor(drift = , fatigue = ))` and every
-  roughened stroke -- lines, shape and circle outlines, arrows, leaders and
-  the hand-drawn frame -- picks up two habits of a real hand: long strokes
-  wander gently off course and back while their ends stay put (drift), and
-  each stroke starts steady and grows shakier over its first few inches
-  (fatigue). The effect scales with `roughness` and is seeded like the rest of
-  the sketch. Fills, points and text are unchanged, and with the option unset
-  (the default) every plot draws exactly as before. `roughen_polyline()`
-  gains a matching `tremor` argument.
 * **Mark geoms cope with a lone point.** `geom_sketch_mark_circle()`,
   `geom_sketch_mark_ellipse()` and `geom_sketch_mark_rect()` failed to build
   when one group had a single point and another had more. Now the lone
