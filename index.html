@@ -34,7 +34,7 @@
 
     <a class="navbar-brand me-2" href="index.html">ggsketch</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -52,6 +52,7 @@
     <li><a class="dropdown-item" href="articles/fill-styles.html">Fill styles in depth</a></li>
     <li><a class="dropdown-item" href="articles/gallery.html">Gallery — every geom</a></li>
     <li><a class="dropdown-item" href="articles/how-it-works.html">How it works</a></li>
+    <li><a class="dropdown-item" href="articles/interactive.html">Interactive sketches</a></li>
     <li><a class="dropdown-item" href="articles/theming.html">Theming &amp; fonts</a></li>
   </ul>
 </li>
@@ -116,7 +117,7 @@
 </tr>
 <tr>
 <td>Output</td>
-<td>Any device: screen / PNG / <strong>PDF</strong> / SVG</td>
+<td>Any device: screen / PNG / <strong>PDF</strong> / SVG, plus interactive SVG through ggiraph</td>
 <td>HTML widget only (breaks static PDF/PNG)</td>
 </tr>
 <tr>
@@ -142,6 +143,9 @@
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"ggsketch"</span><span class="op">)</span></span></code></pre></div>
+<p>Development version from GitHub:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># install.packages("pak")</span></span>
 <span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"orijitghosh/ggsketch"</span><span class="op">)</span></span></code></pre></div>
 <p><code>ggsketch</code> is pure R (<code>NeedsCompilation: no</code>); its only hard dependencies are ggplot2, grid, rlang, scales, cli, and withr.</p>
@@ -150,7 +154,7 @@
 <div class="section level2">
 <h2 id="quick-start">Quick start<a class="anchor" aria-label="anchor" href="#quick-start"></a>
 </h2>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/orijitghosh/ggsketch" class="external-link">ggsketch</a></span><span class="op">)</span></span>
 <span></span>
@@ -208,8 +212,7 @@
 <tr>
 <td>Lines &amp; points</td>
 <td>
-<code><a href="reference/geom_sketch_line.html">geom_sketch_line()</a></code>, <code><a href="reference/geom_sketch_path.html">geom_sketch_path()</a></code>, <code><a href="reference/geom_sketch_point.html">geom_sketch_point()</a></code>
-</td>
+<code><a href="reference/geom_sketch_line.html">geom_sketch_line()</a></code>, <code><a href="reference/geom_sketch_path.html">geom_sketch_path()</a></code>, <code><a href="reference/geom_sketch_point.html">geom_sketch_point()</a></code> (all 26 point shapes, solid or hatched)</td>
 </tr>
 <tr>
 <td>Bars &amp; tiles</td>
@@ -264,16 +267,20 @@
 <code><a href="reference/animate_sketch.html">animate_sketch()</a></code> (boiling-line shimmer or draw-on reveal → GIF)</td>
 </tr>
 <tr>
+<td>Interactive</td>
+<td>
+<code><a href="reference/geom_sketch_point_interactive.html">geom_sketch_point_interactive()</a></code>, <code><a href="reference/geom_sketch_point_interactive.html">geom_sketch_col_interactive()</a></code> / <code><a href="reference/geom_sketch_point_interactive.html">geom_sketch_bar_interactive()</a></code> / <code><a href="reference/geom_sketch_point_interactive.html">geom_sketch_histogram_interactive()</a></code>, <code><a href="reference/geom_sketch_point_interactive.html">geom_sketch_rect_interactive()</a></code> / <code><a href="reference/geom_sketch_point_interactive.html">geom_sketch_tile_interactive()</a></code>, <code><a href="reference/geom_sketch_point_interactive.html">geom_sketch_polygon_interactive()</a></code> / <code><a href="reference/geom_sketch_point_interactive.html">geom_sketch_area_interactive()</a></code> / <code><a href="reference/geom_sketch_point_interactive.html">geom_sketch_ribbon_interactive()</a></code>, <code><a href="reference/geom_sketch_point_interactive.html">geom_sketch_line_interactive()</a></code> / <code><a href="reference/geom_sketch_point_interactive.html">geom_sketch_path_interactive()</a></code> / <code><a href="reference/geom_sketch_point_interactive.html">geom_sketch_step_interactive()</a></code> / <code><a href="reference/geom_sketch_point_interactive.html">geom_sketch_segment_interactive()</a></code>, <code><a href="reference/geom_sketch_point_interactive.html">geom_sketch_boxplot_interactive()</a></code>, <code><a href="reference/geom_sketch_point_interactive.html">geom_sketch_text_interactive()</a></code>, <code><a href="reference/geom_sketch_point_interactive.html">geom_sketch_sf_interactive()</a></code> (tooltips and hover highlighting in <code><a href="https://davidgohel.github.io/ggiraph/reference/girafe.html" class="external-link">ggiraph::girafe()</a></code>)</td>
+</tr>
+<tr>
 <td>Helpers &amp; annotation</td>
 <td>
-<code><a href="reference/annotate_sketch.html">annotate_sketch()</a></code>, <code><a href="reference/geom_sketch_bracket.html">geom_sketch_bracket()</a></code> (significance brackets), <code><a href="reference/annotate_sketch_arrow.html">annotate_sketch_arrow()</a></code> / <code><a href="reference/annotate_sketch_callout.html">annotate_sketch_callout()</a></code> (content-aware pointers), <code><a href="reference/annotate_sketch_highlight.html">annotate_sketch_highlight()</a></code> / <code><a href="reference/annotate_sketch_highlight.html">annotate_sketch_underline()</a></code> (marker emphasis), <code><a href="reference/geom_sketch_text_repel.html">geom_sketch_text_repel()</a></code> (non-overlapping labels), <code><a href="reference/theme_sketch.html">theme_sketch()</a></code>, <code><a href="reference/sketch_style.html">sketch_style()</a></code> (one-call style presets), <code><a href="reference/ggsketch_save.html">ggsketch_save()</a></code>
+<code><a href="reference/annotate_sketch.html">annotate_sketch()</a></code>, <code><a href="reference/geom_sketch_bracket.html">geom_sketch_bracket()</a></code> (significance brackets), <code><a href="reference/annotate_sketch_arrow.html">annotate_sketch_arrow()</a></code> / <code><a href="reference/annotate_sketch_callout.html">annotate_sketch_callout()</a></code> (content-aware pointers), <code><a href="reference/annotate_sketch_note.html">annotate_sketch_note()</a></code> / <code><a href="reference/annotate_sketch_note.html">annotate_sketch_tape()</a></code> (sticky notes and tape), <code><a href="reference/annotate_sketch_highlight.html">annotate_sketch_highlight()</a></code> / <code><a href="reference/annotate_sketch_highlight.html">annotate_sketch_underline()</a></code> (marker emphasis), <code><a href="reference/geom_sketch_text_repel.html">geom_sketch_text_repel()</a></code> (non-overlapping labels), <code><a href="reference/theme_sketch.html">theme_sketch()</a></code>, <code><a href="reference/sketch_style.html">sketch_style()</a></code> (one-call style presets), <code><a href="reference/ggsketch_save.html">ggsketch_save()</a></code>
 </td>
 </tr>
 <tr>
 <td>Frame &amp; scales</td>
 <td>
-<code><a href="reference/element_sketch_line.html">element_sketch_line()</a></code>, <code><a href="reference/element_sketch_line.html">element_sketch_rect()</a></code> (via <code>theme_sketch(rough_frame = TRUE)</code>), <code><a href="reference/coord_sketch.html">coord_sketch()</a></code> / <code><a href="reference/coord_sketch_polar.html">coord_sketch_polar()</a></code>, <code><a href="reference/scale_sketch.html">scale_colour_sketch()</a></code>, <code><a href="reference/scale_sketch.html">scale_fill_sketch()</a></code>, <code><a href="reference/scale_medium_discrete.html">scale_medium_discrete()</a></code> (mappable drawing media), <code><a href="reference/register_sketch_font.html">register_sketch_font()</a></code>
-</td>
+<code><a href="reference/element_sketch_line.html">element_sketch_line()</a></code>, <code><a href="reference/element_sketch_line.html">element_sketch_rect()</a></code> (via <code>theme_sketch(rough_frame = TRUE)</code>), <code><a href="reference/coord_sketch.html">coord_sketch()</a></code> / <code><a href="reference/coord_sketch_polar.html">coord_sketch_polar()</a></code> / <code><a href="reference/coord_sketch_sf.html">coord_sketch_sf()</a></code>, <code><a href="reference/scale_sketch.html">scale_colour_sketch()</a></code>, <code><a href="reference/scale_sketch.html">scale_fill_sketch()</a></code>, <code><a href="reference/scale_medium_discrete.html">scale_medium_discrete()</a></code> (mappable drawing media), <code><a href="reference/sketch_tremor.html">sketch_tremor()</a></code> (opt-in drift and fatigue in the drawing hand), <code><a href="reference/register_sketch_font.html">register_sketch_font()</a></code> / <code><a href="reference/sketch_font.html">sketch_font()</a></code> (the handwriting face in use)</td>
 </tr>
 </tbody>
 </table>
@@ -316,7 +323,7 @@
 <td>
 <code>hachure_angle</code>, <code>hachure_gap</code>, <code>fill_weight</code>
 </td>
-<td>Fill line angle, spacing, and weight</td>
+<td>Fill line angle, spacing, and weight (a fill is thinned past <code>options(ggsketch.max_strokes)</code> strokes, 20,000 by default)</td>
 </tr>
 </tbody>
 </table>
@@ -381,6 +388,8 @@
 <div class="dev-status">
 <h2 data-toc-skip>Dev status</h2>
 <ul class="list-unstyled">
+<li><a href="https://CRAN.R-project.org/package=ggsketch" class="external-link"><img src="https://www.r-pkg.org/badges/version/ggsketch" alt="CRAN status"></a></li>
+<li><a href="https://cran.r-project.org/package=ggsketch" class="external-link"><img src="https://cranlogs.r-pkg.org/badges/grand-total/ggsketch" alt="CRAN downloads"></a></li>
 <li><a href="https://github.com/orijitghosh/ggsketch/actions/workflows/check.yaml" class="external-link"><img src="https://github.com/orijitghosh/ggsketch/actions/workflows/check.yaml/badge.svg" alt="R-CMD-check"></a></li>
 <li><a href="https://lifecycle.r-lib.org/articles/stages.html#experimental" class="external-link"><img src="https://img.shields.io/badge/lifecycle-experimental-orange.svg" alt="Lifecycle: experimental"></a></li>
 <li><a href="https://opensource.org/licenses/MIT" class="external-link"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a></li>

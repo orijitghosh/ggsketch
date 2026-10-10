@@ -2,8 +2,9 @@
 
 A panel-background element that paints a simulated paper texture behind
 the data: ruled notebook lines, a graph grid, a dot grid, aged blotches,
-or a blueprint / chalkboard / kraft ground. Use it as `panel.background`
-in
+a blueprint / chalkboard / kraft ground, a yellow legal pad, a ruled
+index card, or a whiteboard with faint ghosts of wiped-off marker. Use
+it as `panel.background` in
 [`ggplot2::theme()`](https://ggplot2.tidyverse.org/reference/theme.html),
 or – more simply – via `theme_sketch(paper = )`. Everything is drawn as
 vector primitives, so it reproduces on every device.

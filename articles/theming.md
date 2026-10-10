@@ -24,7 +24,7 @@ ggplot(sales, aes(product, units, fill = product)) +
 ``` r
 
 ggplot(sales, aes(product, units, fill = product)) +
-  geom_sketch_col(colour = "grey85", seed = 1L, show.legend = FALSE) +
+  geom_sketch_col(seed = 1L, show.legend = FALSE) +
   scale_fill_brewer(palette = "Set2") +
   labs(title = "Dark (chalkboard) preset", x = NULL) +
   theme_sketch(dark = TRUE)
@@ -32,8 +32,12 @@ ggplot(sales, aes(product, units, fill = product)) +
 
 ![](theming_files/figure-html/dark-1.png)
 
-On a dark background, give the geoms a light outline `colour`
-(e.g. `"grey85"`) so the rough strokes read clearly.
+With ggplot2 4.0 or later, any colour you don’t set or map follows the
+theme’s ink, so the outlines above turn light on the dark ground by
+themselves, just as ggplot2’s own geoms do.
+`theme(geom = element_geom(ink = ))` restyles them the same way. On
+ggplot2 3.5, give the geoms a light outline `colour` (e.g. `"grey85"`)
+so the rough strokes read clearly.
 
 ## The sketch palette
 
@@ -72,13 +76,15 @@ ggplot(faithful, aes(eruptions, waiting, colour = waiting)) +
 `theme_sketch(paper = )` draws the panel on a textured ground.
 [`sketch_papers()`](https://orijitghosh.github.io/ggsketch/reference/sketch_papers.md)
 lists them; dark grounds (blueprint, chalkboard) flip the text and grid
-to a light ink automatically.
+to a light ink automatically, and on ggplot2 4.0 or later the geoms’
+default ink too.
 
 ``` r
 
 sketch_papers()
-#> [1] "none"       "notebook"   "graph"      "dotted"     "aged"      
-#> [6] "blueprint"  "chalkboard" "kraft"
+#>  [1] "none"       "notebook"   "graph"      "dotted"     "aged"      
+#>  [6] "blueprint"  "chalkboard" "kraft"      "legal_pad"  "index_card"
+#> [11] "whiteboard"
 ```
 
 ``` r
@@ -95,12 +101,87 @@ ggplot(sales, aes(product, units, fill = product)) +
 ``` r
 
 ggplot(mtcars, aes(wt, mpg)) +
-  geom_sketch_point(colour = "white", seed = 1L) +
+  geom_sketch_point(seed = 1L) +
   labs(title = "paper = \"blueprint\"") +
   theme_sketch(paper = "blueprint")
 ```
 
 ![](theming_files/figure-html/paper-blueprint-1.png)
+
+A yellow legal pad, with its double red margin, and a ruled index card,
+whose blue rules start below a red header rule:
+
+``` r
+
+ggplot(sales, aes(product, units)) +
+  geom_sketch_col(fill = "#7BAFD4", seed = 1L) +
+  labs(title = "paper = \"legal_pad\"", x = NULL) +
+  theme_sketch(paper = "legal_pad")
+```
+
+![](theming_files/figure-html/paper-legal-pad-1.png)
+
+``` r
+
+ggplot(mtcars, aes(wt, mpg)) +
+  geom_sketch_point(seed = 1L) +
+  labs(title = "paper = \"index_card\"") +
+  theme_sketch(paper = "index_card")
+```
+
+![](theming_files/figure-html/paper-index-card-1.png)
+
+The whiteboard has no ruling, so the theme keeps a faint grid; its faint
+grey streaks are where earlier marker was wiped off.
+
+``` r
+
+ggplot(sales, aes(product, units)) +
+  geom_sketch_col(fill = "#E07B1A", seed = 1L) +
+  labs(title = "paper = \"whiteboard\"", x = NULL) +
+  theme_sketch(paper = "whiteboard")
+```
+
+![](theming_files/figure-html/paper-whiteboard-1.png)
+
+## Style presets
+
+[`sketch_style()`](https://orijitghosh.github.io/ggsketch/reference/sketch_style.md)
+adds a paper, a palette that suits it and the default ink in one go.
+[`sketch_styles()`](https://orijitghosh.github.io/ggsketch/reference/sketch_styles.md)
+lists the presets: notebook, chalkboard, blueprint, field notes,
+graphite and whiteboard. Line geoms look best with the medium that
+matches the surface, such as chalk on the chalkboard or marker on the
+whiteboard.
+
+``` r
+
+temps <- data.frame(
+  month = rep(1:12, 3),
+  city  = rep(c("Oslo", "Rome", "Cairo"), each = 12),
+  temp  = c(-4, -4, 0, 5, 11, 15, 17, 16, 11, 6, 1, -3,
+            8, 9, 11, 14, 18, 22, 25, 25, 21, 17, 12, 9,
+            14, 15, 18, 22, 25, 27, 28, 28, 26, 23, 19, 15)
+)
+ggplot(temps, aes(month, temp, colour = city)) +
+  geom_sketch_line(medium = "marker", seed = 1L) +
+  scale_x_continuous(breaks = c(1, 4, 7, 10)) +
+  labs(title = "sketch_style(\"whiteboard\")", y = "Temperature (C)") +
+  sketch_style("whiteboard")
+```
+
+![](theming_files/figure-html/style-whiteboard-1.png)
+
+``` r
+
+ggplot(temps, aes(month, temp, colour = city)) +
+  geom_sketch_line(medium = "chalk", seed = 1L) +
+  scale_x_continuous(breaks = c(1, 4, 7, 10)) +
+  labs(title = "sketch_style(\"chalkboard\")", y = "Temperature (C)") +
+  sketch_style("chalkboard")
+```
+
+![](theming_files/figure-html/style-chalkboard-1.png)
 
 For finer control, drop a paper onto any single theme element with
 [`element_sketch_paper()`](https://orijitghosh.github.io/ggsketch/reference/element_sketch_paper.md):
@@ -179,6 +260,28 @@ ggplot(rose, aes(g, v, fill = g)) +
 
 ![](theming_files/figure-html/coord-polar-1.png)
 
+For sf maps,
+[`coord_sketch_sf()`](https://orijitghosh.github.io/ggsketch/reference/coord_sketch_sf.md)
+projects like
+[`coord_sf()`](https://ggplot2.tidyverse.org/reference/ggsf.html) and
+draws the graticule hand-drawn.
+[`geom_sketch_sf()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_sf.md)’s
+own default coord follows the theme, so under
+`theme_sketch(rough_frame = TRUE)` a map’s graticule is hand-drawn
+without it.
+
+``` r
+
+nc <- sf::st_read(system.file("shape/nc.shp", package = "sf"), quiet = TRUE)
+ggplot(nc) +
+  geom_sketch_sf(fill = "grey92", seed = 1L) +
+  coord_sketch_sf(crs = 32119, seed = 1L) +
+  labs(title = "coord_sketch_sf() under theme_bw()") +
+  theme_bw()
+```
+
+![](theming_files/figure-html/coord-sf-1.png)
+
 ## Base size and the rest of the grammar
 
 [`theme_sketch()`](https://orijitghosh.github.io/ggsketch/reference/theme_sketch.md)
@@ -232,13 +335,34 @@ ggplot(sales, aes(product, units)) +
   theme_sketch(base_family = "auto")
 ```
 
+To set the same face on text ggsketch doesn’t draw, such as a plain
+[`annotate()`](https://ggplot2.tidyverse.org/reference/annotate.html) or
+a [`theme()`](https://ggplot2.tidyverse.org/reference/theme.html)
+element, ask for it with
+[`sketch_font()`](https://orijitghosh.github.io/ggsketch/reference/sketch_font.md).
+It returns the family the sketch text uses, or `""` (the device default)
+when no handwriting font is installed:
+
+``` r
+
+sketch_font()
+
+ggplot(sales, aes(product, units)) +
+  geom_sketch_col(fill = "#7BAFD4", seed = 1L) +
+  annotate("text", x = "Charlie", y = 45, label = "a slow quarter",
+           family = sketch_font(), size = 6) +
+  labs(title = "Only the note is handwritten", x = NULL) +
+  theme_sketch()
+```
+
 Check what is available on your machine:
 
 ``` r
 
 ggsketch_check_fonts()
-#> Available handwriting fonts:
-#>   Caveat
+#> ✔ Available handwriting fonts:
+#> • Caveat
+#> ℹ Sketch text uses "Caveat (ggsketch)".
 ```
 
 ### Reproducible fonts

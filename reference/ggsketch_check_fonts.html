@@ -11,7 +11,7 @@ purely cosmetic (ADR-0005)."><meta property="og:image" content="https://orijitgh
 
     <a class="navbar-brand me-2" href="../index.html">ggsketch</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -27,6 +27,7 @@ purely cosmetic (ADR-0005)."><meta property="og:image" content="https://orijitgh
     <li><a class="dropdown-item" href="../articles/fill-styles.html">Fill styles in depth</a></li>
     <li><a class="dropdown-item" href="../articles/gallery.html">Gallery — every geom</a></li>
     <li><a class="dropdown-item" href="../articles/how-it-works.html">How it works</a></li>
+    <li><a class="dropdown-item" href="../articles/interactive.html">Interactive sketches</a></li>
     <li><a class="dropdown-item" href="../articles/theming.html">Theming &amp; fonts</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -47,7 +48,7 @@ purely cosmetic (ADR-0005)."><meta property="og:image" content="https://orijitgh
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Check for optional handwriting fonts</h1>
-      <small class="dont-index">Source: <a href="https://github.com/orijitghosh/ggsketch/blob/v2.0.0/R/theme-sketch.R" class="external-link"><code>R/theme-sketch.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/orijitghosh/ggsketch/blob/main/R/theme-sketch.R" class="external-link"><code>R/theme-sketch.R</code></a></small>
       <div class="d-none name"><code>ggsketch_check_fonts.Rd</code></div>
     </div>
 
@@ -78,10 +79,17 @@ handwriting faces first, then fonts preinstalled on Windows / macOS.</p></dd>
 formatted report.</p>
     </div>
     <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>A font counts as available when it is installed or was registered with
+<code><a href="register_sketch_font.html">register_sketch_font()</a></code>. When one is, the report also names the family
+sketch text is drawn in, which <code><a href="sketch_font.html">sketch_font()</a></code> returns.</p>
+    </div>
+    <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p>Other sketch-theme:
 <code><a href="coord_sketch.html">CoordSketch</a></code>,
 <code><a href="coord_sketch_polar.html">CoordSketchPolar</a></code>,
+<code><a href="coord_sketch_sf.html">CoordSketchSf</a></code>,
 <code><a href="element_sketch_line.html">element_sketch_line()</a></code>,
 <code><a href="ggsketch_save.html">ggsketch_save()</a></code>,
 <code><a href="register_sketch_font.html">register_sketch_font()</a></code>,
@@ -89,6 +97,7 @@ formatted report.</p>
 <code><a href="scale_roughness_continuous.html">scale_roughness_continuous()</a></code>,
 <code><a href="scale_sketch.html">scale_sketch</a></code>,
 <code><a href="scale_tone_continuous.html">scale_tone_continuous()</a></code>,
+<code><a href="sketch_font.html">sketch_font()</a></code>,
 <code><a href="sketch_palette.html">sketch_palette()</a></code>,
 <code><a href="theme_sketch.html">theme_sketch()</a></code></p></div>
     </div>

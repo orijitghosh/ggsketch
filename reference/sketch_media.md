@@ -19,7 +19,8 @@ A character vector of medium names.
 ## See also
 
 Other sketch-media:
-[`scale_medium_discrete()`](https://orijitghosh.github.io/ggsketch/reference/scale_medium_discrete.md)
+[`scale_medium_discrete()`](https://orijitghosh.github.io/ggsketch/reference/scale_medium_discrete.md),
+[`sketch_tremor()`](https://orijitghosh.github.io/ggsketch/reference/sketch_tremor.md)
 
 ## Examples
 

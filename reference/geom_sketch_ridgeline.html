@@ -17,7 +17,7 @@ sit on top (cf. ggridges::geom_density_ridges())."><meta property="og:image" con
 
     <a class="navbar-brand me-2" href="../index.html">ggsketch</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,6 +33,7 @@ sit on top (cf. ggridges::geom_density_ridges())."><meta property="og:image" con
     <li><a class="dropdown-item" href="../articles/fill-styles.html">Fill styles in depth</a></li>
     <li><a class="dropdown-item" href="../articles/gallery.html">Gallery — every geom</a></li>
     <li><a class="dropdown-item" href="../articles/how-it-works.html">How it works</a></li>
+    <li><a class="dropdown-item" href="../articles/interactive.html">Interactive sketches</a></li>
     <li><a class="dropdown-item" href="../articles/theming.html">Theming &amp; fonts</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -53,7 +54,7 @@ sit on top (cf. ggridges::geom_density_ridges())."><meta property="og:image" con
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Sketchy ridgeline (joyplot)</h1>
-      <small class="dont-index">Source: <a href="https://github.com/orijitghosh/ggsketch/blob/v2.0.0/R/geom-sketch-ridgeline.R" class="external-link"><code>R/geom-sketch-ridgeline.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/orijitghosh/ggsketch/blob/main/R/geom-sketch-ridgeline.R" class="external-link"><code>R/geom-sketch-ridgeline.R</code></a></small>
       <div class="d-none name"><code>geom_sketch_ridgeline.Rd</code></div>
     </div>
 
@@ -118,7 +119,9 @@ and a (usually discrete) <code>y</code>.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Other arguments passed on to the layer.</p></dd>
+<dd><p>Other arguments passed on to the layer, such as
+<code>fill_roughness</code> and <code>fill_seed</code>, which set the fill's roughness and seed
+apart from the outline's (see <code><a href="geom_sketch_polygon.html">geom_sketch_polygon()</a></code>).</p></dd>
 
 
 <dt id="arg-scale">scale<a class="anchor" aria-label="anchor" href="#arg-scale"></a></dt>
@@ -167,7 +170,10 @@ peak, trimming long thin feet. Default 0 (keep all).</p></dd>
 
 
 <dt id="arg-hachure-gap">hachure_gap<a class="anchor" aria-label="anchor" href="#arg-hachure-gap"></a></dt>
-<dd><p>Fill line gap in npc units (<code>NULL</code> = 6% of diagonal).</p></dd>
+<dd><p>Fill line gap in device inches (<code>NULL</code> = 15% of the
+filled region's smaller drawn extent, clamped to [0.04, 0.15] inches).
+Very fine fills are thinned to <code>getOption("ggsketch.max_strokes")</code>
+strokes; see <a href="ggsketch-package.html">ggsketch-package</a>.</p></dd>
 
 
 <dt id="arg-fill-weight">fill_weight<a class="anchor" aria-label="anchor" href="#arg-fill-weight"></a></dt>
@@ -214,6 +220,7 @@ peak, trimming long thin feet. Default 0 (keep all).</p></dd>
 <code><a href="geom_sketch_lollipop.html">GeomSketchLollipop</a></code>,
 <code><a href="geom_sketch_mark_circle.html">GeomSketchMarkCircle</a></code>,
 <code><a href="geom_sketch_mark_hull.html">GeomSketchMarkHull</a></code>,
+<code><a href="geom_sketch_note.html">GeomSketchNote</a></code>,
 <code><a href="geom_sketch_path.html">GeomSketchPath</a></code>,
 <code><a href="geom_sketch_point.html">GeomSketchPoint</a></code>,
 <code><a href="geom_sketch_polygon.html">GeomSketchPolygon</a></code>,
@@ -241,6 +248,7 @@ peak, trimming long thin feet. Default 0 (keep all).</p></dd>
 <code><a href="annotate_sketch_arrow.html">annotate_sketch_arrow()</a></code>,
 <code><a href="annotate_sketch_callout.html">annotate_sketch_callout()</a></code>,
 <code><a href="annotate_sketch_highlight.html">annotate_sketch_highlight()</a></code>,
+<code><a href="annotate_sketch_note.html">annotate_sketch_note()</a></code>,
 <code><a href="geom_sketch_alluvial.html">geom_sketch_alluvial()</a></code>,
 <code><a href="geom_sketch_arc_diagram.html">geom_sketch_arc_diagram()</a></code>,
 <code><a href="geom_sketch_bin2d.html">geom_sketch_bin2d()</a></code>,
@@ -258,6 +266,7 @@ peak, trimming long thin feet. Default 0 (keep all).</p></dd>
 <code><a href="geom_sketch_marimekko.html">geom_sketch_marimekko()</a></code>,
 <code><a href="geom_sketch_mosaic.html">geom_sketch_mosaic()</a></code>,
 <code><a href="geom_sketch_parallel.html">geom_sketch_parallel()</a></code>,
+<code><a href="geom_sketch_point_interactive.html">geom_sketch_point_interactive()</a></code>,
 <code><a href="geom_sketch_qq.html">geom_sketch_qq()</a></code>,
 <code><a href="geom_sketch_quantile.html">geom_sketch_quantile()</a></code>,
 <code><a href="geom_sketch_rose.html">geom_sketch_rose()</a></code>,

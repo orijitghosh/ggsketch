@@ -23,4 +23,5 @@ Other sketch-style:
 ``` r
 sketch_styles()
 #> [1] "notebook"    "chalkboard"  "blueprint"   "field_notes" "graphite"   
+#> [6] "whiteboard" 
 ```

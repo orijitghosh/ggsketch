@@ -17,7 +17,7 @@ ggplot2::theme_void() to hide the (unused) axes."><meta property="og:image" cont
 
     <a class="navbar-brand me-2" href="../index.html">ggsketch</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,6 +33,7 @@ ggplot2::theme_void() to hide the (unused) axes."><meta property="og:image" cont
     <li><a class="dropdown-item" href="../articles/fill-styles.html">Fill styles in depth</a></li>
     <li><a class="dropdown-item" href="../articles/gallery.html">Gallery — every geom</a></li>
     <li><a class="dropdown-item" href="../articles/how-it-works.html">How it works</a></li>
+    <li><a class="dropdown-item" href="../articles/interactive.html">Interactive sketches</a></li>
     <li><a class="dropdown-item" href="../articles/theming.html">Theming &amp; fonts</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -53,7 +54,7 @@ ggplot2::theme_void() to hide the (unused) axes."><meta property="og:image" cont
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Sketchy pie and donut charts</h1>
-      <small class="dont-index">Source: <a href="https://github.com/orijitghosh/ggsketch/blob/v2.0.0/R/geom-sketch-pie.R" class="external-link"><code>R/geom-sketch-pie.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/orijitghosh/ggsketch/blob/main/R/geom-sketch-pie.R" class="external-link"><code>R/geom-sketch-pie.R</code></a></small>
       <div class="d-none name"><code>geom_sketch_pie.Rd</code></div>
     </div>
 
@@ -86,7 +87,7 @@ in the centre of the panel; pair it with <code><a href="theme_sketch.html">theme
 <span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  fill_style <span class="op">=</span> <span class="st">"solid"</span>,</span>
 <span>  hachure_angle <span class="op">=</span> <span class="fl">45</span>,</span>
-<span>  hachure_gap <span class="op">=</span> <span class="fl">0.02</span>,</span>
+<span>  hachure_gap <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  fill_weight <span class="op">=</span> <span class="fl">0.5</span>,</span>
 <span>  na.rm <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  show.legend <span class="op">=</span> <span class="cn">NA</span>,</span>
@@ -119,7 +120,9 @@ in the centre of the panel; pair it with <code><a href="theme_sketch.html">theme
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Other arguments passed on to the layer.</p></dd>
+<dd><p>Other arguments passed on to the layer, such as
+<code>fill_roughness</code> and <code>fill_seed</code>, which set the fill's roughness and seed
+apart from the outline's (see <code><a href="geom_sketch_polygon.html">geom_sketch_polygon()</a></code>).</p></dd>
 
 
 <dt id="arg-x-y-">x0, y0<a class="anchor" aria-label="anchor" href="#arg-x-y-"></a></dt>
@@ -166,9 +169,11 @@ with a rough edge; any other style (<code>"hachure"</code>, <code>"cross_hatch"<
 
 
 <dt id="arg-hachure-gap">hachure_gap<a class="anchor" aria-label="anchor" href="#arg-hachure-gap"></a></dt>
-<dd><p>Spacing between fill lines, as a fraction of the smaller
-panel dimension – this is the hatch <em>density</em> knob: smaller is denser.
-Default 0.02.</p></dd>
+<dd><p>Spacing between fill lines – the hatch <em>density</em> knob:
+smaller is denser. <code>NULL</code> (default) picks it at draw time for each slice:
+15% of the slice's smaller drawn extent in device inches, clamped to
+[0.04, 0.15] inches, as for every other filled geom. A number is a
+fraction of the smaller panel dimension, so <code>0.02</code> gives the 2.0 look.</p></dd>
 
 
 <dt id="arg-fill-weight">fill_weight<a class="anchor" aria-label="anchor" href="#arg-fill-weight"></a></dt>
@@ -215,6 +220,7 @@ Default 0.02.</p></dd>
 <code><a href="geom_sketch_lollipop.html">GeomSketchLollipop</a></code>,
 <code><a href="geom_sketch_mark_circle.html">GeomSketchMarkCircle</a></code>,
 <code><a href="geom_sketch_mark_hull.html">GeomSketchMarkHull</a></code>,
+<code><a href="geom_sketch_note.html">GeomSketchNote</a></code>,
 <code><a href="geom_sketch_path.html">GeomSketchPath</a></code>,
 <code><a href="geom_sketch_point.html">GeomSketchPoint</a></code>,
 <code><a href="geom_sketch_polygon.html">GeomSketchPolygon</a></code>,
@@ -242,6 +248,7 @@ Default 0.02.</p></dd>
 <code><a href="annotate_sketch_arrow.html">annotate_sketch_arrow()</a></code>,
 <code><a href="annotate_sketch_callout.html">annotate_sketch_callout()</a></code>,
 <code><a href="annotate_sketch_highlight.html">annotate_sketch_highlight()</a></code>,
+<code><a href="annotate_sketch_note.html">annotate_sketch_note()</a></code>,
 <code><a href="geom_sketch_alluvial.html">geom_sketch_alluvial()</a></code>,
 <code><a href="geom_sketch_arc_diagram.html">geom_sketch_arc_diagram()</a></code>,
 <code><a href="geom_sketch_bin2d.html">geom_sketch_bin2d()</a></code>,
@@ -259,6 +266,7 @@ Default 0.02.</p></dd>
 <code><a href="geom_sketch_marimekko.html">geom_sketch_marimekko()</a></code>,
 <code><a href="geom_sketch_mosaic.html">geom_sketch_mosaic()</a></code>,
 <code><a href="geom_sketch_parallel.html">geom_sketch_parallel()</a></code>,
+<code><a href="geom_sketch_point_interactive.html">geom_sketch_point_interactive()</a></code>,
 <code><a href="geom_sketch_qq.html">geom_sketch_qq()</a></code>,
 <code><a href="geom_sketch_quantile.html">geom_sketch_quantile()</a></code>,
 <code><a href="geom_sketch_rose.html">geom_sketch_rose()</a></code>,

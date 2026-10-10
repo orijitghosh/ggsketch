@@ -52,6 +52,9 @@ A list of plot components (theme + optional scales) to add with `+`.
 - `"graphite"` – plain ground, grey pencil tones; pair with
   `medium = "pencil"`.
 
+- `"whiteboard"` – dry-erase marker colours on a whiteboard; pair the
+  line geoms with `medium = "marker"`.
+
 ## See also
 
 Other sketch-style:

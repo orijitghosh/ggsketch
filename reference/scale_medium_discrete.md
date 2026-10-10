@@ -44,7 +44,8 @@ variable you group by (often `colour` or `group`).
 ## See also
 
 Other sketch-media:
-[`sketch_media()`](https://orijitghosh.github.io/ggsketch/reference/sketch_media.md)
+[`sketch_media()`](https://orijitghosh.github.io/ggsketch/reference/sketch_media.md),
+[`sketch_tremor()`](https://orijitghosh.github.io/ggsketch/reference/sketch_tremor.md)
 
 ## Examples
 

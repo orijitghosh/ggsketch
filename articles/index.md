@@ -34,6 +34,12 @@
   The three-layer architecture, why roughening happens in inch space,
   how determinism works, and the algorithm credits.
 
+- [Interactive
+  sketches](https://orijitghosh.github.io/ggsketch/articles/interactive.md):
+
+  Tooltips, hover highlighting and click actions on sketch bars, points,
+  lines, boxes, labels and maps with ggiraph.
+
 - [Theming &
   fonts](https://orijitghosh.github.io/ggsketch/articles/theming.md):
 

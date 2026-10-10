@@ -1,6 +1,6 @@
 # Sketchy point geom
 
-Draws points as small roughened ellipses, giving each a hand-drawn feel.
+Draws points as small roughened glyphs, giving each a hand-drawn feel.
 Equivalent to
 [`geom_point()`](https://ggplot2.tidyverse.org/reference/geom_point.html)
 with a sketch aesthetic.
@@ -20,6 +20,12 @@ geom_sketch_point(
   bowing = NULL,
   n_passes = 2L,
   seed = NULL,
+  fill_style = "solid",
+  hachure_angle = 45,
+  hachure_gap = NULL,
+  fill_weight = 0.5,
+  fill_roughness = NULL,
+  fill_seed = NULL,
   na.rm = FALSE,
   show.legend = NA,
   inherit.aes = TRUE
@@ -30,8 +36,8 @@ geom_sketch_point(
 
 - mapping:
 
-  Set of aesthetic mappings. Supports `x`, `y`, `colour`, `size`,
-  `alpha`, and `roughness`.
+  Set of aesthetic mappings. Supports `x`, `y`, `colour`, `fill`,
+  `shape`, `size`, `stroke`, `alpha`, and `roughness`.
 
 - data:
 
@@ -66,6 +72,20 @@ geom_sketch_point(
   Integer seed for reproducibility. `NULL` uses
   `getOption("ggsketch.seed", 1L)`.
 
+- fill_style:
+
+  How the inside of a filled shape is drawn: `"solid"` (default) paints
+  it; `"hachure"`, `"cross_hatch"`, `"zigzag"`, `"scribble"`, `"dots"`,
+  and the other styles of
+  [`geom_sketch_polygon()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_polygon.md)
+  (except `"watercolor"`) hatch it, which reads best on larger points.
+
+- hachure_angle, hachure_gap, fill_weight, fill_roughness, fill_seed:
+
+  Fill settings for the hatched styles, as in
+  [`geom_sketch_polygon()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_polygon.md).
+  `hachure_gap` is in inches; `NULL` picks it from each point's size.
+
 - na.rm:
 
   If `FALSE` (default), missing values are removed with a warning.
@@ -97,6 +117,20 @@ rescales to a size range. Wrap values in
 [`base::I()`](https://rdrr.io/r/base/AsIs.html) to use them as raw
 roughness instead.
 
+## Shapes
+
+`shape` takes ggplot2's point shapes 0-25, by number or by name
+(`"square"`, `"triangle filled"`, ...), each drawn as a hand-drawn glyph
+at the size R draws it. The default, shape 1, is an open circle. The
+solid shapes 15-20 are filled with the point's `colour` and shapes 21-25
+with its `fill`, so mapping a variable to `shape` gives filled glyphs,
+as in
+[`geom_point()`](https://ggplot2.tidyverse.org/reference/geom_point.html);
+use `scale_shape(solid = FALSE)` for open ones. Filled points are drawn
+one at a time, fill then outline, so overlapping points stack in data
+order. Any other shape (a single character, say) is drawn as an ordinary
+point.
+
 ## See also
 
 [`scale_roughness_continuous()`](https://orijitghosh.github.io/ggsketch/reference/scale_roughness_continuous.md)
@@ -124,6 +158,7 @@ Other sketch-geoms:
 [`GeomSketchLollipop`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_lollipop.md),
 [`GeomSketchMarkCircle`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_mark_circle.md),
 [`GeomSketchMarkHull`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_mark_hull.md),
+[`GeomSketchNote`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_note.md),
 [`GeomSketchPath`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_path.md),
 [`GeomSketchPolygon`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_polygon.md),
 [`GeomSketchRect`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_rect.md),
@@ -151,6 +186,7 @@ Other sketch-geoms:
 [`annotate_sketch_arrow()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_arrow.md),
 [`annotate_sketch_callout()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_callout.md),
 [`annotate_sketch_highlight()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_highlight.md),
+[`annotate_sketch_note()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_note.md),
 [`geom_sketch_alluvial()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_alluvial.md),
 [`geom_sketch_arc_diagram()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_arc_diagram.md),
 [`geom_sketch_bin2d()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_bin2d.md),
@@ -168,6 +204,7 @@ Other sketch-geoms:
 [`geom_sketch_marimekko()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_marimekko.md),
 [`geom_sketch_mosaic()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_mosaic.md),
 [`geom_sketch_parallel()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_parallel.md),
+[`geom_sketch_point_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md),
 [`geom_sketch_qq()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_qq.md),
 [`geom_sketch_quantile()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_quantile.md),
 [`geom_sketch_rose()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_rose.md),
@@ -194,4 +231,18 @@ ggplot(mtcars, aes(wt, mpg)) +
 # Map roughness to a variable: rescaled to c(0.01, 0.75) by default.
 ggplot(mtcars, aes(wt, mpg, roughness = hp)) +
   geom_sketch_point(size = 3, seed = 1L)
+
+
+# Shapes: map a variable, or fill shapes 21-25.
+ggplot(mtcars, aes(wt, mpg, shape = factor(cyl))) +
+  geom_sketch_point(size = 3, seed = 1L)
+
+ggplot(mtcars, aes(wt, mpg, fill = factor(gear))) +
+  geom_sketch_point(shape = 21, size = 4, seed = 1L)
+
+
+# Hatch big filled points instead of painting them.
+ggplot(mtcars, aes(wt, mpg)) +
+  geom_sketch_point(shape = 22, fill = "steelblue", size = 7,
+                    fill_style = "hachure", seed = 1L)
 ```

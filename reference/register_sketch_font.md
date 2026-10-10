@@ -1,11 +1,16 @@
 # Register a handwriting font for reproducible sketch text
 
-Registers a font file under a family name with systemfonts so that
-[`geom_sketch_text()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_text.md),
-[`theme_sketch()`](https://orijitghosh.github.io/ggsketch/reference/theme_sketch.md)
-(`base_family = "auto"`), and the font resolver can find it on
-font-aware devices (ragg, svglite, cairo) without installing the font
-system-wide. Call it once per session (e.g. in a script or `.Rprofile`);
+Registers a font file under a family name with systemfonts, so
+font-aware devices (ragg, svglite, cairo) can draw it by that name
+without the font being installed system-wide. Pass the name to
+`family =` or `base_family =`. Registered under one of the handwriting
+names ggsketch looks for (such as `"Caveat"`, the first it tries; see
+[`ggsketch_check_fonts()`](https://orijitghosh.github.io/ggsketch/reference/ggsketch_check_fonts.md)),
+it is found like an installed face, so it can become the default face of
+[`geom_sketch_text()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_text.md)
+and `theme_sketch(base_family = "auto")`, the one
+[`sketch_font()`](https://orijitghosh.github.io/ggsketch/reference/sketch_font.md)
+returns. Call it once per session (e.g. in a script or `.Rprofile`);
 ship the `.ttf`/`.otf` alongside your project for fully reproducible
 output.
 
@@ -51,6 +56,7 @@ Invisibly, the registered `family` name.
 Other sketch-theme:
 [`CoordSketch`](https://orijitghosh.github.io/ggsketch/reference/coord_sketch.md),
 [`CoordSketchPolar`](https://orijitghosh.github.io/ggsketch/reference/coord_sketch_polar.md),
+[`CoordSketchSf`](https://orijitghosh.github.io/ggsketch/reference/coord_sketch_sf.md),
 [`element_sketch_line()`](https://orijitghosh.github.io/ggsketch/reference/element_sketch_line.md),
 [`ggsketch_check_fonts()`](https://orijitghosh.github.io/ggsketch/reference/ggsketch_check_fonts.md),
 [`ggsketch_save()`](https://orijitghosh.github.io/ggsketch/reference/ggsketch_save.md),
@@ -58,6 +64,7 @@ Other sketch-theme:
 [`scale_roughness_continuous()`](https://orijitghosh.github.io/ggsketch/reference/scale_roughness_continuous.md),
 [`scale_sketch`](https://orijitghosh.github.io/ggsketch/reference/scale_sketch.md),
 [`scale_tone_continuous()`](https://orijitghosh.github.io/ggsketch/reference/scale_tone_continuous.md),
+[`sketch_font()`](https://orijitghosh.github.io/ggsketch/reference/sketch_font.md),
 [`sketch_palette()`](https://orijitghosh.github.io/ggsketch/reference/sketch_palette.md),
 [`theme_sketch()`](https://orijitghosh.github.io/ggsketch/reference/theme_sketch.md)
 

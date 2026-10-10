@@ -19,7 +19,7 @@ sketch_ellipse_grob(
   seed = NULL,
   fill_style = NULL,
   hachure_angle = 45,
-  hachure_gap = 0.07,
+  hachure_gap = NULL,
   fill_weight = 0.5,
   fill_roughness = NULL,
   fill_seed = NULL,
@@ -47,7 +47,10 @@ sketch_ellipse_grob(
 - fill_style, hachure_angle, hachure_gap, fill_weight:
 
   Fill parameters; set `fill_style = NULL` or `"solid"` for outline
-  only. `"watercolor"` paints translucent stacked washes.
+  only. `"watercolor"` paints translucent stacked washes. `hachure_gap`
+  is a fraction of each shape's diameter (its smaller axis); `NULL`
+  (default) picks 15% of the drawn diameter in device inches, clamped to
+  \[0.04, 0.15\] inches.
 
 - fill_roughness:
 
@@ -84,9 +87,11 @@ Other grob-layer:
 [`sketch_callout_grob()`](https://orijitghosh.github.io/ggsketch/reference/sketch_callout_grob.md),
 [`sketch_dotplot_grob()`](https://orijitghosh.github.io/ggsketch/reference/sketch_dotplot_grob.md),
 [`sketch_engrave_grob()`](https://orijitghosh.github.io/ggsketch/reference/sketch_engrave_grob.md),
+[`sketch_note_grob()`](https://orijitghosh.github.io/ggsketch/reference/sketch_note_grob.md),
 [`sketch_path_grob()`](https://orijitghosh.github.io/ggsketch/reference/sketch_path_grob.md),
 [`sketch_polygon_grob()`](https://orijitghosh.github.io/ggsketch/reference/sketch_polygon_grob.md),
 [`sketch_repel_grob()`](https://orijitghosh.github.io/ggsketch/reference/sketch_repel_grob.md),
 [`sketch_spray_grob()`](https://orijitghosh.github.io/ggsketch/reference/sketch_spray_grob.md),
 [`sketch_stroke_grob()`](https://orijitghosh.github.io/ggsketch/reference/sketch_stroke_grob.md),
+[`sketch_tape_grob()`](https://orijitghosh.github.io/ggsketch/reference/sketch_tape_grob.md),
 [`sketch_wedge_grob()`](https://orijitghosh.github.io/ggsketch/reference/sketch_wedge_grob.md)

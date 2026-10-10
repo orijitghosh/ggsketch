@@ -11,7 +11,7 @@ Provides 'ggplot2' geoms that render with a hand-drawn, sketchy aesthetic: rough
 
     <a class="navbar-brand me-2" href="../index.html">ggsketch</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -27,6 +27,7 @@ Provides 'ggplot2' geoms that render with a hand-drawn, sketchy aesthetic: rough
     <li><a class="dropdown-item" href="../articles/fill-styles.html">Fill styles in depth</a></li>
     <li><a class="dropdown-item" href="../articles/gallery.html">Gallery — every geom</a></li>
     <li><a class="dropdown-item" href="../articles/how-it-works.html">How it works</a></li>
+    <li><a class="dropdown-item" href="../articles/interactive.html">Interactive sketches</a></li>
     <li><a class="dropdown-item" href="../articles/theming.html">Theming &amp; fonts</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -47,7 +48,7 @@ Provides 'ggplot2' geoms that render with a hand-drawn, sketchy aesthetic: rough
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>ggsketch: Grammar-Native Hand-Drawn Geoms for 'ggplot2'</h1>
-      <small class="dont-index">Source: <a href="https://github.com/orijitghosh/ggsketch/blob/v2.0.0/R/zzz.R" class="external-link"><code>R/zzz.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/orijitghosh/ggsketch/blob/main/R/zzz.R" class="external-link"><code>R/zzz.R</code></a></small>
       <div class="d-none name"><code>ggsketch-package.Rd</code></div>
     </div>
 
@@ -58,6 +59,34 @@ Provides 'ggplot2' geoms that render with a hand-drawn, sketchy aesthetic: rough
     </div>
 
 
+    <div class="section level2">
+    <h2 id="options">Options<a class="anchor" aria-label="anchor" href="#options"></a></h2>
+
+
+<dl><dt><code>ggsketch.seed</code></dt>
+<dd><p>The seed a sketch layer uses when its <code>seed</code> is
+<code>NULL</code>. Default <code>1L</code>.</p></dd>
+
+<dt><code>ggsketch.base_family</code></dt>
+<dd><p>The default <code>base_family</code> of
+<code><a href="theme_sketch.html">theme_sketch()</a></code>. Default <code>""</code>, the device font; <code>"auto"</code> uses the
+handwriting face <code><a href="sketch_font.html">sketch_font()</a></code> returns.</p></dd>
+
+<dt><code>ggsketch.max_strokes</code></dt>
+<dd><p>The most strokes one fill grob draws (a
+single bar or tile, or a layer's shapes in one panel). Default <code>20000</code>.
+A fill that would draw more, from a tiny <code>hachure_gap</code>, a very large
+device or thousands of hatched shapes, has all its gaps widened by one
+factor until it fits, with a warning (shown at most once every 8 hours).
+<code>Inf</code> turns the cap off.</p></dd>
+
+<dt><code>ggsketch.tremor</code></dt>
+<dd><p>Drift and fatigue in the drawing hand, a
+<code><a href="sketch_tremor.html">sketch_tremor()</a></code>. Default <code>NULL</code>: none, so strokes draw as they always
+have.</p></dd>
+
+
+</dl></div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p>Useful links:</p><ul><li><p><a href="https://github.com/orijitghosh/ggsketch" class="external-link">https://github.com/orijitghosh/ggsketch</a></p></li>

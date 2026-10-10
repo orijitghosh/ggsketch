@@ -83,6 +83,7 @@ A ggplot2 theme element carrying an `element_sketch_*` subclass.
 Other sketch-theme:
 [`CoordSketch`](https://orijitghosh.github.io/ggsketch/reference/coord_sketch.md),
 [`CoordSketchPolar`](https://orijitghosh.github.io/ggsketch/reference/coord_sketch_polar.md),
+[`CoordSketchSf`](https://orijitghosh.github.io/ggsketch/reference/coord_sketch_sf.md),
 [`ggsketch_check_fonts()`](https://orijitghosh.github.io/ggsketch/reference/ggsketch_check_fonts.md),
 [`ggsketch_save()`](https://orijitghosh.github.io/ggsketch/reference/ggsketch_save.md),
 [`register_sketch_font()`](https://orijitghosh.github.io/ggsketch/reference/register_sketch_font.md),
@@ -90,6 +91,7 @@ Other sketch-theme:
 [`scale_roughness_continuous()`](https://orijitghosh.github.io/ggsketch/reference/scale_roughness_continuous.md),
 [`scale_sketch`](https://orijitghosh.github.io/ggsketch/reference/scale_sketch.md),
 [`scale_tone_continuous()`](https://orijitghosh.github.io/ggsketch/reference/scale_tone_continuous.md),
+[`sketch_font()`](https://orijitghosh.github.io/ggsketch/reference/sketch_font.md),
 [`sketch_palette()`](https://orijitghosh.github.io/ggsketch/reference/sketch_palette.md),
 [`theme_sketch()`](https://orijitghosh.github.io/ggsketch/reference/theme_sketch.md)
 

@@ -120,6 +120,56 @@ You can also *map* `medium` to a variable with
 (see the gallery). The default, `"pen"`, reproduces the classic
 constant-width sketch line, so existing plots are unchanged.
 
+## Drift and fatigue — a tiring hand
+
+`roughness` and `bowing` wobble each stroke the same way from end to
+end. A real hand does two more things: over a long stroke it **drifts**,
+wandering gently off course and back, and as it works it **tires**, so a
+stroke that starts steady grows shakier as it goes.
+[`sketch_tremor()`](https://orijitghosh.github.io/ggsketch/reference/sketch_tremor.md)
+adds both. It is a session option rather than a layer parameter, so it
+reaches every roughened stroke at once: lines, the outlines of bars,
+shapes and circles, arrows, and the hand-drawn frame.
+
+``` r
+
+d3 <- data.frame(x = 1:6, y = c(3, 5, 2, 6, 4, 7))
+hand <- ggplot(d3, aes(x, y)) +
+  geom_sketch_col(fill = "#7BAFD4", seed = 1L) +
+  geom_sketch_line(linewidth = 0.8, seed = 2L) +
+  theme_sketch(rough_frame = TRUE)
+
+old <- options(ggsketch.tremor = sketch_tremor(drift = 1.5))
+hand + labs(subtitle = "drift = 1.5: long strokes wander")
+```
+
+![](customizing_files/figure-html/tremor-1.png)
+
+``` r
+
+options(ggsketch.tremor = sketch_tremor(fatigue = 1.5))
+hand + labs(subtitle = "fatigue = 1.5: strokes grow shaky")
+```
+
+![](customizing_files/figure-html/tremor-2.png)
+
+``` r
+
+options(old)
+```
+
+Drift leaves the two ends of each stroke where they were, so arrows
+still reach their targets and outlines still close, and it barely moves
+short strokes. A line through many points is one long stroke, so its
+middle wanders too, by a little more than `roughness` alone moves it.
+Fatigue builds over a stroke’s first four inches, so long outlines
+finish shakier than short ones. Both scale with `roughness` (a
+`roughness = 0` layer stays clean) and are seeded, so a figure redraws
+the same way. Fills, points and text are left as they are. The option is
+unset by default, and then nothing changes; restore it with
+`options(old)` as above, or scope it with
+`withr::with_options(list(ggsketch.tremor = sketch_tremor(drift = 1)), print(p))`.
+
 ## `seed` — reproducible wobble
 
 The sketch is random, but **seeded**. A given `seed` always produces the

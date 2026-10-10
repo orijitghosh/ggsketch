@@ -194,7 +194,8 @@ ggplot(econ, aes(date, unemploy)) +
 ![](gallery_files/figure-html/line-1.png)
 
 [`geom_sketch_point()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point.md)
-draws each point as a small roughened ellipse:
+draws each point as a small roughened ellipse by default (see [Point
+shapes](#point-shapes) for the others):
 
 ``` r
 
@@ -279,6 +280,65 @@ ggplot(grid, aes(x, y, size = s)) +
 ```
 
 ![](gallery_files/figure-html/point-size-grid-1.png)
+
+### Point shapes
+
+`shape` takes R’s point shapes 0-25, each drawn as a hand-drawn glyph.
+Shapes 15-20 are filled with the point’s colour and 21-25 with `fill`:
+
+``` r
+
+sh <- data.frame(s = 0:25, x = 0:25 %% 9, y = -(0:25 %/% 9))
+ggplot(sh, aes(x, y)) +
+  geom_sketch_point(aes(shape = I(s)), size = 6, fill = "#F5B041",
+                    colour = "#2C3E50", seed = 1L) +
+  geom_sketch_text(aes(label = s), nudge_y = -0.38, size = 4) +
+  scale_y_continuous(expand = expansion(add = 0.5)) +
+  labs(title = "Shapes 0-25", x = NULL, y = NULL) +
+  theme_sketch() +
+  theme(axis.text = element_blank())
+```
+
+![](gallery_files/figure-html/point-shapes-all-1.png)
+
+Map `shape` like any ggplot2 aesthetic:
+
+``` r
+
+ggplot(mpg, aes(displ, hwy, shape = drv, colour = drv)) +
+  geom_sketch_point(size = 3, seed = 1L) +
+  scale_colour_brewer(palette = "Dark2") +
+  labs(title = "shape and colour mapped to drive train") +
+  theme_sketch()
+```
+
+![](gallery_files/figure-html/point-shapes-mapped-1.png)
+
+Shapes 21-25 take a separate `fill`, and `fill_style` hatches it instead
+of painting it solid:
+
+``` r
+
+ggplot(mtcars, aes(wt, mpg, fill = factor(gear))) +
+  geom_sketch_point(shape = 21, size = 5, seed = 1L) +
+  scale_fill_brewer("gears", palette = "Set2") +
+  labs(title = "shape = 21 with aes(fill)") +
+  theme_sketch()
+```
+
+![](gallery_files/figure-html/point-shapes-fill-1.png)
+
+``` r
+
+ggplot(mtcars, aes(wt, mpg, fill = factor(cyl))) +
+  geom_sketch_point(shape = 22, size = 8, fill_style = "hachure",
+                    fill_weight = 0.8, seed = 1L) +
+  scale_fill_brewer("cylinders", palette = "Dark2") +
+  labs(title = "Hatched squares: fill_style = \"hachure\"") +
+  theme_sketch()
+```
+
+![](gallery_files/figure-html/point-shapes-hatched-1.png)
 
 ### Point roughness
 
@@ -1079,6 +1139,54 @@ ggplot(faithful, aes(eruptions, waiting)) +
 
 ![](gallery_files/figure-html/callout-1.png)
 
+#### Sticky notes and tape
+
+[`annotate_sketch_note()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_note.md)
+sticks a handwritten note on the plot: a slightly tilted square of paper
+that sizes itself to the label, with a faint shadow and a strip of
+translucent tape across its top (`tape = "corners"` tapes both top
+corners instead).
+[`annotate_sketch_tape()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_note.md)
+lays a strip of tape anywhere.
+
+``` r
+
+ggplot(economics, aes(date, unemploy / 1000)) +
+  geom_sketch_line(colour = "grey30", seed = 1L) +
+  annotate_sketch_note(x = as.Date("1972-01-01"), y = 13,
+                       label = "check the\n1982 peak", seed = 2L) +
+  annotate_sketch_note(x = as.Date("2000-01-01"), y = 14,
+                       label = "and the\n2010 one", fill = "#F8BBD0",
+                       tape = "corners", seed = 3L) +
+  labs(title = "Sticky notes", x = NULL, y = "unemployed (millions)") +
+  theme_sketch()
+```
+
+![](gallery_files/figure-html/sticky-note-1.png)
+
+[`geom_sketch_note()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_note.md)
+draws one note per row of data; map `fill` to colour-code them.
+
+``` r
+
+retro <- data.frame(
+  column = factor(rep(c("went well", "to improve", "try next"), c(2, 2, 1)),
+                  levels = c("went well", "to improve", "try next")),
+  row    = c(2, 1, 2, 1, 2),
+  label  = c("new\ndashboard", "quick\nreviews", "flaky\ntests",
+             "long\nmeetings", "pairing\nFridays")
+)
+ggplot(retro, aes(column, row, label = label, fill = column)) +
+  geom_sketch_note(seed = 4L) +
+  scale_fill_manual(values = c("#C5E1A5", "#F8BBD0", "#B3E5FC"),
+                    guide = "none") +
+  scale_y_continuous(limits = c(0.4, 2.6), breaks = NULL) +
+  labs(title = "A retro board", x = NULL, y = NULL) +
+  theme_sketch()
+```
+
+![](gallery_files/figure-html/sticky-board-1.png)
+
 #### Hull marks
 
 [`geom_sketch_mark_hull()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_mark_hull.md)
@@ -1480,17 +1588,18 @@ call it roughens whichever simple-features geometry is present —
 `(MULTI)POLYGON` features get a hole-aware hachure (or any
 `fill_style`), `(MULTI)LINESTRING` features become sketch paths, and
 `(MULTI)POINT` features become sketch points. It needs the optional
-**sf** package and plots in planar coordinates (pre-project lon/lat data
-with
-[`sf::st_transform()`](https://r-spatial.github.io/sf/reference/st_transform.html)
-for a faithful map).
+**sf** package and, like
+[`geom_sf()`](https://ggplot2.tidyverse.org/reference/ggsf.html), finds
+the geometry column on its own and draws through
+[`coord_sf()`](https://ggplot2.tidyverse.org/reference/ggsf.html), so
+the map keeps its true shape.
 
 ``` r
 
 nc <- sf::st_read(system.file("shape/nc.shp", package = "sf"), quiet = TRUE)
 
-ggplot() +
-  geom_sketch_sf(data = nc, aes(fill = BIR74), seed = 1L) +
+ggplot(nc) +
+  geom_sketch_sf(aes(fill = BIR74), seed = 1L) +
   scale_fill_viridis_c(option = "magma") +
   labs(title = "North Carolina births, 1974") +
   theme_void()
@@ -1498,15 +1607,17 @@ ggplot() +
 
 ![](gallery_files/figure-html/sf-choropleth-1.png)
 
-Switch the `fill_style`, exactly like any other sketch fill:
+Switch the `fill_style`, exactly like any other sketch fill, and project
+the map with `coord_sf(crs = )`:
 
 ``` r
 
-ggplot() +
-  geom_sketch_sf(data = nc, aes(fill = SID74), fill_style = "cross_hatch",
-                 seed = 2L) +
+ggplot(nc) +
+  geom_sketch_sf(aes(fill = SID74), fill_style = "cross_hatch", seed = 2L) +
   scale_fill_distiller(palette = "RdPu", direction = 1) +
-  labs(title = "Cross-hatched choropleth of SIDS cases") +
+  coord_sf(crs = 32119) +
+  labs(title = "Cross-hatched choropleth of SIDS cases",
+       subtitle = "NC State Plane projection") +
   theme_void()
 ```
 
@@ -1907,14 +2018,16 @@ ggplot(mpg, aes(class, hwy, fill = class)) +
 
 `theme_sketch(paper = )` draws the panel on a textured ground —
 [`sketch_papers()`](https://orijitghosh.github.io/ggsketch/reference/sketch_papers.md)
-lists them (notebook, graph, dotted, aged, blueprint, chalkboard,
-kraft). Dark grounds flip the text light automatically.
+lists them (notebook, graph, dotted, aged, blueprint, chalkboard, kraft,
+legal pad, index card, whiteboard). Dark grounds flip the text light
+automatically, and on ggplot2 4.0 or later the geoms’ default ink too.
 
 ``` r
 
 sketch_papers()
-#> [1] "none"       "notebook"   "graph"      "dotted"     "aged"      
-#> [6] "blueprint"  "chalkboard" "kraft"
+#>  [1] "none"       "notebook"   "graph"      "dotted"     "aged"      
+#>  [6] "blueprint"  "chalkboard" "kraft"      "legal_pad"  "index_card"
+#> [11] "whiteboard"
 ```
 
 ``` r
@@ -1930,12 +2043,42 @@ ggplot(sales, aes(product, units)) +
 ``` r
 
 ggplot(mtcars, aes(wt, mpg)) +
-  geom_sketch_point(colour = "white", seed = 1L) +
+  geom_sketch_point(seed = 1L) +
   labs(title = "Blueprint ground") +
   theme_sketch(paper = "blueprint")
 ```
 
 ![](gallery_files/figure-html/paper-blueprint-1.png)
+
+``` r
+
+ggplot(sales, aes(product, units)) +
+  geom_sketch_col(fill = "#7BAFD4", seed = 1L) +
+  labs(title = "Legal pad", x = NULL) +
+  theme_sketch(paper = "legal_pad")
+```
+
+![](gallery_files/figure-html/paper-legal-pad-1.png)
+
+``` r
+
+ggplot(mtcars, aes(wt, mpg)) +
+  geom_sketch_point(seed = 1L) +
+  labs(title = "Index card") +
+  theme_sketch(paper = "index_card")
+```
+
+![](gallery_files/figure-html/paper-index-card-1.png)
+
+``` r
+
+ggplot(sales, aes(product, units, fill = product)) +
+  geom_sketch_col(seed = 1L, show.legend = FALSE) +
+  labs(title = "Whiteboard", x = NULL) +
+  sketch_style("whiteboard")
+```
+
+![](gallery_files/figure-html/paper-whiteboard-1.png)
 
 You can also drop a paper onto any theme via
 [`element_sketch_paper()`](https://orijitghosh.github.io/ggsketch/reference/element_sketch_paper.md):
@@ -1984,6 +2127,25 @@ ggplot(rose, aes(g, v, fill = g)) +
 
 ![](gallery_files/figure-html/coord-polar-1.png)
 
+[`coord_sketch_sf()`](https://orijitghosh.github.io/ggsketch/reference/coord_sketch_sf.md)
+does it for maps: it projects like
+[`coord_sf()`](https://ggplot2.tidyverse.org/reference/ggsf.html) and
+draws the lines of longitude and latitude by hand. Under
+`theme_sketch(rough_frame = TRUE)`,
+[`geom_sketch_sf()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_sf.md)’s
+own coord does the same.
+
+``` r
+
+ggplot(nc) +
+  geom_sketch_sf(fill = "grey92", seed = 1L) +
+  coord_sketch_sf(crs = 32119, seed = 1L) +
+  labs(title = "coord_sketch_sf()") +
+  theme_sketch()
+```
+
+![](gallery_files/figure-html/coord-sf-1.png)
+
 ### Composition: facets, scales, coords
 
 Sketch geoms respect the full grammar.
@@ -2002,7 +2164,8 @@ ggplot(mpg, aes(displ, hwy)) +
 
 ### Dark mode
 
-Every example above works with `theme_sketch(dark = TRUE)`:
+Every example above works with `theme_sketch(dark = TRUE)`; with ggplot2
+4.0 or later, unset outline colours follow its light ink:
 
 ``` r
 

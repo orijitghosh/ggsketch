@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggsketch</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -23,6 +23,7 @@
     <li><a class="dropdown-item" href="../articles/fill-styles.html">Fill styles in depth</a></li>
     <li><a class="dropdown-item" href="../articles/gallery.html">Gallery — every geom</a></li>
     <li><a class="dropdown-item" href="../articles/how-it-works.html">How it works</a></li>
+    <li><a class="dropdown-item" href="../articles/interactive.html">Interactive sketches</a></li>
     <li><a class="dropdown-item" href="../articles/theming.html">Theming &amp; fonts</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -602,7 +603,7 @@
 
       <dl><dt>
 
-          <code><a href="geom_sketch_sf.html">GeomSketchSfPolygon</a></code> <code><a href="geom_sketch_sf.html">geom_sketch_sf()</a></code>
+          <code><a href="geom_sketch_sf.html">GeomSketchSfPolygon</a></code> <code><a href="geom_sketch_sf.html">GeomSketchSf</a></code> <code><a href="geom_sketch_sf.html">geom_sketch_sf()</a></code>
 
         </dt>
         <dd>Sketchy simple-features (sf) maps</dd>
@@ -724,9 +725,25 @@
         </dt>
         <dd>Boil a gganimate animation (sketch wobble + data transitions)</dd>
       </dl></div><div class="section level2">
+      <h2 id="interactive">Interactive<a class="anchor" aria-label="anchor" href="#interactive"></a></h2>
+
+      <div class="section-desc"><p>Tooltips, hover highlighting and click actions with ggiraph for bars, points, lines, areas, boxplots, labels and maps: draw the layers, then render the plot with <code><a href="https://davidgohel.github.io/ggiraph/reference/girafe.html" class="external-link">ggiraph::girafe()</a></code>.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="geom_sketch_point_interactive.html">geom_sketch_point_interactive()</a></code> <code><a href="geom_sketch_point_interactive.html">geom_sketch_col_interactive()</a></code> <code><a href="geom_sketch_point_interactive.html">geom_sketch_bar_interactive()</a></code> <code><a href="geom_sketch_point_interactive.html">geom_sketch_polygon_interactive()</a></code> <code><a href="geom_sketch_point_interactive.html">geom_sketch_sf_interactive()</a></code> <code><a href="geom_sketch_point_interactive.html">geom_sketch_histogram_interactive()</a></code> <code><a href="geom_sketch_point_interactive.html">geom_sketch_rect_interactive()</a></code> <code><a href="geom_sketch_point_interactive.html">geom_sketch_tile_interactive()</a></code> <code><a href="geom_sketch_point_interactive.html">geom_sketch_area_interactive()</a></code> <code><a href="geom_sketch_point_interactive.html">geom_sketch_ribbon_interactive()</a></code> <code><a href="geom_sketch_point_interactive.html">geom_sketch_line_interactive()</a></code> <code><a href="geom_sketch_point_interactive.html">geom_sketch_path_interactive()</a></code> <code><a href="geom_sketch_point_interactive.html">geom_sketch_step_interactive()</a></code> <code><a href="geom_sketch_point_interactive.html">geom_sketch_segment_interactive()</a></code> <code><a href="geom_sketch_point_interactive.html">geom_sketch_boxplot_interactive()</a></code> <code><a href="geom_sketch_point_interactive.html">geom_sketch_text_interactive()</a></code>
+
+        </dt>
+        <dd>Interactive sketch geoms for ggiraph</dd>
+      </dl></div><div class="section level2">
       <h2 id="text-annotations-theme-fonts">Text, annotations, theme &amp; fonts<a class="anchor" aria-label="anchor" href="#text-annotations-theme-fonts"></a></h2>
 
-      <div class="section-desc"><p>Handwriting text, the content-aware arrow / callout / hull-mark toolkit, one-off annotations, theming, and font helpers.</p></div>
+      <div class="section-desc"><p>Handwriting text, the content-aware arrow / callout / hull-mark toolkit, sticky notes, one-off annotations, theming, and font helpers.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -798,6 +815,20 @@
 
         <dt>
 
+          <code><a href="geom_sketch_note.html">GeomSketchNote</a></code> <code><a href="geom_sketch_note.html">geom_sketch_note()</a></code>
+
+        </dt>
+        <dd>Sketchy sticky notes</dd>
+
+        <dt>
+
+          <code><a href="annotate_sketch_note.html">annotate_sketch_note()</a></code> <code><a href="annotate_sketch_note.html">annotate_sketch_tape()</a></code> <code><a href="annotate_sketch_note.html">GeomSketchTape</a></code>
+
+        </dt>
+        <dd>Add one-off sticky notes and tape</dd>
+
+        <dt>
+
           <code><a href="geom_sketch_mark_hull.html">GeomSketchMarkHull</a></code> <code><a href="geom_sketch_mark_hull.html">geom_sketch_mark_hull()</a></code>
 
         </dt>
@@ -833,6 +864,13 @@
 
         <dt>
 
+          <code><a href="sketch_font.html">sketch_font()</a></code>
+
+        </dt>
+        <dd>The handwriting font sketch text is drawn in</dd>
+
+        <dt>
+
           <code><a href="ggsketch_save.html">ggsketch_save()</a></code>
 
         </dt>
@@ -840,7 +878,7 @@
       </dl></div><div class="section level2">
       <h2 id="drawing-media">Drawing media<a class="anchor" aria-label="anchor" href="#drawing-media"></a></h2>
 
-      <div class="section-desc"><p>The <code>medium</code> system — how a stroke is laid down (pen, ink, fountain pen, ballpoint, brush, pencil, charcoal, pastel, marker, crayon, spray) — and its mappable scale.</p></div>
+      <div class="section-desc"><p>The <code>medium</code> system — how a stroke is laid down (pen, ink, fountain pen, ballpoint, brush, pencil, charcoal, pastel, marker, crayon, spray) — its mappable scale, and the drawing hand’s drift and fatigue.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -860,10 +898,17 @@
 
         </dt>
         <dd>Discrete scale for the drawing <code>medium</code> aesthetic</dd>
+
+        <dt>
+
+          <code><a href="sketch_tremor.html">sketch_tremor()</a></code>
+
+        </dt>
+        <dd>Drift and fatigue in the drawing hand</dd>
       </dl></div><div class="section level2">
       <h2 id="paper-ground">Paper &amp; ground<a class="anchor" aria-label="anchor" href="#paper-ground"></a></h2>
 
-      <div class="section-desc"><p>Drawing surfaces for <code>theme_sketch(paper = )</code> — ruled, gridded, aged, blueprint, chalkboard and kraft grounds rendered as vector textures.</p></div>
+      <div class="section-desc"><p>Drawing surfaces for <code>theme_sketch(paper = )</code> — ruled, gridded, aged, blueprint, chalkboard, kraft, legal pad, index card and whiteboard grounds rendered as vector textures.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -893,7 +938,7 @@
       </dl></div><div class="section level2">
       <h2 id="style-presets">Style presets<a class="anchor" aria-label="anchor" href="#style-presets"></a></h2>
 
-      <div class="section-desc"><p>One-call looks — paper, palette and default ink bundled per style (notebook, chalkboard, blueprint, field notes, graphite).</p></div>
+      <div class="section-desc"><p>One-call looks — paper, palette and default ink bundled per style (notebook, chalkboard, blueprint, field notes, graphite, whiteboard).</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -943,6 +988,13 @@
 
         </dt>
         <dd>A hand-drawn polar coordinate system</dd>
+
+        <dt>
+
+          <code><a href="coord_sketch_sf.html">coord_sketch_sf()</a></code>
+
+        </dt>
+        <dd>A hand-drawn coordinate system for sf maps</dd>
 
         <dt>
 
@@ -1052,6 +1104,20 @@
 
         </dt>
         <dd>Create a sketchy callout grob (boxed label + leader arrow)</dd>
+
+        <dt>
+
+          <code><a href="sketch_note_grob.html">sketch_note_grob()</a></code>
+
+        </dt>
+        <dd>Create a sketchy sticky-note grob</dd>
+
+        <dt>
+
+          <code><a href="sketch_tape_grob.html">sketch_tape_grob()</a></code>
+
+        </dt>
+        <dd>Create a sketchy tape-strip grob</dd>
 
         <dt>
 

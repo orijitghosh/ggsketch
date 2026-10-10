@@ -11,7 +11,7 @@ renders the result; this function stays free of any grid dependency."><meta prop
 
     <a class="navbar-brand me-2" href="../index.html">ggsketch</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -27,6 +27,7 @@ renders the result; this function stays free of any grid dependency."><meta prop
     <li><a class="dropdown-item" href="../articles/fill-styles.html">Fill styles in depth</a></li>
     <li><a class="dropdown-item" href="../articles/gallery.html">Gallery — every geom</a></li>
     <li><a class="dropdown-item" href="../articles/how-it-works.html">How it works</a></li>
+    <li><a class="dropdown-item" href="../articles/interactive.html">Interactive sketches</a></li>
     <li><a class="dropdown-item" href="../articles/theming.html">Theming &amp; fonts</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -47,7 +48,7 @@ renders the result; this function stays free of any grid dependency."><meta prop
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Build the vector primitives for a paper ground</h1>
-      <small class="dont-index">Source: <a href="https://github.com/orijitghosh/ggsketch/blob/v2.0.0/R/core-paper.R" class="external-link"><code>R/core-paper.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/orijitghosh/ggsketch/blob/main/R/core-paper.R" class="external-link"><code>R/core-paper.R</code></a></small>
       <div class="d-none name"><code>paper_primitives.Rd</code></div>
     </div>
 
@@ -75,7 +76,7 @@ renders the result; this function stays free of any <code>grid</code> dependency
 
 
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
-<dd><p>Integer seed (for aged blotches).</p></dd>
+<dd><p>Integer seed (for aged blotches and whiteboard ghosts).</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -83,7 +84,8 @@ renders the result; this function stays free of any <code>grid</code> dependency
     <p>A list with <code>ground</code> (fill colour) and zero or more of <code>segs</code> (a list
 of homogeneous line groups, each <code>list(x0, y0, x1, y1, colour, lwd)</code>),
 <code>dots</code> (<code>list(x, y, r_in, colour)</code>), and <code>blotches</code> (a list of
-<code>list(x, y, fill)</code> polygons), or <code>NULL</code> for <code>"none"</code>.</p>
+<code>list(x, y, fill)</code> polygons: aged stains or whiteboard ghosts), or <code>NULL</code>
+for <code>"none"</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

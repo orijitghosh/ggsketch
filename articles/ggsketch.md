@@ -132,9 +132,12 @@ ggsketch covers far more than bars and lines: distribution geoms
 (violin, ridgeline, beeswarm, boxplot), part-to-whole charts (pie,
 waffle, treemap), streamgraphs, calendar heatmaps, an engraving /
 tonal-shading family, and a content-aware annotation toolkit (arrows,
-callouts, brackets, hull marks). The drawing look extends too — pencil /
-ink / brush / charcoal **media**, **watercolour** fills, textured
-**paper** grounds, and hand-drawn **coords**. The gallery shows every
+callouts, sticky notes, brackets, hull marks). The drawing look extends
+too — pencil / ink / brush / charcoal **media**, **watercolour** fills,
+textured **paper** grounds, hand-drawn **coords**, and an opt-in
+**tremor** that makes long strokes drift and tire. Bars, points, lines,
+areas, boxplots, labels and maps also come in interactive versions for
+ggiraph, with tooltips and hover highlighting. The gallery shows every
 geom; the other articles cover fill styles, theming, and the shared
 sketch controls in depth.
 

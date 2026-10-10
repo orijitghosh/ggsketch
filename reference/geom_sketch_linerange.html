@@ -17,7 +17,7 @@ release."><meta property="og:image" content="https://orijitghosh.github.io/ggske
 
     <a class="navbar-brand me-2" href="../index.html">ggsketch</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,6 +33,7 @@ release."><meta property="og:image" content="https://orijitghosh.github.io/ggske
     <li><a class="dropdown-item" href="../articles/fill-styles.html">Fill styles in depth</a></li>
     <li><a class="dropdown-item" href="../articles/gallery.html">Gallery — every geom</a></li>
     <li><a class="dropdown-item" href="../articles/how-it-works.html">How it works</a></li>
+    <li><a class="dropdown-item" href="../articles/interactive.html">Interactive sketches</a></li>
     <li><a class="dropdown-item" href="../articles/theming.html">Theming &amp; fonts</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -53,7 +54,7 @@ release."><meta property="og:image" content="https://orijitghosh.github.io/ggske
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Sketchy interval geoms</h1>
-      <small class="dont-index">Source: <a href="https://github.com/orijitghosh/ggsketch/blob/v2.0.0/R/geom-sketch-interval.R" class="external-link"><code>R/geom-sketch-interval.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/orijitghosh/ggsketch/blob/main/R/geom-sketch-interval.R" class="external-link"><code>R/geom-sketch-interval.R</code></a></small>
       <div class="d-none name"><code>geom_sketch_linerange.Rd</code></div>
     </div>
 
@@ -148,9 +149,18 @@ release.</p>
     <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
 
 
-<dl><dt id="arg-mapping-data-stat-position-na-rm-show-legend-inherit-aes-">mapping, data, stat, position, na.rm, show.legend, inherit.aes, ...<a class="anchor" aria-label="anchor" href="#arg-mapping-data-stat-position-na-rm-show-legend-inherit-aes-"></a></dt>
+<dl><dt id="arg-mapping-data-stat-position-na-rm-show-legend-inherit-aes">mapping, data, stat, position, na.rm, show.legend, inherit.aes<a class="anchor" aria-label="anchor" href="#arg-mapping-data-stat-position-na-rm-show-legend-inherit-aes"></a></dt>
 <dd><p>Standard
 layer arguments.</p></dd>
+
+
+<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
+<dd><p>Other arguments passed on to the layer. The crossbar box takes
+<code>fill_roughness</code> and <code>fill_seed</code> here (see <code><a href="geom_sketch_polygon.html">geom_sketch_polygon()</a></code>);
+<code>geom_sketch_pointrange()</code> takes the fill settings of
+<code><a href="geom_sketch_point.html">geom_sketch_point()</a></code> (<code>fill_style</code>, <code>hachure_angle</code>, <code>hachure_gap</code>,
+<code>fill_weight</code>, <code>fill_roughness</code> and <code>fill_seed</code>) for its filled shapes
+21-25.</p></dd>
 
 
 <dt id="arg-roughness-bowing-n-passes-seed">roughness, bowing, n_passes, seed<a class="anchor" aria-label="anchor" href="#arg-roughness-bowing-n-passes-seed"></a></dt>
@@ -167,7 +177,8 @@ layer arguments.</p></dd>
 
 <dt id="arg-fill-style-hachure-angle-hachure-gap-fill-weight">fill_style, hachure_angle, hachure_gap, fill_weight<a class="anchor" aria-label="anchor" href="#arg-fill-style-hachure-angle-hachure-gap-fill-weight"></a></dt>
 <dd><p>Fill parameters for
-the <code>crossbar</code> box.</p></dd>
+the <code>crossbar</code> box (<code>hachure_gap</code> in device inches; <code>NULL</code> = 15% of the
+box's smaller drawn side, clamped to [0.04, 0.15] inches).</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -197,6 +208,7 @@ the <code>crossbar</code> box.</p></dd>
 <code><a href="geom_sketch_lollipop.html">GeomSketchLollipop</a></code>,
 <code><a href="geom_sketch_mark_circle.html">GeomSketchMarkCircle</a></code>,
 <code><a href="geom_sketch_mark_hull.html">GeomSketchMarkHull</a></code>,
+<code><a href="geom_sketch_note.html">GeomSketchNote</a></code>,
 <code><a href="geom_sketch_path.html">GeomSketchPath</a></code>,
 <code><a href="geom_sketch_point.html">GeomSketchPoint</a></code>,
 <code><a href="geom_sketch_polygon.html">GeomSketchPolygon</a></code>,
@@ -225,6 +237,7 @@ the <code>crossbar</code> box.</p></dd>
 <code><a href="annotate_sketch_arrow.html">annotate_sketch_arrow()</a></code>,
 <code><a href="annotate_sketch_callout.html">annotate_sketch_callout()</a></code>,
 <code><a href="annotate_sketch_highlight.html">annotate_sketch_highlight()</a></code>,
+<code><a href="annotate_sketch_note.html">annotate_sketch_note()</a></code>,
 <code><a href="geom_sketch_alluvial.html">geom_sketch_alluvial()</a></code>,
 <code><a href="geom_sketch_arc_diagram.html">geom_sketch_arc_diagram()</a></code>,
 <code><a href="geom_sketch_bin2d.html">geom_sketch_bin2d()</a></code>,
@@ -242,6 +255,7 @@ the <code>crossbar</code> box.</p></dd>
 <code><a href="geom_sketch_marimekko.html">geom_sketch_marimekko()</a></code>,
 <code><a href="geom_sketch_mosaic.html">geom_sketch_mosaic()</a></code>,
 <code><a href="geom_sketch_parallel.html">geom_sketch_parallel()</a></code>,
+<code><a href="geom_sketch_point_interactive.html">geom_sketch_point_interactive()</a></code>,
 <code><a href="geom_sketch_qq.html">geom_sketch_qq()</a></code>,
 <code><a href="geom_sketch_quantile.html">geom_sketch_quantile()</a></code>,
 <code><a href="geom_sketch_rose.html">geom_sketch_rose()</a></code>,

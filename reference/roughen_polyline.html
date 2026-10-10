@@ -13,7 +13,7 @@ Uses a seeded local RNG so the user's .Random.seed is never mutated
 
     <a class="navbar-brand me-2" href="../index.html">ggsketch</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -29,6 +29,7 @@ Uses a seeded local RNG so the user's .Random.seed is never mutated
     <li><a class="dropdown-item" href="../articles/fill-styles.html">Fill styles in depth</a></li>
     <li><a class="dropdown-item" href="../articles/gallery.html">Gallery — every geom</a></li>
     <li><a class="dropdown-item" href="../articles/how-it-works.html">How it works</a></li>
+    <li><a class="dropdown-item" href="../articles/interactive.html">Interactive sketches</a></li>
     <li><a class="dropdown-item" href="../articles/theming.html">Theming &amp; fonts</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -49,7 +50,7 @@ Uses a seeded local RNG so the user's .Random.seed is never mutated
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Roughen a polyline (multiple connected segments)</h1>
-      <small class="dont-index">Source: <a href="https://github.com/orijitghosh/ggsketch/blob/v2.0.0/R/core-roughen.R" class="external-link"><code>R/core-roughen.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/orijitghosh/ggsketch/blob/main/R/core-roughen.R" class="external-link"><code>R/core-roughen.R</code></a></small>
       <div class="d-none name"><code>roughen_polyline.Rd</code></div>
     </div>
 
@@ -62,7 +63,15 @@ Uses a seeded local RNG so the user's <code>.Random.seed</code> is never mutated
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">roughen_polyline</span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, roughness <span class="op">=</span> <span class="fl">1</span>, bowing <span class="op">=</span> <span class="fl">1</span>, n_passes <span class="op">=</span> <span class="fl">2L</span>, seed <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">roughen_polyline</span><span class="op">(</span></span>
+<span>  <span class="va">x</span>,</span>
+<span>  <span class="va">y</span>,</span>
+<span>  roughness <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  bowing <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  n_passes <span class="op">=</span> <span class="fl">2L</span>,</span>
+<span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  tremor <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"ggsketch.tremor"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -88,6 +97,12 @@ the same length &gt;= 2.</p></dd>
 
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
 <dd><p>Integer seed for reproducibility (ADR-0004).</p></dd>
+
+
+<dt id="arg-tremor">tremor<a class="anchor" aria-label="anchor" href="#arg-tremor"></a></dt>
+<dd><p>Drift and fatigue to add to every pass, a <code><a href="sketch_tremor.html">sketch_tremor()</a></code>,
+or <code>NULL</code> for none. Defaults to <code>getOption("ggsketch.tremor")</code>, which is
+unset.</p></dd>
 
 </dl></div>
     <div class="section level2">

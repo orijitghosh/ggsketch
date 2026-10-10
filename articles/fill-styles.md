@@ -81,7 +81,7 @@ Because it is a wash, the hachure-tuning parameters below
 
 ## Tuning the hachure
 
-Three parameters control the texture.
+A handful of parameters control the texture.
 
 ### `hachure_angle`
 
@@ -104,12 +104,16 @@ for (a in c(0, 45, 90, 135)) {
 
 ### `hachure_gap`
 
-Spacing between fill lines, in data units — smaller means denser
-shading:
+Spacing between fill lines, in device inches — smaller means denser
+shading. Left at `NULL` (the default), each shape gets 15% of its
+smaller drawn side, clamped to 0.04–0.15 inches. Pie and donut slices,
+circles and ellipses take the same default, but an explicit number there
+is relative: a fraction of the panel’s smaller side for slices, of the
+diameter for circles and ellipses.
 
 ``` r
 
-for (g in c(0.6, 1.2, 2.4)) {
+for (g in c(0.05, 0.1, 0.2)) {
   print(
     ggplot(df, aes(x, y)) +
       geom_sketch_col(fill = "#5DADE2", hachure_gap = g, seed = 1L) +
@@ -120,6 +124,18 @@ for (g in c(0.6, 1.2, 2.4)) {
 ```
 
 ![](fill-styles_files/figure-html/gap-1.png)![](fill-styles_files/figure-html/gap-2.png)![](fill-styles_files/figure-html/gap-3.png)
+
+A fill’s strokes multiply as the gap shrinks (dots and dashes with its
+square), so each fill is capped at 20,000 strokes. A fill that would
+draw more, from a very small `hachure_gap`, a poster-sized device or
+thousands of hatched shapes, has all its gaps widened by one factor so
+it thins evenly, and ggsketch warns. Change the cap for the session:
+
+``` r
+
+options(ggsketch.max_strokes = 1e5)   # allow denser fills
+options(ggsketch.max_strokes = Inf)   # draw every stroke, however long it takes
+```
 
 ### `fill_weight`
 
@@ -138,6 +154,32 @@ for (w in c(0.3, 0.8, 1.6)) {
 ```
 
 ![](fill-styles_files/figure-html/weight-1.png)![](fill-styles_files/figure-html/weight-2.png)![](fill-styles_files/figure-html/weight-3.png)
+
+### `fill_roughness` and `fill_seed`
+
+The fill has its own roughness and seed. Left at `NULL`,
+`fill_roughness` is half the outline’s `roughness` and `fill_seed`
+follows `seed`. Set them to scribble the fill under a clean edge, or to
+reshuffle the fill without moving the outline. Every filled geom takes
+them, pies included:
+
+``` r
+
+slices <- data.frame(part = c("Sketch", "Ink", "Wash"), amount = c(5, 3, 2))
+for (fr in c(0, 1)) {
+  print(
+    ggplot(slices, aes(amount = amount, fill = part)) +
+      geom_sketch_pie(fill_style = "hachure", roughness = 0.3,
+                      fill_roughness = fr, seed = 1L) +
+      scale_fill_sketch() +
+      coord_fixed() +
+      labs(subtitle = paste("fill_roughness =", fr)) +
+      theme_void(base_size = 9)
+  )
+}
+```
+
+![](fill-styles_files/figure-html/fill-rough-1.png)![](fill-styles_files/figure-html/fill-rough-2.png)
 
 ## Fills follow the shape
 
@@ -171,6 +213,21 @@ ggplot(td, aes(x, y, fill = z)) +
 
 ![](fill-styles_files/figure-html/tile-styles-1.png)
 
+Filled point shapes (15-25) take every style except `"watercolor"`, at
+sizes big enough to show the texture:
+
+``` r
+
+ggplot(mtcars, aes(wt, mpg, fill = factor(cyl))) +
+  geom_sketch_point(shape = 24, size = 9, fill_style = "cross_hatch",
+                    seed = 1L) +
+  scale_fill_brewer("cylinders", palette = "Dark2") +
+  labs(title = "Cross-hatched triangles") +
+  theme_sketch()
+```
+
+![](fill-styles_files/figure-html/point-styles-1.png)
+
 ## Working directly with the filler
 
 The fill geometry comes from pure Layer-1 functions you can call
@@ -185,10 +242,10 @@ square_y <- c(0, 0, 1, 1)
 segs <- sketch_fill(square_x, square_y, fill_style = "hachure",
                     hachure_gap = 0.15, seed = 1L)
 length(segs)      # number of fill segments
-#> [1] 8
+#> [1] 9
 head(segs[[1]])   # each segment is a matrix of x/y points
-#>              x          y
-#> [1,] 0.7093499 0.07633409
-#> [2,] 0.8440814 0.20310311
-#> [3,] 0.9270041 0.27937282
+#>              x            y
+#> [1,] 0.8461772 0.0005054495
+#> [2,] 0.9435210 0.0911208737
+#> [3,] 1.0023154 0.1442933603
 ```

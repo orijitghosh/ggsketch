@@ -15,7 +15,7 @@ background."><meta property="og:image" content="https://orijitghosh.github.io/gg
 
     <a class="navbar-brand me-2" href="../index.html">ggsketch</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -31,6 +31,7 @@ background."><meta property="og:image" content="https://orijitghosh.github.io/gg
     <li><a class="dropdown-item" href="../articles/fill-styles.html">Fill styles in depth</a></li>
     <li><a class="dropdown-item" href="../articles/gallery.html">Gallery — every geom</a></li>
     <li><a class="dropdown-item" href="../articles/how-it-works.html">How it works</a></li>
+    <li><a class="dropdown-item" href="../articles/interactive.html">Interactive sketches</a></li>
     <li><a class="dropdown-item" href="../articles/theming.html">Theming &amp; fonts</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -51,7 +52,7 @@ background."><meta property="og:image" content="https://orijitghosh.github.io/gg
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>A hand-drawn theme for ggplot2</h1>
-      <small class="dont-index">Source: <a href="https://github.com/orijitghosh/ggsketch/blob/v2.0.0/R/theme-sketch.R" class="external-link"><code>R/theme-sketch.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/orijitghosh/ggsketch/blob/main/R/theme-sketch.R" class="external-link"><code>R/theme-sketch.R</code></a></small>
       <div class="d-none name"><code>theme_sketch.Rd</code></div>
     </div>
 
@@ -89,8 +90,8 @@ background.</p>
 <dt id="arg-base-family">base_family<a class="anchor" aria-label="anchor" href="#arg-base-family"></a></dt>
 <dd><p>Base font family. Defaults to
 <code>getOption("ggsketch.base_family", "")</code>; <code>""</code> uses the device default.
-<code>"auto"</code> picks the first installed handwriting font (see
-<code><a href="ggsketch_check_fonts.html">ggsketch_check_fonts()</a></code>), falling back to the device default. Set
+<code>"auto"</code> picks the first installed handwriting font, the one
+<code><a href="sketch_font.html">sketch_font()</a></code> returns, falling back to the device default. Set
 <code>options(ggsketch.base_family = "auto")</code> to make every sketch plot's text
 (titles, axes, legend) use handwriting, not just the labels drawn by
 <code><a href="geom_sketch_text.html">geom_sketch_text()</a></code> / <code><a href="geom_sketch_bracket.html">geom_sketch_bracket()</a></code>. Or pass an explicit family
@@ -107,7 +108,9 @@ name.</p></dd>
 
 <dt id="arg-dark">dark<a class="anchor" aria-label="anchor" href="#arg-dark"></a></dt>
 <dd><p>If <code>TRUE</code>, use the dark "chalkboard" preset. Default <code>FALSE</code>
-(light "paper" preset).</p></dd>
+(light "paper" preset). On ggplot2 &gt;= 4.0 the geoms' default ink switches
+to a light colour too, so marks without a mapped or set colour stay
+visible.</p></dd>
 
 
 <dt id="arg-rough-frame">rough_frame<a class="anchor" aria-label="anchor" href="#arg-rough-frame"></a></dt>
@@ -126,10 +129,11 @@ matches the marks. Default <code>FALSE</code>.</p></dd>
 <dt id="arg-paper">paper<a class="anchor" aria-label="anchor" href="#arg-paper"></a></dt>
 <dd><p>Paper ground drawn behind the data: one of <code><a href="sketch_papers.html">sketch_papers()</a></code>
 (<code>"none"</code> (default), <code>"notebook"</code>, <code>"graph"</code>, <code>"dotted"</code>, <code>"aged"</code>,
-<code>"blueprint"</code>, <code>"chalkboard"</code>, <code>"kraft"</code>). A non-<code>"none"</code> paper paints a
-simulated texture as the panel background, recolours the plot ground and
-text to suit it (light text on the dark blueprint / chalkboard grounds), and
-suppresses the default gridlines where the paper supplies its own ruling.</p></dd>
+<code>"blueprint"</code>, <code>"chalkboard"</code>, <code>"kraft"</code>, <code>"legal_pad"</code>, <code>"index_card"</code>,
+<code>"whiteboard"</code>). A non-<code>"none"</code> paper paints a simulated texture as the
+panel background, recolours the plot ground and text to suit it (light text on the dark blueprint / chalkboard grounds, and
+on ggplot2 &gt;= 4.0 light default geom ink as well), and suppresses the
+default gridlines where the paper supplies its own ruling.</p></dd>
 
 
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
@@ -146,6 +150,7 @@ uses <code>getOption("ggsketch.seed", 1L)</code>.</p></dd>
     <div class="dont-index"><p>Other sketch-theme:
 <code><a href="coord_sketch.html">CoordSketch</a></code>,
 <code><a href="coord_sketch_polar.html">CoordSketchPolar</a></code>,
+<code><a href="coord_sketch_sf.html">CoordSketchSf</a></code>,
 <code><a href="element_sketch_line.html">element_sketch_line()</a></code>,
 <code><a href="ggsketch_check_fonts.html">ggsketch_check_fonts()</a></code>,
 <code><a href="ggsketch_save.html">ggsketch_save()</a></code>,
@@ -154,6 +159,7 @@ uses <code>getOption("ggsketch.seed", 1L)</code>.</p></dd>
 <code><a href="scale_roughness_continuous.html">scale_roughness_continuous()</a></code>,
 <code><a href="scale_sketch.html">scale_sketch</a></code>,
 <code><a href="scale_tone_continuous.html">scale_tone_continuous()</a></code>,
+<code><a href="sketch_font.html">sketch_font()</a></code>,
 <code><a href="sketch_palette.html">sketch_palette()</a></code></p></div>
     </div>
 

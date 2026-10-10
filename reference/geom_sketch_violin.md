@@ -54,7 +54,11 @@ geom_sketch_violin(
 
 - ...:
 
-  Other arguments passed on to the layer.
+  Other arguments passed on to the layer. These include
+  `fill_roughness`, the roughness of the fill strokes (`NULL`, the
+  default, ties it to the outline as `roughness * 0.5`), and
+  `fill_seed`, the seed of the fill (`NULL` derives it from `seed`; set
+  an integer to reshuffle the fill without moving the outline).
 
 - trim, scale:
 
@@ -91,7 +95,10 @@ geom_sketch_violin(
 
 - hachure_gap:
 
-  Fill line gap in npc units (`NULL` = 7% of diagonal).
+  Fill line gap in device inches (`NULL` = 15% of the polygon's smaller
+  drawn extent, clamped to \[0.04, 0.15\] inches). Very fine fills are
+  thinned to `getOption("ggsketch.max_strokes")` strokes; see
+  [ggsketch-package](https://orijitghosh.github.io/ggsketch/reference/ggsketch-package.md).
 
 - fill_weight:
 
@@ -137,6 +144,7 @@ Other sketch-geoms:
 [`GeomSketchLollipop`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_lollipop.md),
 [`GeomSketchMarkCircle`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_mark_circle.md),
 [`GeomSketchMarkHull`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_mark_hull.md),
+[`GeomSketchNote`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_note.md),
 [`GeomSketchPath`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_path.md),
 [`GeomSketchPoint`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point.md),
 [`GeomSketchPolygon`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_polygon.md),
@@ -164,6 +172,7 @@ Other sketch-geoms:
 [`annotate_sketch_arrow()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_arrow.md),
 [`annotate_sketch_callout()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_callout.md),
 [`annotate_sketch_highlight()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_highlight.md),
+[`annotate_sketch_note()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_note.md),
 [`geom_sketch_alluvial()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_alluvial.md),
 [`geom_sketch_arc_diagram()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_arc_diagram.md),
 [`geom_sketch_bin2d()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_bin2d.md),
@@ -181,6 +190,7 @@ Other sketch-geoms:
 [`geom_sketch_marimekko()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_marimekko.md),
 [`geom_sketch_mosaic()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_mosaic.md),
 [`geom_sketch_parallel()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_parallel.md),
+[`geom_sketch_point_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md),
 [`geom_sketch_qq()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_qq.md),
 [`geom_sketch_quantile()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_quantile.md),
 [`geom_sketch_rose()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_rose.md),

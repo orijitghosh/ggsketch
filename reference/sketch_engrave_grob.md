@@ -63,7 +63,10 @@ sketch_engrave_grob(
 
   Hard pitch floor in inches: ladder layers finer than this are dropped,
   so the darkest tones cannot explode into a runaway number of strokes.
-  Default 0.012.
+  Default 0.012. The layers that remain are also held to
+  `getOption("ggsketch.max_strokes")` strokes in all: past it, every
+  layer's pitch widens by one factor (see
+  [ggsketch-package](https://orijitghosh.github.io/ggsketch/reference/ggsketch-package.md)).
 
 - gp:
 
@@ -85,9 +88,11 @@ Other grob-layer:
 [`sketch_callout_grob()`](https://orijitghosh.github.io/ggsketch/reference/sketch_callout_grob.md),
 [`sketch_dotplot_grob()`](https://orijitghosh.github.io/ggsketch/reference/sketch_dotplot_grob.md),
 [`sketch_ellipse_grob()`](https://orijitghosh.github.io/ggsketch/reference/sketch_ellipse_grob.md),
+[`sketch_note_grob()`](https://orijitghosh.github.io/ggsketch/reference/sketch_note_grob.md),
 [`sketch_path_grob()`](https://orijitghosh.github.io/ggsketch/reference/sketch_path_grob.md),
 [`sketch_polygon_grob()`](https://orijitghosh.github.io/ggsketch/reference/sketch_polygon_grob.md),
 [`sketch_repel_grob()`](https://orijitghosh.github.io/ggsketch/reference/sketch_repel_grob.md),
 [`sketch_spray_grob()`](https://orijitghosh.github.io/ggsketch/reference/sketch_spray_grob.md),
 [`sketch_stroke_grob()`](https://orijitghosh.github.io/ggsketch/reference/sketch_stroke_grob.md),
+[`sketch_tape_grob()`](https://orijitghosh.github.io/ggsketch/reference/sketch_tape_grob.md),
 [`sketch_wedge_grob()`](https://orijitghosh.github.io/ggsketch/reference/sketch_wedge_grob.md)

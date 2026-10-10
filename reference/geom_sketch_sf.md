@@ -5,17 +5,21 @@ A hand-drawn take on
 Roughens the boundaries of sf geometry: `(MULTI)POLYGON` features are
 filled with a hole-aware hachure (or any `fill_style`),
 `(MULTI)LINESTRING` features become sketch paths, and `(MULTI)POINT`
-features become sketch points. One call draws whichever geometry types
-are present.
+features become sketch points. One layer draws whichever geometry types
+are present, geometry collections included.
 
 ## Usage
 
 ``` r
 GeomSketchSfPolygon
 
+GeomSketchSf
+
 geom_sketch_sf(
   mapping = ggplot2::aes(),
   data = NULL,
+  stat = "sf",
+  position = "identity",
   ...,
   fill_style = "hachure",
   roughness = 1,
@@ -24,7 +28,7 @@ geom_sketch_sf(
   seed = NULL,
   na.rm = FALSE,
   show.legend = NA,
-  inherit.aes = FALSE
+  inherit.aes = TRUE
 )
 ```
 
@@ -34,16 +38,30 @@ geom_sketch_sf(
 
   Aesthetic mappings created by
   [`ggplot2::aes()`](https://ggplot2.tidyverse.org/reference/aes.html),
-  referring to columns of `data` (e.g. `aes(fill = pop)`). The geometry
-  column is handled automatically - do not map it.
+  referring to columns of the data (e.g. `aes(fill = pop)`). The
+  geometry column is found automatically; map `geometry` only to pick a
+  different one.
 
 - data:
 
-  An `sf` or `sfc` object (required).
+  An `sf` object, or a bare `sfc` geometry column. `NULL` (the default)
+  uses the plot's data.
+
+- stat, position:
+
+  The statistical transformation and position adjustment; as for
+  [`ggplot2::geom_sf()`](https://ggplot2.tidyverse.org/reference/ggsf.html).
 
 - ...:
 
-  Other arguments passed on to the underlying layers.
+  Other arguments passed on to
+  [`ggplot2::layer_sf()`](https://ggplot2.tidyverse.org/reference/layer_sf.html):
+  fixed aesthetics such as `colour = "navy"` or `linewidth = 0.3`, and
+  the fill parameters `hachure_angle`, `hachure_gap` (device inches;
+  `NULL` picks 15% of each polygon's smaller drawn extent, clamped to
+  \[0.04, 0.15\] inches), `fill_weight`, `fill_roughness` and
+  `fill_seed` (see
+  [`geom_sketch_polygon()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_polygon.md)).
 
 - fill_style:
 
@@ -55,32 +73,67 @@ geom_sketch_sf(
 
   Sketch parameters; see
   [`geom_sketch_path()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_path.md).
+  Points are roughened at half `roughness`.
 
 - na.rm:
 
   Remove missing values silently? Default `FALSE`.
 
-- show.legend, inherit.aes:
+- show.legend:
 
-  Standard layer arguments. `inherit.aes` defaults to `FALSE` (as for
-  [`geom_sf()`](https://ggplot2.tidyverse.org/reference/ggsf.html)).
+  Logical, or one of `"point"`, `"line"` or `"polygon"` to choose the
+  kind of legend key, as for
+  [`geom_sf()`](https://ggplot2.tidyverse.org/reference/ggsf.html).
+
+- inherit.aes:
+
+  If `TRUE` (the default, as for
+  [`geom_sf()`](https://ggplot2.tidyverse.org/reference/ggsf.html)),
+  combine the layer's mapping with the plot's.
 
 ## Value
 
-A list of `ggplot2` layers (one per geometry kind present).
+A list holding the layer and a default coord, a
+[`coord_sketch_sf()`](https://orijitghosh.github.io/ggsketch/reference/coord_sketch_sf.md)
+(a
+[`ggplot2::coord_sf()`](https://ggplot2.tidyverse.org/reference/ggsf.html)
+that draws the graticule as the theme draws its grid lines), as
+[`geom_sf()`](https://ggplot2.tidyverse.org/reference/ggsf.html)
+returns; add it to a plot with `+`.
 
 ## Details
 
-Requires the sf package. Unlike
-[`geom_sf()`](https://ggplot2.tidyverse.org/reference/ggsf.html), this
-does not integrate with
-[`coord_sf()`](https://ggplot2.tidyverse.org/reference/ggsf.html); it
-plots in **planar coordinates**, so pre-project longitude/latitude data
-with
-[`sf::st_transform()`](https://r-spatial.github.io/sf/reference/st_transform.html)
-for an undistorted map. The `data` argument must be given explicitly (an
-`sf` or `sfc` object); aesthetics in `mapping` refer to columns of that
-object.
+Requires the sf package. Like
+[`geom_sf()`](https://ggplot2.tidyverse.org/reference/ggsf.html) the
+layer is built on
+[`ggplot2::stat_sf()`](https://ggplot2.tidyverse.org/reference/ggsf.html)
+and
+[`ggplot2::coord_sf()`](https://ggplot2.tidyverse.org/reference/ggsf.html):
+it finds the geometry column of the plot's or the layer's data on its
+own (so `ggplot(my_sf) + geom_sketch_sf()` works), the map is drawn in
+the data's coordinate reference system or the one given to
+`coord_sf(crs = )`, and
+[`coord_sf()`](https://ggplot2.tidyverse.org/reference/ggsf.html) draws
+the graticule. Under another coord, such as
+[`coord_fixed()`](https://ggplot2.tidyverse.org/reference/coord_fixed.html),
+the geometry is drawn unprojected in its own units.
+
+The layer's default coord is a
+[`coord_sketch_sf()`](https://orijitghosh.github.io/ggsketch/reference/coord_sketch_sf.md)
+that draws the graticule hand-drawn when the theme's major grid lines
+are
+[`element_sketch_line()`](https://orijitghosh.github.io/ggsketch/reference/element_sketch_line.md)s,
+as under `theme_sketch(rough_frame = TRUE)`, and crisp otherwise. To set
+a projection and keep that, add `coord_sketch_sf(crs = )` rather than
+`coord_sf(crs = )`;
+[`coord_sketch_sf()`](https://orijitghosh.github.io/ggsketch/reference/coord_sketch_sf.md)
+also roughens the graticule under any theme.
+
+Unmapped aesthetics default per geometry: polygons take a grey hachure
+with a dark outline, lines and points the defaults of
+[`geom_sketch_path()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_path.md)
+and
+[`geom_sketch_point()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point.md).
 
 ## See also
 
@@ -106,6 +159,7 @@ Other sketch-geoms:
 [`GeomSketchLollipop`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_lollipop.md),
 [`GeomSketchMarkCircle`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_mark_circle.md),
 [`GeomSketchMarkHull`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_mark_hull.md),
+[`GeomSketchNote`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_note.md),
 [`GeomSketchPath`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_path.md),
 [`GeomSketchPoint`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point.md),
 [`GeomSketchPolygon`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_polygon.md),
@@ -133,6 +187,7 @@ Other sketch-geoms:
 [`annotate_sketch_arrow()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_arrow.md),
 [`annotate_sketch_callout()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_callout.md),
 [`annotate_sketch_highlight()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_highlight.md),
+[`annotate_sketch_note()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_note.md),
 [`geom_sketch_alluvial()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_alluvial.md),
 [`geom_sketch_arc_diagram()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_arc_diagram.md),
 [`geom_sketch_bin2d()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_bin2d.md),
@@ -150,6 +205,7 @@ Other sketch-geoms:
 [`geom_sketch_marimekko()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_marimekko.md),
 [`geom_sketch_mosaic()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_mosaic.md),
 [`geom_sketch_parallel()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_parallel.md),
+[`geom_sketch_point_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md),
 [`geom_sketch_qq()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_qq.md),
 [`geom_sketch_quantile()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_quantile.md),
 [`geom_sketch_rose()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_rose.md),
@@ -162,8 +218,20 @@ Other sketch-geoms:
 ``` r
 library(ggplot2)
 nc <- sf::st_read(system.file("shape/nc.shp", package = "sf"), quiet = TRUE)
-ggplot() +
-  geom_sketch_sf(data = nc, aes(fill = AREA), seed = 1L) +
+ggplot(nc) +
+  geom_sketch_sf(aes(fill = AREA), seed = 1L) +
   scale_fill_viridis_c() +
   theme_void()
+
+
+# coord_sf() projects the map
+ggplot(nc[1:20, ]) +
+  geom_sketch_sf(fill_style = "cross_hatch", seed = 2L) +
+  coord_sf(crs = 32119)
+
+
+# coord_sketch_sf() projects it too, with a hand-drawn graticule
+ggplot(nc[1:20, ]) +
+  geom_sketch_sf(fill_style = "cross_hatch", seed = 2L) +
+  coord_sketch_sf(crs = 32119, seed = 2L)
 ```

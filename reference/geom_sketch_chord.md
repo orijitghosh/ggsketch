@@ -3,11 +3,9 @@
 Draws a hand-drawn chord diagram: nodes are placed on a circle, each
 given an arc proportional to its total flow, and every weighted relation
 becomes a ribbon whose ends are sub-arcs on the two nodes, joined by
-curves through the centre. Like
-[`geom_sketch_sf()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_sf.md),
-this is a constructor that returns a list of ordinary sketch layers
-(roughened ribbons, rim segments and handwriting labels), so it composes
-with `+`; pair it with
+curves through the centre. This is a constructor that returns a list of
+ordinary sketch layers (roughened ribbons, rim segments and handwriting
+labels), so it composes with `+`; pair it with
 [`coord_equal()`](https://ggplot2.tidyverse.org/reference/coord_fixed.html)
 and
 [`theme_void()`](https://ggplot2.tidyverse.org/reference/ggtheme.html).
@@ -53,7 +51,10 @@ geom_sketch_chord(
 
 - ...:
 
-  Other arguments passed on to the ribbon layer.
+  Other arguments passed on to the ribbon layer, such as
+  `fill_roughness` and `fill_seed`, which set the fill's roughness and
+  seed apart from the outline's (see
+  [`geom_sketch_polygon()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_polygon.md)).
 
 - gap:
 
@@ -120,6 +121,7 @@ Other sketch-geoms:
 [`GeomSketchLollipop`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_lollipop.md),
 [`GeomSketchMarkCircle`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_mark_circle.md),
 [`GeomSketchMarkHull`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_mark_hull.md),
+[`GeomSketchNote`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_note.md),
 [`GeomSketchPath`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_path.md),
 [`GeomSketchPoint`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point.md),
 [`GeomSketchPolygon`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_polygon.md),
@@ -148,6 +150,7 @@ Other sketch-geoms:
 [`annotate_sketch_arrow()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_arrow.md),
 [`annotate_sketch_callout()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_callout.md),
 [`annotate_sketch_highlight()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_highlight.md),
+[`annotate_sketch_note()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_note.md),
 [`geom_sketch_alluvial()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_alluvial.md),
 [`geom_sketch_arc_diagram()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_arc_diagram.md),
 [`geom_sketch_bin2d()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_bin2d.md),
@@ -164,6 +167,7 @@ Other sketch-geoms:
 [`geom_sketch_marimekko()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_marimekko.md),
 [`geom_sketch_mosaic()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_mosaic.md),
 [`geom_sketch_parallel()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_parallel.md),
+[`geom_sketch_point_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md),
 [`geom_sketch_qq()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_qq.md),
 [`geom_sketch_quantile()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_quantile.md),
 [`geom_sketch_rose()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_rose.md),

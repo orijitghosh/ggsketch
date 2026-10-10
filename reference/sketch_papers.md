@@ -27,6 +27,7 @@ Other sketch-paper:
 
 ``` r
 sketch_papers()
-#> [1] "none"       "notebook"   "graph"      "dotted"     "aged"      
-#> [6] "blueprint"  "chalkboard" "kraft"     
+#>  [1] "none"       "notebook"   "graph"      "dotted"     "aged"      
+#>  [6] "blueprint"  "chalkboard" "kraft"      "legal_pad"  "index_card"
+#> [11] "whiteboard"
 ```

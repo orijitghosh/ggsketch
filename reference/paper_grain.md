@@ -9,8 +9,8 @@ Smooth grounds wick little; rough grounds (aged, kraft) wick a lot.
 Smooth, machine papers (notebook / graph / dotted) sit low; the textured
 grounds climb toward
 
-1.  `theme_sketch(paper = )` reads this so washes drawn on a paper pick
-    up its tooth automatically.
+1.  A whiteboard does not wick at all. `theme_sketch(paper = )` reads
+    this so washes drawn on a paper pick up its tooth automatically.
 
 ## Usage
 

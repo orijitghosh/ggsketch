@@ -1,5 +1,278 @@
 # Changelog
 
+## ggsketch 2.1.0
+
+Interactive sketch plots with ggiraph, sf maps built the way
+[`geom_sf()`](https://ggplot2.tidyverse.org/reference/ggsf.html) is, R’s
+point shapes, and fixes to the defaults that most plots touch. Some
+fixes change how existing plots draw (see Bug fixes): hatched fills pick
+their default gap in inches and stay inside their outlines, and on
+ggplot2 \>= 4.0 dark themes draw unmapped marks in a light ink.
+
+- **Interactive sketch plots with ggiraph.** New interactive versions of
+  the point, col, bar, histogram, rect, tile, polygon, area, ribbon,
+  line, path, step, segment, boxplot, text and sf geoms
+  ([`geom_sketch_point_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md),
+  [`geom_sketch_line_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
+  and so on) take ggiraph’s `tooltip`, `data_id`, `onclick` and other
+  interactive aesthetics. Render the plot with
+  [`ggiraph::girafe()`](https://davidgohel.github.io/ggiraph/reference/girafe.html)
+  and every stroke of a bar, point, line, box, label or map feature
+  shows its tooltip and highlights with the rest of its shape on hover.
+  Each filled shape, point and box also gets an invisible area under its
+  strokes, so the tooltip shows anywhere inside a hatched bar or an
+  empty box, not only on its lines, and each line gets an invisible band
+  about an eighth of an inch wide, so a thin, wobbly stroke is easy to
+  hover. On any other device the layers draw exactly as the sketch geoms
+  do. ggiraph is a suggested package.
+- **[`geom_sketch_sf()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_sf.md)
+  is a real sf layer.** It is now built the way
+  [`geom_sf()`](https://ggplot2.tidyverse.org/reference/ggsf.html) is,
+  on [`stat_sf()`](https://ggplot2.tidyverse.org/reference/ggsf.html)
+  and [`coord_sf()`](https://ggplot2.tidyverse.org/reference/ggsf.html):
+  `ggplot(nc) + geom_sketch_sf()` finds the geometry column without
+  `data =`, maps keep their true shape, `coord_sf(crs = )` projects
+  them, and the graticule and degree labels come with it. One layer (the
+  new `GeomSketchSf`) draws every geometry kind, geometry collections
+  included, and polygons, lines and points each take the defaults of
+  their own sketch geom. `data =` with an `sf` object or a bare `sfc`
+  still works, and under a non-sf coord such as
+  [`coord_fixed()`](https://ggplot2.tidyverse.org/reference/coord_fixed.html)
+  the geometry is drawn unprojected, as before. To match
+  [`geom_sf()`](https://ggplot2.tidyverse.org/reference/ggsf.html),
+  `inherit.aes` now defaults to `TRUE`, and the function returns the
+  layer plus a default coord (a
+  [`coord_sketch_sf()`](https://orijitghosh.github.io/ggsketch/reference/coord_sketch_sf.md),
+  below) rather than one layer per geometry kind. Points now follow the
+  layer’s `roughness`, at half strength, so the default still draws them
+  at 0.5.
+- **Hand-drawn graticules on sf maps.** New
+  [`coord_sketch_sf()`](https://orijitghosh.github.io/ggsketch/reference/coord_sketch_sf.md),
+  the sf companion to
+  [`coord_sketch()`](https://orijitghosh.github.io/ggsketch/reference/coord_sketch.md),
+  projects and lays out a map as
+  [`coord_sf()`](https://ggplot2.tidyverse.org/reference/ggsf.html) does
+  and draws the graticule and axis ticks hand-drawn under any theme.
+  [`geom_sketch_sf()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_sf.md)’s
+  default coord draws the graticule as the theme draws its grid lines:
+  hand-drawn under `theme_sketch(rough_frame = TRUE)` or with an
+  [`element_sketch_line()`](https://orijitghosh.github.io/ggsketch/reference/element_sketch_line.md)
+  grid, where
+  [`coord_sf()`](https://ggplot2.tidyverse.org/reference/ggsf.html)
+  always drew it straight, and as before under other themes.
+- **Sketch points take every point shape.**
+  [`geom_sketch_point()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point.md)
+  used to draw a rough circle whatever the `shape`; it now draws R’s
+  shapes 0-25 as hand-drawn glyphs (squares, triangles, diamonds,
+  pluses, crosses, stars and their combinations) at R’s own relative
+  sizes, and named shapes such as `"triangle filled"` work too. Solid
+  shapes 15-20 are filled with the point’s colour and shapes 21-25 with
+  `fill`, so `aes(shape = )`, `aes(fill = )` and
+  [`scale_shape()`](https://ggplot2.tidyverse.org/reference/scale_shape.html)
+  behave as they do for
+  [`geom_point()`](https://ggplot2.tidyverse.org/reference/geom_point.html),
+  overlapping filled points stack in data order, and legend keys match.
+  The new `fill_style` argument hatches the filled shapes instead (any
+  fill style but `"watercolor"`), with the usual `hachure_angle`,
+  `hachure_gap`, `fill_weight`, `fill_roughness` and `fill_seed`. Other
+  shapes, such as single characters, are drawn as ordinary unsketched
+  points, and points with a missing shape are dropped with a warning.
+  The pointrange, network-node, boxplot-outlier and
+  [`geom_sketch_sf()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_sf.md)
+  points take shapes and fills the same way. The default shape is now 1,
+  the open circle that was always drawn, so plots that don’t set a shape
+  are unchanged, bit for bit; a plot that sets `shape = 19` (the old
+  default value) now gets a filled circle.
+- **Much faster sketch points.**
+  [`geom_sketch_point()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point.md)
+  now roughens every point in one batch and draws them all as a single
+  polyline grob instead of a grob tree per point, so a 5,000-point
+  scatter renders roughly 8-15 times faster (well under a second to SVG,
+  from 6-7 seconds). Every geom that draws sketch points benefits
+  (pointrange, lollipop, dumbbell, slope, network nodes, boxplot
+  outliers, legend keys), and
+  [`geom_sketch_circle()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_circle.md)
+  batches its outlines the same way. The drawn geometry is unchanged,
+  bit for bit, for a given seed.
+- **Sticky notes and tape.**
+  [`annotate_sketch_note()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_note.md)
+  sticks a handwritten note on a plot: the label on a slightly tilted
+  square of yellow paper with a roughened outline, a faint shadow and a
+  strip of translucent tape with torn ends across its top
+  (`tape = "corners"` tapes both top corners instead, `"none"` leaves it
+  off).
+  [`geom_sketch_note()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_note.md)
+  draws one note per row of data – map `fill` to colour-code them – and
+  [`annotate_sketch_tape()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_note.md)
+  lays a strip of tape anywhere on the plot. Notes size themselves to
+  their labels, and the labels use the same font as the callouts. The
+  grobs are
+  [`sketch_note_grob()`](https://orijitghosh.github.io/ggsketch/reference/sketch_note_grob.md)
+  and
+  [`sketch_tape_grob()`](https://orijitghosh.github.io/ggsketch/reference/sketch_tape_grob.md).
+- **Three more paper grounds.** `theme_sketch(paper = )` and
+  [`element_sketch_paper()`](https://orijitghosh.github.io/ggsketch/reference/element_sketch_paper.md)
+  take `"legal_pad"` (a canary pad with wide blue rules and a double red
+  margin), `"index_card"` (a white card with a red header rule and blue
+  rules below it) and `"whiteboard"` (a cool white board with faint
+  streaks of wiped-off marker, and no tooth for washes to feather into).
+  A new `sketch_style("whiteboard")` pairs the board with dry-erase
+  marker colours; draw the lines with `medium = "marker"` to match.
+- **Drift and fatigue in the drawing hand (opt-in).** Set
+  `options(ggsketch.tremor = sketch_tremor(drift = , fatigue = ))` and
+  every roughened stroke – lines, shape and circle outlines, arrows,
+  leaders and the hand-drawn frame – picks up two habits of a real hand:
+  long strokes wander gently off course and back while their ends stay
+  put (drift), and each stroke starts steady and grows shakier over its
+  first few inches (fatigue). The effect scales with `roughness` and is
+  seeded like the rest of the sketch. Fills, points and text are
+  unchanged, and with the option unset (the default) every plot draws
+  exactly as before.
+  [`roughen_polyline()`](https://orijitghosh.github.io/ggsketch/reference/roughen_polyline.md)
+  gains a matching `tremor` argument.
+- **[`sketch_font()`](https://orijitghosh.github.io/ggsketch/reference/sketch_font.md)
+  returns the handwriting font in use.** The new exported getter gives
+  the family that
+  [`geom_sketch_text()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_text.md),
+  [`geom_sketch_label()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_text.md)
+  and `theme_sketch(base_family = "auto")` resolve to (or `""` when
+  there is none), so other text can match the sketch layers without
+  reaching into a layer’s parameters.
+  [`ggsketch_check_fonts()`](https://orijitghosh.github.io/ggsketch/reference/ggsketch_check_fonts.md)
+  now counts fonts registered with
+  [`register_sketch_font()`](https://orijitghosh.github.io/ggsketch/reference/register_sketch_font.md)
+  as available, lists one font per line, and names the family sketch
+  text uses.
+- **A cap on fill strokes.** A fill’s stroke count grows as its gap
+  shrinks (dots and dashes with its square), so a tiny `hachure_gap`, a
+  very large device or thousands of hatched shapes could ask for
+  hundreds of thousands of strokes and stall the device (a 5-inch square
+  of dots at a 0.005-inch gap ran for over ten minutes). Each fill grob
+  now estimates its strokes before drawing and, past
+  `options(ggsketch.max_strokes)` (default 20,000), widens all its gaps
+  by one factor so the fill thins evenly, with a warning. `Inf` turns
+  the cap off. Hatched shapes, circles, pie and rose wedges, filled
+  contour bands, hatched points and
+  [`geom_sketch_engrave()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_engrave.md)
+  all honour it; the engraving’s `min_gap_in` floor still applies first.
+  Fills under the cap are unchanged. The package help page
+  ([`?ggsketch`](https://orijitghosh.github.io/ggsketch/reference/ggsketch-package.md))
+  now lists the package options.
+
+#### Bug fixes
+
+- **Sketch geoms follow the theme’s ink and paper (ggplot2 \>= 4.0).**
+  The geoms’ default colours and fills now read the theme’s
+  [`element_geom()`](https://ggplot2.tidyverse.org/reference/element.html)
+  ink and paper, as ggplot2’s own geoms do. So
+  `sketch_style("chalkboard")`, `sketch_style("blueprint")`,
+  `theme_sketch(dark = TRUE)`, and the dark `theme_sketch(paper = )`
+  grounds draw unmapped marks in a light ink instead of black on a dark
+  ground, and `theme(geom = element_geom(ink = ))` restyles sketch
+  layers too. Under the default theme every default resolves to the same
+  colour as before, so existing plots are unchanged; on ggplot2 3.5 the
+  fixed defaults are kept.
+- **One `hachure_gap` unit and default across the filled geoms.** A
+  `NULL` `hachure_gap` is now picked at draw time from the drawn shape
+  everywhere – 15% of its smaller extent in device inches, clamped to
+  \[0.04, 0.15\] – the rule
+  [`geom_sketch_rect()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_rect.md)
+  and
+  [`geom_sketch_col()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_col.md)
+  already used.
+  [`geom_sketch_polygon()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_polygon.md),
+  [`geom_sketch_area()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_ribbon.md),
+  [`geom_sketch_ribbon()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_ribbon.md),
+  [`geom_sketch_density()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_density.md),
+  [`geom_sketch_ridgeline()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_ridgeline.md),
+  [`geom_sketch_violin()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_violin.md),
+  [`geom_sketch_smooth()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_smooth.md),
+  [`geom_sketch_sf()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_sf.md),
+  [`geom_sketch_radar()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_radar.md),
+  [`geom_sketch_hex()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_hex.md)
+  and the boxplot/crossbar boxes used to guess a gap from npc or data
+  units, so small shapes smeared into near-solid patches and the pitch
+  shifted with the panel size.
+  [`sketch_band_grob()`](https://orijitghosh.github.io/ggsketch/reference/sketch_band_grob.md)
+  also accepts `hachure_gap = NULL`. The upper clamp drops from 0.4 to
+  0.15 inches, so very wide bars (over an inch across) hatch denser than
+  in 2.0; narrower bars are unchanged. An explicit `hachure_gap` was
+  already drawn in inches and still is; the docs that called it an npc
+  fraction are corrected. Hatched
+  [`geom_sketch_sf()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_sf.md)
+  maps render about twice as fast at half the SVG size.
+- **Pies, donuts, circles and ellipses use the same default gap.**
+  [`geom_sketch_pie()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_pie.md),
+  [`geom_sketch_donut()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_pie.md),
+  [`geom_sketch_circle()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_circle.md)
+  and
+  [`geom_sketch_ellipse()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_circle.md),
+  and the
+  [`sketch_wedge_grob()`](https://orijitghosh.github.io/ggsketch/reference/sketch_wedge_grob.md)
+  and
+  [`sketch_ellipse_grob()`](https://orijitghosh.github.io/ggsketch/reference/sketch_ellipse_grob.md)
+  grobs behind them, now default to `hachure_gap = NULL`. The gap is
+  picked at draw time as for every other filled geom: 15% of each
+  slice’s or shape’s smaller drawn extent in device inches, clamped to
+  \[0.04, 0.15\]. Hatched pies used 2% of the panel’s smaller side and
+  circles 7% of their diameter, so small circles and thin slices smeared
+  into near-solid patches. Now big slices and circles hatch at 0.15
+  inches, and slivers and small circles keep a few readable lines. An
+  explicit number keeps its old unit (a fraction of the panel’s smaller
+  side for pies and donuts, of the diameter for circles and ellipses),
+  so `hachure_gap = 0.02` on a pie or `0.07` on a circle restores the
+  2.0 look.
+- **Hatching stays inside its outline.** The scan-line filler behind
+  every line-based fill style (hachure, cross-hatch, zigzag, zigzag
+  line, scribble, dots, dashed, pencil shade) and behind
+  [`geom_sketch_engrave()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_engrave.md)
+  started each sloped edge at its lowest vertex rather than at the first
+  scan line it crosses, so fill lines could stop short of one side of a
+  shape and poke out of the other by up to a `hachure_gap`. Fill lines
+  now end on the boundary, so hatched shapes fit their outlines; hatched
+  output moves slightly for a given seed.
+  [`hachure_fill()`](https://orijitghosh.github.io/ggsketch/reference/hachure_fill.md)
+  and
+  [`hachure_fill_multi()`](https://orijitghosh.github.io/ggsketch/reference/hachure_fill_multi.md)
+  return the corrected lines.
+- **`fill_roughness` and `fill_seed` work on every fill.** 2.0.0 gave
+  every fill-bearing geom these two, but
+  [`geom_sketch_pie()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_pie.md)
+  /
+  [`geom_sketch_donut()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_pie.md),
+  [`geom_sketch_contour_filled()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_contour_filled.md)
+  /
+  [`geom_sketch_density_2d_filled()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_contour_filled.md),
+  the mark geoms
+  ([`geom_sketch_mark_hull()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_mark_hull.md),
+  `_circle()`, `_ellipse()`, `_rect()`),
+  [`geom_sketch_radar()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_radar.md)
+  and
+  [`geom_sketch_sf()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_sf.md)
+  dropped them with an “Ignoring unknown parameters” warning. They now
+  set the fill’s roughness and seed apart from the outline’s, as on the
+  other filled geoms, and
+  [`sketch_wedge_grob()`](https://orijitghosh.github.io/ggsketch/reference/sketch_wedge_grob.md)
+  and
+  [`sketch_band_grob()`](https://orijitghosh.github.io/ggsketch/reference/sketch_band_grob.md)
+  take them too.
+  [`geom_sketch_pointrange()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_linerange.md)
+  and
+  [`geom_sketch_node()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_edge.md)
+  also take `fill_style` and the other fill settings of
+  [`geom_sketch_point()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point.md),
+  to hatch their filled shapes. Defaults are unchanged, so existing
+  plots draw the same. The help pages of the filled geoms now list both
+  arguments.
+- **Mark geoms cope with a lone point.**
+  [`geom_sketch_mark_circle()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_mark_circle.md),
+  [`geom_sketch_mark_ellipse()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_mark_circle.md)
+  and
+  [`geom_sketch_mark_rect()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_mark_circle.md)
+  failed to build when one group had a single point and another had
+  more. Now the lone point’s group simply gets no mark, as it already
+  did when it was the only group.
+
 ## ggsketch 2.0.0
 
 CRAN release: 2026-07-17

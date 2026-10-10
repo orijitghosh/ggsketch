@@ -8,6 +8,7 @@
 <url><loc>https://orijitghosh.github.io/ggsketch/articles/ggsketch.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/articles/how-it-works.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/articles/index.html</loc></url>
+<url><loc>https://orijitghosh.github.io/ggsketch/articles/interactive.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/articles/theming.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/authors.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/index.html</loc></url>
@@ -18,10 +19,12 @@
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_arrow.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_callout.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_highlight.html</loc></url>
+<url><loc>https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_note.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/arrowhead.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/boil_gganimate.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/coord_sketch.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/coord_sketch_polar.html</loc></url>
+<url><loc>https://orijitghosh.github.io/ggsketch/reference/coord_sketch_sf.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/curve_fill.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/draw_key_sketch.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/element_sketch_line.html</loc></url>
@@ -69,10 +72,12 @@
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/geom_sketch_mark_circle.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/geom_sketch_mark_hull.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/geom_sketch_mosaic.html</loc></url>
+<url><loc>https://orijitghosh.github.io/ggsketch/reference/geom_sketch_note.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/geom_sketch_parallel.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/geom_sketch_path.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/geom_sketch_pie.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point.html</loc></url>
+<url><loc>https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/geom_sketch_polygon.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/geom_sketch_pyramid.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/geom_sketch_qq.html</loc></url>
@@ -126,8 +131,10 @@
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/sketch_engrave_grob.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/sketch_fill.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/sketch_fill_multi.html</loc></url>
+<url><loc>https://orijitghosh.github.io/ggsketch/reference/sketch_font.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/sketch_graph.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/sketch_media.html</loc></url>
+<url><loc>https://orijitghosh.github.io/ggsketch/reference/sketch_note_grob.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/sketch_palette.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/sketch_papers.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/sketch_path_grob.html</loc></url>
@@ -137,6 +144,8 @@
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/sketch_stroke_grob.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/sketch_style.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/sketch_styles.html</loc></url>
+<url><loc>https://orijitghosh.github.io/ggsketch/reference/sketch_tape_grob.html</loc></url>
+<url><loc>https://orijitghosh.github.io/ggsketch/reference/sketch_tremor.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/sketch_wedge_grob.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/spray_scatter.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/stroke_profile.html</loc></url>

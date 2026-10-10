@@ -32,7 +32,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggsketch</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -50,6 +50,7 @@
     <li><a class="dropdown-item" href="../articles/fill-styles.html">Fill styles in depth</a></li>
     <li><a class="dropdown-item" href="../articles/gallery.html">Gallery — every geom</a></li>
     <li><a class="dropdown-item" href="../articles/how-it-works.html">How it works</a></li>
+    <li><a class="dropdown-item" href="../articles/interactive.html">Interactive sketches</a></li>
     <li><a class="dropdown-item" href="../articles/theming.html">Theming &amp; fonts</a></li>
   </ul>
 </li>
@@ -83,7 +84,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>How it works</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/orijitghosh/ggsketch/blob/v2.0.0/vignettes/articles/how-it-works.Rmd" class="external-link"><code>vignettes/articles/how-it-works.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/orijitghosh/ggsketch/blob/main/vignettes/articles/how-it-works.Rmd" class="external-link"><code>vignettes/articles/how-it-works.Rmd</code></a></small>
       <div class="d-none name"><code>how-it-works.Rmd</code></div>
     </div>
 
@@ -105,7 +106,8 @@ polygons). ggsketch 2.0 adds more pure-geometry modules in the same
 spirit — variable-width stroke ribbons (<code><a href="../reference/stroke_ribbon.html">stroke_ribbon()</a></code>),
 watercolour washes (<code><a href="../reference/watercolor_wash.html">watercolor_wash()</a></code>), paper textures
 (<code><a href="../reference/paper_primitives.html">paper_primitives()</a></code>), and a squarified treemap layout
-(<code><a href="../reference/treemap_layout.html">treemap_layout()</a></code>).</p>
+(<code><a href="../reference/treemap_layout.html">treemap_layout()</a></code>); 2.1 adds the hand-drawn glyphs behind
+the 26 point shapes.</p>
 <p>You can call them directly:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Two passes of a roughened polyline through three points</span></span>
@@ -126,7 +128,7 @@ watercolour washes (<code><a href="../reference/watercolor_wash.html">watercolor
 <span><span class="va">segs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hachure_fill.html">hachure_fill</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span>,</span>
 <span>                     hachure_gap <span class="op">=</span> <span class="fl">0.2</span>, hachure_angle <span class="op">=</span> <span class="fl">45</span>, seed <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">segs</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 6</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 7</span></span></code></pre></div>
 <p>Because Layer 1 is pure, the package’s primary regression tests are
 deterministic <strong>geometry snapshots</strong> — they compare these
 numbers exactly, which is far more stable than comparing rendered
@@ -149,6 +151,13 @@ consistent physical scale regardless of the panel’s aspect ratio or the
 output device — and because <code>makeContent()</code> re-runs on each
 draw, resizing a plot re-roughens cleanly at the new size instead of
 stretching a cached path.</p>
+<p>Knowing the drawn size also lets a grob budget its fill. Before
+drawing, it estimates how many strokes the fill needs from each shape’s
+extent and gap, and past <code>options(ggsketch.max_strokes)</code>
+(20,000 by default) it widens every gap by one factor and warns, so a
+tiny <code>hachure_gap</code> thins the fill instead of stalling the
+device. The Layer 1 fillers themselves draw exactly what they are
+asked.</p>
 </div>
 <div class="section level2">
 <h2 id="layer-3-ggproto-geoms">Layer 3 — ggproto geoms<a class="anchor" aria-label="anchor" href="#layer-3-ggproto-geoms"></a>

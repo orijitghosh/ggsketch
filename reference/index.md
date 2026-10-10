@@ -268,6 +268,7 @@ Hand-drawn simple-features (sf) maps - roughened polygon, line and point
 geometry in one call (plots in planar coordinates).
 
 - [`GeomSketchSfPolygon`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_sf.md)
+  [`GeomSketchSf`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_sf.md)
   [`geom_sketch_sf()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_sf.md)
   : Sketchy simple-features (sf) maps
 
@@ -326,10 +327,35 @@ adds the boil on top of a gganimate data transition.
 - [`boil_gganimate()`](https://orijitghosh.github.io/ggsketch/reference/boil_gganimate.md)
   : Boil a gganimate animation (sketch wobble + data transitions)
 
+## Interactive
+
+Tooltips, hover highlighting and click actions with ggiraph for bars,
+points, lines, areas, boxplots, labels and maps: draw the layers, then
+render the plot with
+[`ggiraph::girafe()`](https://davidgohel.github.io/ggiraph/reference/girafe.html).
+
+- [`geom_sketch_point_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
+  [`geom_sketch_col_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
+  [`geom_sketch_bar_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
+  [`geom_sketch_polygon_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
+  [`geom_sketch_sf_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
+  [`geom_sketch_histogram_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
+  [`geom_sketch_rect_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
+  [`geom_sketch_tile_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
+  [`geom_sketch_area_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
+  [`geom_sketch_ribbon_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
+  [`geom_sketch_line_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
+  [`geom_sketch_path_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
+  [`geom_sketch_step_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
+  [`geom_sketch_segment_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
+  [`geom_sketch_boxplot_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
+  [`geom_sketch_text_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
+  : Interactive sketch geoms for ggiraph
+
 ## Text, annotations, theme & fonts
 
 Handwriting text, the content-aware arrow / callout / hull-mark toolkit,
-one-off annotations, theming, and font helpers.
+sticky notes, one-off annotations, theming, and font helpers.
 
 - [`geom_sketch_text()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_text.md)
   [`geom_sketch_label()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_text.md)
@@ -357,6 +383,13 @@ one-off annotations, theming, and font helpers.
 - [`annotate_sketch_highlight()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_highlight.md)
   [`annotate_sketch_underline()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_highlight.md)
   : Highlighter swipes and hand-drawn underlines
+- [`GeomSketchNote`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_note.md)
+  [`geom_sketch_note()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_note.md)
+  : Sketchy sticky notes
+- [`annotate_sketch_note()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_note.md)
+  [`annotate_sketch_tape()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_note.md)
+  [`GeomSketchTape`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_note.md)
+  : Add one-off sticky notes and tape
 - [`GeomSketchMarkHull`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_mark_hull.md)
   [`geom_sketch_mark_hull()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_mark_hull.md)
   : Sketchy hull marks around point groups
@@ -373,14 +406,16 @@ one-off annotations, theming, and font helpers.
   : Check for optional handwriting fonts
 - [`register_sketch_font()`](https://orijitghosh.github.io/ggsketch/reference/register_sketch_font.md)
   : Register a handwriting font for reproducible sketch text
+- [`sketch_font()`](https://orijitghosh.github.io/ggsketch/reference/sketch_font.md)
+  : The handwriting font sketch text is drawn in
 - [`ggsketch_save()`](https://orijitghosh.github.io/ggsketch/reference/ggsketch_save.md)
   : Save a sketch plot with a font-aware device
 
 ## Drawing media
 
 The `medium` system — how a stroke is laid down (pen, ink, fountain pen,
-ballpoint, brush, pencil, charcoal, pastel, marker, crayon, spray) — and
-its mappable scale.
+ballpoint, brush, pencil, charcoal, pastel, marker, crayon, spray) — its
+mappable scale, and the drawing hand’s drift and fatigue.
 
 - [`sketch_media()`](https://orijitghosh.github.io/ggsketch/reference/sketch_media.md)
   : The available drawing media
@@ -390,10 +425,14 @@ its mappable scale.
 
   Discrete scale for the drawing `medium` aesthetic
 
+- [`sketch_tremor()`](https://orijitghosh.github.io/ggsketch/reference/sketch_tremor.md)
+  : Drift and fatigue in the drawing hand
+
 ## Paper & ground
 
 Drawing surfaces for `theme_sketch(paper = )` — ruled, gridded, aged,
-blueprint, chalkboard and kraft grounds rendered as vector textures.
+blueprint, chalkboard, kraft, legal pad, index card and whiteboard
+grounds rendered as vector textures.
 
 - [`sketch_papers()`](https://orijitghosh.github.io/ggsketch/reference/sketch_papers.md)
   : The available paper grounds
@@ -405,7 +444,7 @@ blueprint, chalkboard and kraft grounds rendered as vector textures.
 ## Style presets
 
 One-call looks — paper, palette and default ink bundled per style
-(notebook, chalkboard, blueprint, field notes, graphite).
+(notebook, chalkboard, blueprint, field notes, graphite, whiteboard).
 
 - [`sketch_style()`](https://orijitghosh.github.io/ggsketch/reference/sketch_style.md)
   : Apply a complete hand-drawn style in one call
@@ -426,6 +465,9 @@ matching paper-and-ink colour palette.
 
 - [`coord_sketch_polar()`](https://orijitghosh.github.io/ggsketch/reference/coord_sketch_polar.md)
   : A hand-drawn polar coordinate system
+
+- [`coord_sketch_sf()`](https://orijitghosh.github.io/ggsketch/reference/coord_sketch_sf.md)
+  : A hand-drawn coordinate system for sf maps
 
 - [`scale_colour_sketch()`](https://orijitghosh.github.io/ggsketch/reference/scale_sketch.md)
   [`scale_color_sketch()`](https://orijitghosh.github.io/ggsketch/reference/scale_sketch.md)
@@ -481,6 +523,10 @@ Lower-level grobs that re-roughen in device space inside
   : Create a sketchy arrow grob
 - [`sketch_callout_grob()`](https://orijitghosh.github.io/ggsketch/reference/sketch_callout_grob.md)
   : Create a sketchy callout grob (boxed label + leader arrow)
+- [`sketch_note_grob()`](https://orijitghosh.github.io/ggsketch/reference/sketch_note_grob.md)
+  : Create a sketchy sticky-note grob
+- [`sketch_tape_grob()`](https://orijitghosh.github.io/ggsketch/reference/sketch_tape_grob.md)
+  : Create a sketchy tape-strip grob
 - [`sketch_repel_grob()`](https://orijitghosh.github.io/ggsketch/reference/sketch_repel_grob.md)
   : Create a sketchy repelled-label grob
 - [`sketch_band_grob()`](https://orijitghosh.github.io/ggsketch/reference/sketch_band_grob.md)

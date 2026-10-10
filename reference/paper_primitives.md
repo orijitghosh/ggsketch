@@ -26,14 +26,15 @@ paper_primitives(kind, width_in = 6, height_in = 4, seed = NULL)
 
 - seed:
 
-  Integer seed (for aged blotches).
+  Integer seed (for aged blotches and whiteboard ghosts).
 
 ## Value
 
 A list with `ground` (fill colour) and zero or more of `segs` (a list of
 homogeneous line groups, each `list(x0, y0, x1, y1, colour, lwd)`),
 `dots` (`list(x, y, r_in, colour)`), and `blotches` (a list of
-`list(x, y, fill)` polygons), or `NULL` for `"none"`.
+`list(x, y, fill)` polygons: aged stains or whiteboard ghosts), or
+`NULL` for `"none"`.
 
 ## See also
 

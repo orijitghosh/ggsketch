@@ -8,7 +8,15 @@ a seeded local RNG so the user's `.Random.seed` is never mutated
 ## Usage
 
 ``` r
-roughen_polyline(x, y, roughness = 1, bowing = 1, n_passes = 2L, seed = NULL)
+roughen_polyline(
+  x,
+  y,
+  roughness = 1,
+  bowing = 1,
+  n_passes = 2L,
+  seed = NULL,
+  tremor = getOption("ggsketch.tremor")
+)
 ```
 
 ## Arguments
@@ -33,6 +41,13 @@ roughen_polyline(x, y, roughness = 1, bowing = 1, n_passes = 2L, seed = NULL)
 - seed:
 
   Integer seed for reproducibility (ADR-0004).
+
+- tremor:
+
+  Drift and fatigue to add to every pass, a
+  [`sketch_tremor()`](https://orijitghosh.github.io/ggsketch/reference/sketch_tremor.md),
+  or `NULL` for none. Defaults to `getOption("ggsketch.tremor")`, which
+  is unset.
 
 ## Value
 

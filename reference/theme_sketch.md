@@ -33,9 +33,9 @@ theme_sketch(
 
   Base font family. Defaults to `getOption("ggsketch.base_family", "")`;
   `""` uses the device default. `"auto"` picks the first installed
-  handwriting font (see
-  [`ggsketch_check_fonts()`](https://orijitghosh.github.io/ggsketch/reference/ggsketch_check_fonts.md)),
-  falling back to the device default. Set
+  handwriting font, the one
+  [`sketch_font()`](https://orijitghosh.github.io/ggsketch/reference/sketch_font.md)
+  returns, falling back to the device default. Set
   `options(ggsketch.base_family = "auto")` to make every sketch plot's
   text (titles, axes, legend) use handwriting, not just the labels drawn
   by
@@ -55,7 +55,9 @@ theme_sketch(
 - dark:
 
   If `TRUE`, use the dark "chalkboard" preset. Default `FALSE` (light
-  "paper" preset).
+  "paper" preset). On ggplot2 \>= 4.0 the geoms' default ink switches to
+  a light colour too, so marks without a mapped or set colour stay
+  visible.
 
 - rough_frame:
 
@@ -78,11 +80,13 @@ theme_sketch(
   Paper ground drawn behind the data: one of
   [`sketch_papers()`](https://orijitghosh.github.io/ggsketch/reference/sketch_papers.md)
   (`"none"` (default), `"notebook"`, `"graph"`, `"dotted"`, `"aged"`,
-  `"blueprint"`, `"chalkboard"`, `"kraft"`). A non-`"none"` paper paints
-  a simulated texture as the panel background, recolours the plot ground
+  `"blueprint"`, `"chalkboard"`, `"kraft"`, `"legal_pad"`,
+  `"index_card"`, `"whiteboard"`). A non-`"none"` paper paints a
+  simulated texture as the panel background, recolours the plot ground
   and text to suit it (light text on the dark blueprint / chalkboard
-  grounds), and suppresses the default gridlines where the paper
-  supplies its own ruling.
+  grounds, and on ggplot2 \>= 4.0 light default geom ink as well), and
+  suppresses the default gridlines where the paper supplies its own
+  ruling.
 
 - seed:
 
@@ -99,6 +103,7 @@ object.
 Other sketch-theme:
 [`CoordSketch`](https://orijitghosh.github.io/ggsketch/reference/coord_sketch.md),
 [`CoordSketchPolar`](https://orijitghosh.github.io/ggsketch/reference/coord_sketch_polar.md),
+[`CoordSketchSf`](https://orijitghosh.github.io/ggsketch/reference/coord_sketch_sf.md),
 [`element_sketch_line()`](https://orijitghosh.github.io/ggsketch/reference/element_sketch_line.md),
 [`ggsketch_check_fonts()`](https://orijitghosh.github.io/ggsketch/reference/ggsketch_check_fonts.md),
 [`ggsketch_save()`](https://orijitghosh.github.io/ggsketch/reference/ggsketch_save.md),
@@ -107,6 +112,7 @@ Other sketch-theme:
 [`scale_roughness_continuous()`](https://orijitghosh.github.io/ggsketch/reference/scale_roughness_continuous.md),
 [`scale_sketch`](https://orijitghosh.github.io/ggsketch/reference/scale_sketch.md),
 [`scale_tone_continuous()`](https://orijitghosh.github.io/ggsketch/reference/scale_tone_continuous.md),
+[`sketch_font()`](https://orijitghosh.github.io/ggsketch/reference/sketch_font.md),
 [`sketch_palette()`](https://orijitghosh.github.io/ggsketch/reference/sketch_palette.md)
 
 ## Examples

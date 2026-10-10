@@ -19,7 +19,8 @@ watercolour washes
 paper textures
 ([`paper_primitives()`](https://orijitghosh.github.io/ggsketch/reference/paper_primitives.md)),
 and a squarified treemap layout
-([`treemap_layout()`](https://orijitghosh.github.io/ggsketch/reference/treemap_layout.md)).
+([`treemap_layout()`](https://orijitghosh.github.io/ggsketch/reference/treemap_layout.md));
+2.1 adds the hand-drawn glyphs behind the 26 point shapes.
 
 You can call them directly:
 
@@ -46,7 +47,7 @@ head(passes[[1]])    # x/y coordinates of the first stroke
 segs <- hachure_fill(c(0, 1, 1, 0), c(0, 0, 1, 1),
                      hachure_gap = 0.2, hachure_angle = 45, seed = 1L)
 length(segs)
-#> [1] 6
+#> [1] 7
 ```
 
 Because Layer 1 is pure, the package’s primary regression tests are
@@ -72,6 +73,13 @@ consistent physical scale regardless of the panel’s aspect ratio or the
 output device — and because `makeContent()` re-runs on each draw,
 resizing a plot re-roughens cleanly at the new size instead of
 stretching a cached path.
+
+Knowing the drawn size also lets a grob budget its fill. Before drawing,
+it estimates how many strokes the fill needs from each shape’s extent
+and gap, and past `options(ggsketch.max_strokes)` (20,000 by default) it
+widens every gap by one factor and warns, so a tiny `hachure_gap` thins
+the fill instead of stalling the device. The Layer 1 fillers themselves
+draw exactly what they are asked.
 
 ## Layer 3 — ggproto geoms
 

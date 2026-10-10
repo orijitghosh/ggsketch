@@ -12,6 +12,35 @@ the published 'rough.js' algorithm description (Shihn, 2020,
 [doi:10.1109/TVCG.2012.262](https://doi.org/10.1109/TVCG.2012.262) );
 see the NOTICE file in the package sources for attribution.
 
+## Options
+
+- `ggsketch.seed`:
+
+  The seed a sketch layer uses when its `seed` is `NULL`. Default `1L`.
+
+- `ggsketch.base_family`:
+
+  The default `base_family` of
+  [`theme_sketch()`](https://orijitghosh.github.io/ggsketch/reference/theme_sketch.md).
+  Default `""`, the device font; `"auto"` uses the handwriting face
+  [`sketch_font()`](https://orijitghosh.github.io/ggsketch/reference/sketch_font.md)
+  returns.
+
+- `ggsketch.max_strokes`:
+
+  The most strokes one fill grob draws (a single bar or tile, or a
+  layer's shapes in one panel). Default `20000`. A fill that would draw
+  more, from a tiny `hachure_gap`, a very large device or thousands of
+  hatched shapes, has all its gaps widened by one factor until it fits,
+  with a warning (shown at most once every 8 hours). `Inf` turns the cap
+  off.
+
+- `ggsketch.tremor`:
+
+  Drift and fatigue in the drawing hand, a
+  [`sketch_tremor()`](https://orijitghosh.github.io/ggsketch/reference/sketch_tremor.md).
+  Default `NULL`: none, so strokes draw as they always have.
+
 ## See also
 
 Useful links:
