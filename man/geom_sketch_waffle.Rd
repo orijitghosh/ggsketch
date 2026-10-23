@@ -2,6 +2,7 @@
 % Please edit documentation in R/geom-sketch-waffle.R
 \name{StatSketchWaffle}
 \alias{StatSketchWaffle}
+\alias{GeomSketchWaffle}
 \alias{geom_sketch_waffle}
 \title{Sketchy waffle chart}
 \usage{
@@ -16,10 +17,12 @@ geom_sketch_waffle(
   n_rows = 10L,
   cells = 100L,
   flip = FALSE,
+  icon = NULL,
+  partial = FALSE,
   width = 0.9,
   height = 0.9,
   colour = "grey35",
-  fill_style = "hachure",
+  fill_style = NULL,
   roughness = 1,
   bowing = 1,
   n_passes = 2L,
@@ -31,7 +34,7 @@ geom_sketch_waffle(
 }
 \arguments{
 \item{mapping}{Aesthetic mappings created by \code{\link[ggplot2:aes]{ggplot2::aes()}}. Requires
-\code{fill}; optionally \code{weight} (a per-row count).}
+\code{fill}; optionally \code{weight} (a per-row count) and \code{icon}.}
 
 \item{data}{Data to display.}
 
@@ -50,13 +53,19 @@ percentage waffle.}
 
 \item{flip}{Fill columns top-down instead of bottom-up? Default \code{FALSE}.}
 
+\item{icon}{\code{NULL} (default) draws squares; an icon name, one of
+\code{\link[=sketch_icons]{sketch_icons()}}, draws every cell as that icon.}
+
+\item{partial}{Draw shares exactly, cutting the cells that categories share?
+Default \code{FALSE} rounds them to whole cells.}
+
 \item{width, height}{Cell size in grid units (gaps appear below 1). Default
-0.9.}
+0.9. An icon fills the cell's shorter side.}
 
 \item{colour}{Outline colour for each cell. Default \code{"grey35"}.}
 
-\item{fill_style}{Cell fill style; see \code{\link[=geom_sketch_rect]{geom_sketch_rect()}}. Default
-\code{"hachure"}.}
+\item{fill_style}{Cell fill style; see \code{\link[=geom_sketch_rect]{geom_sketch_rect()}}. \code{NULL} (default)
+hatches squares (\code{"hachure"}) and paints icons (\code{"solid"}).}
 
 \item{roughness, bowing, n_passes, seed}{Sketch parameters.}
 
@@ -71,12 +80,30 @@ A \code{ggplot2} layer object.
 }
 \description{
 Draws a hand-drawn waffle: a square grid (default 10x10 = 100 cells) where
-each cell is coloured by category, so the number of cells of a colour reads as
-that category's share of the whole. Map the category to \code{fill}; map a count to
-\code{weight} if the data is already summarised (otherwise each row counts as one).
-Cells are drawn with \code{\link[=geom_sketch_tile]{geom_sketch_tile()}}, so they take the usual roughened
-outline and \code{fill_style} (including \code{"watercolor"}). Add \code{\link[ggplot2:coord_equal]{ggplot2::coord_equal()}}
-to keep the cells square. (cf. \code{waffle::geom_waffle()}).
+each cell is coloured by category, so the number of cells of a colour reads
+as that category's share of the whole. Map the category to \code{fill}; map a
+count to \code{weight} if the data is already summarised (otherwise each row
+counts as one). Cells are drawn like \code{\link[=geom_sketch_tile]{geom_sketch_tile()}}, so they take the
+usual roughened outline and \code{fill_style} (including \code{"watercolor"}). Add
+\code{\link[ggplot2:coord_equal]{ggplot2::coord_equal()}} to keep the cells square. (cf.
+\code{waffle::geom_waffle()}).
+}
+\details{
+Set \code{icon} to draw each cell as a hand-drawn icon instead, for a pictogram:
+one of \code{\link[=sketch_icons]{sketch_icons()}}, such as \code{"person"}, or map \code{icon} to a variable to
+give each category its own (see \code{\link[=scale_icon_discrete]{scale_icon_discrete()}}). Icons are painted
+in their \code{fill}, solid unless \code{fill_style} says otherwise, and outlined in
+\code{colour}.
+
+Shares are rounded to whole cells (by largest remainder, so the cells add up
+to \code{cells}). With \code{partial = TRUE} they are drawn exactly instead: a cell
+that two categories share is cut across, each side in its own colour, so
+37.5\% fills 37 cells and half of the next. A cut square is drawn as two
+narrower ones; a cut icon's two parts are drawn from the same strokes, so
+its outline stays whole.
+
+Each category's cells take that category's first row in the data, for the
+aesthetics other than \code{fill} and \code{weight}.
 }
 \examples{
 library(ggplot2)
@@ -86,6 +113,15 @@ ggplot(df, aes(fill = grp, weight = spend)) +
   geom_sketch_waffle(seed = 1L) +
   coord_equal() +
   theme_sketch()
+
+# A pictogram, with shares drawn exactly
+votes <- data.frame(answer = c("Yes", "No", "Unsure"),
+                    n = c(46.5, 38.2, 15.3))
+ggplot(votes, aes(fill = answer, weight = n)) +
+  geom_sketch_waffle(icon = "person", partial = TRUE, cells = 20,
+                     n_rows = 4, seed = 1L) +
+  coord_equal() +
+  theme_void()
 }
 \seealso{
 Other sketch-geoms:

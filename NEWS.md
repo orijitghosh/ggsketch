@@ -69,6 +69,15 @@ dark themes draw unmapped marks in a light ink.
   `scale_icon_identity()` pick them by hand, legend keys draw the icons, and
   `register_sketch_icon()` adds icons of your own, drawn from your
   coordinates.
+* **Pictogram waffles.** `geom_sketch_waffle(icon = "person")` draws each
+  cell as an icon instead of a square, painted in the cell's `fill` and
+  outlined in `colour` (`colour = NA` leaves bare silhouettes); map `icon` to
+  give each category its own. Icon cells are solid by default and take any
+  `fill_style`, and legend keys draw the icon. `partial = TRUE` draws exact
+  shares rather than rounding to whole cells: a cell two categories share is
+  cut between them, so 46.5% of 20 cells fills nine and three tenths. A cut
+  square is drawn as two narrower ones, and a cut icon's two parts are drawn
+  from the same strokes, so its outline stays whole.
 * **Much faster sketch points.** `geom_sketch_point()` now roughens every
   point in one batch and draws them all as a single polyline grob instead of a
   grob tree per point, so a 5,000-point scatter renders roughly 8-15 times
@@ -100,9 +109,9 @@ dark themes draw unmapped marks in a light ink.
   wander gently off course and back while their ends stay put (drift), and
   each stroke starts steady and grows shakier over its first few inches
   (fatigue). The effect scales with `roughness` and is seeded like the rest of
-  the sketch. Fills, points and text are unchanged, and with the option unset
-  (the default) every plot draws exactly as before. `roughen_polyline()`
-  gains a matching `tremor` argument.
+  the sketch. Fills, points, icons and text are unchanged, and with the
+  option unset (the default) every plot draws exactly as before.
+  `roughen_polyline()` gains a matching `tremor` argument.
 * **`sketch_font()` returns the handwriting font in use.** The new exported
   getter gives the family that `geom_sketch_text()`, `geom_sketch_label()` and
   `theme_sketch(base_family = "auto")` resolve to (or `""` when there is
@@ -188,6 +197,10 @@ dark themes draw unmapped marks in a light ink.
   when one group had a single point and another had more. Now the lone
   point's group simply gets no mark, as it already did when it was the only
   group.
+* **Waffle cells keep their category's aesthetics.** `geom_sketch_waffle()`
+  gave every cell the first row's other aesthetics, so with
+  `aes(colour = category)` every cell was outlined in the first category's
+  colour. Each category's cells now take that category's first row.
 
 # ggsketch 2.0.0
 

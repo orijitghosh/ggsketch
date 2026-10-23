@@ -1211,6 +1211,37 @@ ggplot(waf, aes(fill = grp, weight = spend)) +
   theme_void()
 ```
 
+With `icon`, the cells are icons: a pictogram. `partial = TRUE` draws exact
+shares instead of rounding to whole cells, so a cell two categories share is
+cut between them -- here 46.5% of 20 people is nine people and three tenths
+of the tenth.
+
+```{r waffle-pictogram, fig.height = 3.5}
+votes <- data.frame(answer = c("Yes", "No", "Unsure"),
+                    n = c(46.5, 38.2, 15.3))
+ggplot(votes, aes(fill = answer, weight = n)) +
+  geom_sketch_waffle(icon = "person", partial = TRUE, cells = 20,
+                     n_rows = 4, seed = 1L) +
+  scale_fill_sketch() +
+  coord_equal() +
+  labs(title = "geom_sketch_waffle(icon = \"person\", partial = TRUE)") +
+  theme_void()
+```
+
+Map `icon` to give each category its own, and set `colour = NA` for bare
+silhouettes.
+
+```{r waffle-icons, fig.height = 3.5}
+ggplot(votes, aes(fill = answer, weight = n, icon = answer)) +
+  geom_sketch_waffle(cells = 20, n_rows = 4, colour = NA, seed = 1L) +
+  scale_fill_sketch() +
+  scale_icon_manual(values = c(Yes = "check", No = "cross",
+                               Unsure = "face")) +
+  coord_equal() +
+  labs(title = "geom_sketch_waffle(aes(icon = answer))") +
+  theme_void()
+```
+
 `geom_sketch_treemap()` lays out nested rectangles by `area` (a squarified
 treemap) and can label each tile.
 

@@ -114,7 +114,7 @@ reference:
     desc: >
       Hand-drawn icons - people, nature and weather, transport, objects and
       marks - drawn at points, mapped by name or by scale, and extended with
-      your own.
+      your own. `geom_sketch_waffle(icon = )` draws pictogram waffles.
     contents:
       - geom_sketch_icon
       - sketch_icons
