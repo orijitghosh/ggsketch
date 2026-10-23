@@ -1,11 +1,11 @@
 # ggsketch 2.1.0
 
 Interactive sketch plots with ggiraph, sf maps built the way `geom_sf()` is,
-R's point shapes, hand-drawn icons, and fixes to the defaults that most plots
-touch. Some fixes
-change how existing plots draw (see Bug fixes): hatched fills pick their
-default gap in inches and stay inside their outlines, and on ggplot2 >= 4.0
-dark themes draw unmapped marks in a light ink.
+R's point shapes, hand-drawn icons and pictogram waffles, and fixes to the
+defaults that most plots touch. Some fixes change how existing plots draw
+(see Bug fixes): hatched fills pick their default gap in inches and stay
+inside their outlines, and on ggplot2 >= 4.0 dark themes draw unmapped marks
+in a light ink.
 
 * **Interactive sketch plots with ggiraph.** New interactive versions of the
   point, col, bar, histogram, rect, tile, polygon, area, ribbon, line, path,

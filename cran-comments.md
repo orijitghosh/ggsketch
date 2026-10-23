@@ -2,8 +2,9 @@
 
 This is a minor release, 2.1.0. It adds interactive versions of the sketch
 geoms (through the suggested 'ggiraph'), rebuilds `geom_sketch_sf()` on
-`stat_sf()` and `coord_sf()`, draws R's point shapes, and fixes the default
-fill spacing and theme colours of the filled geoms. See NEWS.md for details.
+`stat_sf()` and `coord_sf()`, draws R's point shapes, adds hand-drawn icons
+and pictogram waffles, and fixes the default fill spacing and theme colours
+of the filled geoms. See NEWS.md for details.
 
 ## R CMD check results
 
