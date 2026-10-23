@@ -110,6 +110,16 @@ reference:
       - geom_sketch_waffle
       - geom_sketch_treemap
       - geom_sketch_sunburst
+  - title: Icons & pictograms
+    desc: >
+      Hand-drawn icons - people, nature and weather, transport, objects and
+      marks - drawn at points, mapped by name or by scale, and extended with
+      your own.
+    contents:
+      - geom_sketch_icon
+      - sketch_icons
+      - register_sketch_icon
+      - scale_icon_discrete
   - title: Calendar & time
     desc: Hand-drawn heatmaps over the calendar and whiteboard project plans.
     contents:

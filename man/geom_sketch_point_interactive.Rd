@@ -150,6 +150,7 @@ Other sketch-geoms:
 \code{\link{GeomSketchEngrave}},
 \code{\link{GeomSketchGantt}},
 \code{\link{GeomSketchHex}},
+\code{\link{GeomSketchIcon}},
 \code{\link{GeomSketchLine}},
 \code{\link{GeomSketchLinerange}},
 \code{\link{GeomSketchLollipop}},

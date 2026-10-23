@@ -19,9 +19,9 @@
 #' The tremor reaches every roughened stroke: lines and paths, the outlines of
 #' bars, polygons, circles and other shapes, arrows, leaders, note and callout
 #' boxes, and the hand-drawn frame of [element_sketch_line()] and
-#' [coord_sketch()]. Fills, points and text are left as they are. Its size
-#' scales with each stroke's `roughness`, so `roughness = 0` stays clean, and
-#' it is seeded from each stroke's own seed.
+#' [coord_sketch()]. Fills, points, icons and text are left as they are. Its
+#' size scales with each stroke's `roughness`, so `roughness = 0` stays clean,
+#' and it is seeded from each stroke's own seed.
 #'
 #' A plot takes the tremor in force when it is printed or saved and keeps it:
 #' resizing its window, or knitr saving a figure after its chunk has run,

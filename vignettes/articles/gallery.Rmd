@@ -3,7 +3,7 @@ title: "Gallery — every geom"
 description: >
   A tour of every ggsketch geom with runnable examples, from bars and lines to
   histograms, violins, intervals, Q-Q plots, quantile fits, reference lines,
-  curves, and annotations — plus the 2.0 additions: dumbbell, slope, beeswarm,
+  curves, icons and annotations — plus the 2.0 additions: dumbbell, slope, beeswarm,
   ridgeline, streamgraph, waffle, treemap and calendar charts, hand-drawn
   networks and sf maps, drawing media, watercolour fills, textured paper, and
   hand-drawn coordinate frames.
@@ -325,6 +325,82 @@ ggplot(mtcars, aes(wt, mpg, roughness = hp, colour = factor(cyl))) +
 
 Use `I()` to pass raw roughness through unscaled, or
 `scale_roughness_continuous(range = ...)` to widen the band.
+
+## Icons
+
+`geom_sketch_icon()` draws a hand-drawn icon at each point. `sketch_icons()`
+lists the set: people, nature and weather, transport, objects and marks, and
+two plain shapes.
+
+```{r icons-all, fig.height = 5.5}
+ic <- data.frame(icon = sketch_icons())
+ic$x <- (seq_len(nrow(ic)) - 1) %% 6
+ic$y <- -((seq_len(nrow(ic)) - 1) %/% 6)
+ggplot(ic, aes(x, y)) +
+  geom_sketch_icon(aes(icon = I(icon)), size = 11, colour = "#2C3E50",
+                   seed = 1L) +
+  geom_sketch_text(aes(label = icon), nudge_y = -0.42, size = 4) +
+  scale_y_continuous(expand = expansion(add = 0.55)) +
+  labs(title = "sketch_icons()", x = NULL, y = NULL) +
+  theme_sketch() +
+  theme(axis.text = element_blank())
+```
+
+Map a variable to `icon` as you would to `shape`. Values that are icon names
+are drawn as those icons, and the legend draws them too:
+
+```{r icons-mapped}
+trips <- data.frame(
+  mode = c("bike", "bus", "car", "plane", "boat"),
+  km   = c(9, 18, 42, 610, 120),
+  co2  = c(0, 1.8, 7.6, 150, 22)
+)
+ggplot(trips, aes(km, co2, icon = mode, colour = mode)) +
+  geom_sketch_icon(size = 10, seed = 1L) +
+  scale_x_log10(expand = expansion(mult = 0.12)) +
+  scale_y_continuous(expand = expansion(mult = 0.12)) +
+  scale_colour_brewer(palette = "Dark2") +
+  labs(title = "aes(icon = mode)", x = "trip (km)", y = "kg CO2") +
+  theme_sketch()
+```
+
+Other values get icons in turn from `scale_icon_discrete()`; pass it `icons`
+to choose them, or pair them up with `scale_icon_manual()`. `fill` paints the
+inside in another colour, `fill_style` hatches it, and `filled = FALSE` leaves
+the outline:
+
+```{r icons-styles}
+st <- data.frame(x = rep(1:3, 2), y = rep(1:2, each = 3),
+                 icon = c("heart", "star", "house", "cup", "bulb", "leaf"))
+ggplot(st, aes(x, y, icon = I(icon))) +
+  geom_sketch_icon(data = st[st$y == 2, ], size = 16, colour = "#2C3E50",
+                   fill = "#F5B041", fill_style = "hachure", seed = 1L) +
+  geom_sketch_icon(data = st[st$y == 1, ], size = 16, colour = "#2C3E50",
+                   filled = FALSE, seed = 1L) +
+  scale_x_continuous(expand = expansion(add = 0.6)) +
+  scale_y_continuous(expand = expansion(add = 0.6)) +
+  labs(title = "fill_style = \"hachure\" and filled = FALSE",
+       x = NULL, y = NULL) +
+  theme_sketch() +
+  theme(axis.text = element_blank())
+```
+
+`register_sketch_icon()` adds an icon of your own from its coordinates: closed
+`fill` shapes (one inside another cuts a hole) and open `line` strokes.
+
+```{r icons-custom}
+register_sketch_icon(
+  "kite",
+  fill = data.frame(x = c(0, 0.6, 0, -0.6), y = c(1, 0.2, -0.6, 0.2)),
+  line = data.frame(x = c(0, 0.15, -0.15, 0), y = c(-0.6, -0.8, -1, -1.2))
+)
+set.seed(4)
+kites <- data.frame(x = runif(12), y = runif(12), a = runif(12, -30, 30))
+ggplot(kites, aes(x, y, angle = a)) +
+  geom_sketch_icon(icon = "kite", size = 12, colour = "#C0392B", seed = 1L) +
+  labs(title = "register_sketch_icon(\"kite\")", x = NULL, y = NULL) +
+  theme_sketch()
+```
 
 ## Jitter and count
 

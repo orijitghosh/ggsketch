@@ -101,6 +101,7 @@ Other sketch-geoms:
 \code{\link{GeomSketchEllipse}},
 \code{\link{GeomSketchEngrave}},
 \code{\link{GeomSketchHex}},
+\code{\link{GeomSketchIcon}},
 \code{\link{GeomSketchLine}},
 \code{\link{GeomSketchLinerange}},
 \code{\link{GeomSketchLollipop}},

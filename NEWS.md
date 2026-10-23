@@ -1,7 +1,8 @@
 # ggsketch 2.1.0
 
 Interactive sketch plots with ggiraph, sf maps built the way `geom_sf()` is,
-R's point shapes, and fixes to the defaults that most plots touch. Some fixes
+R's point shapes, hand-drawn icons, and fixes to the defaults that most plots
+touch. Some fixes
 change how existing plots draw (see Bug fixes): hatched fills pick their
 default gap in inches and stay inside their outlines, and on ggplot2 >= 4.0
 dark themes draw unmapped marks in a light ink.
@@ -56,6 +57,18 @@ dark themes draw unmapped marks in a light ink.
   way. The default shape is now 1, the open circle that was always drawn, so
   plots that don't set a shape are unchanged, bit for bit; a plot that sets
   `shape = 19` (the old default value) now gets a filled circle.
+* **Hand-drawn icons.** New `geom_sketch_icon()` draws an icon at each point:
+  29 of them, drawn for the package, in four groups (people, nature and
+  weather, transport, objects and marks) plus a square and a circle;
+  `sketch_icons()` lists them. Icons are filled silhouettes in their `colour`
+  by default; `fill` paints them in another colour and `filled = FALSE` draws
+  outlines, and the `fill_style` argument hatches or washes them. Map a
+  variable to `icon` as you would to `shape`: values that are icon names, such
+  as `"car"` and `"bike"`, are drawn as those icons, and other values get
+  icons in turn from `scale_icon_discrete()`. `scale_icon_manual()` and
+  `scale_icon_identity()` pick them by hand, legend keys draw the icons, and
+  `register_sketch_icon()` adds icons of your own, drawn from your
+  coordinates.
 * **Much faster sketch points.** `geom_sketch_point()` now roughens every
   point in one batch and draws them all as a single polyline grob instead of a
   grob tree per point, so a 5,000-point scatter renders roughly 8-15 times

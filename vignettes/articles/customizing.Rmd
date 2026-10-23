@@ -143,8 +143,8 @@ line through many points is one long stroke, so its middle wanders too, by a
 little more than `roughness` alone moves it. Fatigue builds
 over a stroke's first four inches, so long outlines finish shakier than short
 ones. Both scale with `roughness` (a `roughness = 0` layer stays clean) and are
-seeded, so a figure redraws the same way. Fills, points and text are left as
-they are. The option is unset by default, and then nothing changes; restore it
+seeded, so a figure redraws the same way. Fills, points, icons and text are
+left as they are. The option is unset by default, and then nothing changes; restore it
 with `options(old)` as above, or scope it with
 `withr::with_options(list(ggsketch.tremor = sketch_tremor(drift = 1)), print(p))`.
 
