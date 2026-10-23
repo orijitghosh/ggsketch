@@ -19,23 +19,25 @@ ipar_names <- c("data_id", "tooltip", "onclick", "hover_css", "selected_css",
 #' [geom_sketch_tile()]), shapes and areas ([geom_sketch_polygon()],
 #' [geom_sketch_area()], [geom_sketch_ribbon()]), lines ([geom_sketch_line()],
 #' [geom_sketch_path()], [geom_sketch_step()], [geom_sketch_segment()]),
-#' [geom_sketch_boxplot()], [geom_sketch_text()] and maps
+#' [geom_sketch_boxplot()], [geom_sketch_text()], icons
+#' ([geom_sketch_icon()]), waffles ([geom_sketch_waffle()]) and maps
 #' ([geom_sketch_sf()]). Render the plot with [ggiraph::girafe()] to get an
-#' interactive SVG in which every stroke of a bar, point, line, box, label or
-#' map feature shows its tooltip and highlights together on hover.
+#' interactive SVG in which every stroke of a bar, point, icon, line, box,
+#' label or map feature shows its tooltip and highlights together on hover.
 #'
 #' The layers draw as their sketch geoms do. Like any discrete aesthetic, a
 #' discrete `tooltip` or `data_id` splits the data into groups, so map one
 #' that matches the groups the plot already has (the `fill` of a stacked bar,
 #' say). A line, area or box takes the values of its group's first row; a bar,
-#' rectangle, segment, point or label takes its own.
+#' rectangle, segment, point, icon or label takes its own, and a waffle's
+#' cells take their category's first row.
 #'
-#' On ggiraph's SVG device each filled shape, each point and each box also
-#' gets an invisible area under its strokes, so the pointer reaches the
-#' tooltip anywhere inside a hatched bar, not only on the lines. Each line gets
-#' an invisible band about an eighth of an inch wide along it, so a thin,
-#' wobbly stroke is easy to hover. ggiraph's hover and selection styles colour
-#' the strokes; set them with [ggiraph::opts_hover()] and
+#' On ggiraph's SVG device each filled shape, point, icon and box also gets
+#' an invisible area under its strokes, so the pointer reaches the tooltip
+#' anywhere inside a hatched bar or an icon's box, not only on the lines. Each
+#' line gets an invisible band about an eighth of an inch wide along it, so a
+#' thin, wobbly stroke is easy to hover. ggiraph's hover and selection styles
+#' colour the strokes; set them with [ggiraph::opts_hover()] and
 #' [ggiraph::opts_selection()] in `girafe(options = )`.
 #'
 #' @param ... Arguments passed on to the matching sketch geom, plus
@@ -167,6 +169,19 @@ geom_sketch_boxplot_interactive <- function(...) {
 #' @export
 geom_sketch_text_interactive <- function(...) {
   sketch_interactive_layer(geom_sketch_text, GeomSketchTextInteractive, ...)
+}
+
+#' @rdname geom_sketch_point_interactive
+#' @export
+geom_sketch_icon_interactive <- function(...) {
+  sketch_interactive_layer(geom_sketch_icon, GeomSketchIconInteractive, ...)
+}
+
+#' @rdname geom_sketch_point_interactive
+#' @export
+geom_sketch_waffle_interactive <- function(...) {
+  sketch_interactive_layer(geom_sketch_waffle, GeomSketchWaffleInteractive,
+                           ...)
 }
 
 #' Build an interactive sketch layer
@@ -491,6 +506,47 @@ GeomSketchSfInteractive <- ggplot2::ggproto(
   }
 )
 
+#' @rdname geom_sketch_point_interactive
+#' @format NULL
+#' @usage NULL
+#' @export
+GeomSketchIconInteractive <- ggplot2::ggproto(
+  "GeomSketchIconInteractive", GeomSketchIcon,
+
+  optional_aes = ipar_names,
+
+  parameters = function(self, extra = FALSE) {
+    GeomSketchIcon$parameters(extra)
+  },
+
+  # One grob for all the icons; each path knows the row it draws.
+  draw_panel = function(self, data, panel_params, coord, ...) {
+    grob <- ggplot2::ggproto_parent(GeomSketchIcon, self)$draw_panel(
+      data, panel_params, coord, ...
+    )
+    tag_interactive(grob, data)
+  }
+)
+
+#' @rdname geom_sketch_point_interactive
+#' @format NULL
+#' @usage NULL
+#' @export
+GeomSketchWaffleInteractive <- ggplot2::ggproto(
+  "GeomSketchWaffleInteractive", GeomSketchWaffle,
+
+  optional_aes = ipar_names,
+
+  # Squares are one grob per cell, in the rows' order; icons are one grob.
+  draw_panel = function(self, data, panel_params, coord, ...) {
+    grobs <- ggplot2::ggproto_parent(GeomSketchWaffle, self)$draw_panel(
+      data, panel_params, coord, ...
+    )
+    if (inherits(grobs, "gList")) tag_rows(grobs, data)
+    else tag_interactive(grobs, data)
+  }
+)
+
 # ---- Interactive grobs ------------------------------------------------------
 
 #' Give a sketch grob the ggiraph columns of the rows it draws
@@ -562,6 +618,18 @@ hit_areas <- function(x) {
       r = unit(point_radius(x$size, n)[ok], "inches"), gp = gp
     )
     hit$owner <- ok
+    return(list(hit))
+  }
+  if (inherits(x, "SketchIconGrob")) {
+    # The box each icon draws in (only its own part, for a cut icon).
+    d <- x$drawn
+    if (is.null(d) || length(d$row) == 0L) return(list())
+    hit <- polygonGrob(
+      x = unit(as.vector(rbind(d$x0, d$x1, d$x1, d$x0)), "inches"),
+      y = unit(as.vector(rbind(d$y0, d$y0, d$y1, d$y1)), "inches"),
+      id = rep(seq_along(d$row), each = 4L), gp = gp
+    )
+    hit$owner <- rep(d$row, each = 4L)
     return(list(hit))
   }
   if (inherits(x, "SketchPolygonGrob")) {

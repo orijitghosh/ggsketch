@@ -501,3 +501,123 @@ test_that("off ggiraph's device the new layers draw byte for byte the same", {
                      info = kind)
   }
 })
+
+# ---- Icons and waffles --------------------------------------------------------
+
+spots <- data.frame(x = 1:3, y = c(2, 1, 3), name = c("home", "work", "gym"),
+                    icon = c("house", "car", "heart"))
+votes <- data.frame(answer = c("Yes", "No", "Unsure"),
+                    n = c(46.5, 38.2, 15.3))
+
+test_that("icon and waffle layers take their interactive ggprotos", {
+  expect_no_warning(
+    l <- geom_sketch_icon_interactive(aes(tooltip = name), icon = "car",
+                                      fill_style = "hachure", seed = 2L)
+  )
+  expect_s3_class(l$geom, "GeomSketchIconInteractive")
+  expect_s3_class(l$geom, "GeomSketchIcon")
+  expect_identical(l$aes_params$icon, "car")
+  expect_identical(l$geom_params$fill_style, "hachure")
+  expect_identical(l$geom_params$seed, 2L)
+  expect_no_warning(
+    l <- geom_sketch_waffle_interactive(aes(tooltip = answer), icon = "person",
+                                        partial = TRUE, seed = 2L)
+  )
+  expect_s3_class(l$geom, "GeomSketchWaffleInteractive")
+  expect_s3_class(l$geom, "GeomSketchWaffle")
+  expect_true(l$stat_params$partial)
+  expect_identical(l$aes_params$icon, "person")
+  expect_identical(l$geom_params$seed, 2L)
+  expect_error(geom_sketch_icon_interactive(icon = "dragon"), "Unknown icon")
+})
+
+test_that("each icon takes its own tooltip, with a box to hover", {
+  p <- ggplot(spots, aes(x, y, icon = I(icon))) +
+    geom_sketch_icon_interactive(aes(tooltip = name, data_id = name),
+                                 size = 10, seed = 1L)
+  expect_no_warning(els <- svg_elements(p))
+  tips <- attr_of(els, "title")
+  hit <- is_hit(els)
+  expect_identical(tips[hit], spots$name)
+  expect_true(all(grepl("^<polygon", els[hit])))
+  # Each icon's fill and outline, in the rows' order.
+  expect_identical(rle(tips[!hit & !is.na(tips)])$values, spots$name)
+  expect_identical(rle(tips[!hit & !is.na(tips)])$lengths, c(2L, 2L, 2L))
+  expect_identical(attr_of(els, "data-id")[hit], spots$name)
+})
+
+test_that("icons without an outline keep their tooltips in step", {
+  p <- ggplot(spots, aes(x, y, icon = I(icon))) +
+    geom_sketch_icon_interactive(aes(tooltip = name), colour = NA,
+                                 fill = "tomato", size = 10, seed = 1L)
+  els <- svg_elements(p)
+  tips <- attr_of(els, "title")
+  hit <- is_hit(els)
+  expect_identical(tips[hit], spots$name)
+  expect_identical(rle(tips[!hit & !is.na(tips)])$lengths, c(1L, 1L, 1L))
+})
+
+test_that("waffle cells take their category's tooltip", {
+  p <- ggplot(votes, aes(fill = answer, weight = n)) +
+    geom_sketch_waffle_interactive(aes(tooltip = answer), cells = 20L,
+                                   n_rows = 4L, seed = 1L)
+  els <- svg_elements(p)
+  tips <- attr_of(els, "title")
+  expect_identical(as.vector(table(tips[is_hit(els)])[votes$answer]),
+                   c(9L, 8L, 3L))
+
+  # A cut cell's two parts are hovered apart, square or icon.
+  for (icon in list(NULL, "person")) {
+    p <- ggplot(votes, aes(fill = answer, weight = n)) +
+      geom_sketch_waffle_interactive(aes(tooltip = answer), icon = icon,
+                                     partial = TRUE, cells = 20L,
+                                     n_rows = 4L, seed = 1L)
+    els <- svg_elements(p)
+    tips <- attr_of(els, "title")
+    expect_identical(as.vector(table(tips[is_hit(els)])[votes$answer]),
+                     c(10L, 8L, 4L), info = icon)
+    expect_identical(rle(present(tips[!is_hit(els)]))$values,
+                     if (is.null(icon)) votes$answer else
+                       rle(tips[is_hit(els)])$values,
+                     info = icon)
+  }
+})
+
+test_that("icons and waffles draw as their sketch geoms, on and off the device", {
+  base <- list(
+    icon = ggplot(spots, aes(x, y, icon = I(icon))) +
+      geom_sketch_icon(size = 10, seed = 1L),
+    waffle = ggplot(votes, aes(fill = answer, weight = n)) +
+      geom_sketch_waffle(cells = 20L, n_rows = 4L, partial = TRUE, seed = 1L),
+    pictogram = ggplot(votes, aes(fill = answer, weight = n)) +
+      geom_sketch_waffle(icon = "person", cells = 20L, n_rows = 4L,
+                         partial = TRUE, seed = 1L)
+  )
+  interactive <- list(
+    icon = ggplot(spots, aes(x, y, icon = I(icon))) +
+      geom_sketch_icon_interactive(aes(tooltip = name), size = 10, seed = 1L),
+    waffle = ggplot(votes, aes(fill = answer, weight = n)) +
+      geom_sketch_waffle_interactive(aes(tooltip = answer), cells = 20L,
+                                     n_rows = 4L, partial = TRUE, seed = 1L),
+    pictogram = ggplot(votes, aes(fill = answer, weight = n)) +
+      geom_sketch_waffle_interactive(aes(tooltip = answer), icon = "person",
+                                     cells = 20L, n_rows = 4L,
+                                     partial = TRUE, seed = 1L)
+  )
+  for (kind in names(base)) {
+    expect_identical(drawing(svg_elements(interactive[[kind]])),
+                     drawing(svg_elements(base[[kind]])), info = kind)
+  }
+  skip_if_not_installed("svglite")
+  svg_text <- function(p) {
+    file <- withr::local_tempfile(fileext = ".svg")
+    svglite::svglite(file, width = 5, height = 4)
+    print(p)
+    grDevices::dev.off()
+    readLines(file, warn = FALSE)
+  }
+  for (kind in names(base)) {
+    expect_identical(svg_text(interactive[[kind]]), svg_text(base[[kind]]),
+                     info = kind)
+  }
+})

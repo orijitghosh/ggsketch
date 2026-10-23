@@ -9,14 +9,15 @@ dark themes draw unmapped marks in a light ink.
 
 * **Interactive sketch plots with ggiraph.** New interactive versions of the
   point, col, bar, histogram, rect, tile, polygon, area, ribbon, line, path,
-  step, segment, boxplot, text and sf geoms (`geom_sketch_point_interactive()`,
-  `geom_sketch_line_interactive()` and so on) take ggiraph's `tooltip`,
-  `data_id`, `onclick` and other interactive aesthetics. Render the plot with
-  `ggiraph::girafe()` and every stroke of a bar, point, line, box, label or
-  map feature shows its tooltip and highlights with the rest of its shape on
-  hover. Each filled shape, point and box also gets an invisible area under
-  its strokes, so the tooltip shows anywhere inside a hatched bar or an empty
-  box, not only on its lines, and each line gets an invisible band about an
+  step, segment, boxplot, text, icon, waffle and sf geoms
+  (`geom_sketch_point_interactive()`, `geom_sketch_line_interactive()` and so
+  on) take ggiraph's `tooltip`, `data_id`, `onclick` and other interactive
+  aesthetics. Render the plot with `ggiraph::girafe()` and every stroke of a
+  bar, point, icon, line, box, label or map feature shows its tooltip and
+  highlights with the rest of its shape on hover. Each filled shape, point,
+  icon and box also gets an invisible area under its strokes, so the tooltip
+  shows anywhere inside a hatched bar or an empty box, not only on its
+  lines, and each line gets an invisible band about an
   eighth of an inch wide, so a thin, wobbly stroke is easy to hover. On any
   other device the layers draw exactly as the sketch geoms do. ggiraph is a
   suggested package.

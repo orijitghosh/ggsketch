@@ -159,8 +159,9 @@ makeContent.SketchIconGrob <- function(x) {
              function(mm) walk(mm[, "x"], mm[, "y"]))
     }), recursive = FALSE)
   }
+  # A path with neither fill nor colour draws nothing, and is left out.
   path <- function(subs, fill, col, lwd, owner) {
-    if (!length(subs)) return(NULL)
+    if (!length(subs) || (is.na(fill) && is.na(col))) return(NULL)
     list(subs = subs, fill = as.character(fill), col = as.character(col),
          lwd = lwd, owner = owner)
   }

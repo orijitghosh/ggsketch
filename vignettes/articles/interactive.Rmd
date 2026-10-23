@@ -2,7 +2,7 @@
 title: "Interactive sketches"
 description: >
   Tooltips, hover highlighting and click actions on sketch bars, points,
-  lines, boxes, labels and maps with ggiraph.
+  lines, boxes, labels, icons, waffles and maps with ggiraph.
 ---
 
 ```{r setup, include = FALSE}
@@ -30,6 +30,8 @@ These sketch geoms have interactive versions for the
   `geom_sketch_step_interactive()`, `geom_sketch_segment_interactive()`
 - boxes and labels: `geom_sketch_boxplot_interactive()`,
   `geom_sketch_text_interactive()`
+- icons and waffles: `geom_sketch_icon_interactive()`,
+  `geom_sketch_waffle_interactive()`
 - maps: `geom_sketch_sf_interactive()`
 
 They take every argument of their sketch geom, plus ggiraph's interactive
@@ -170,6 +172,30 @@ it may here. To keep the hand in the browser, the font has to reach it too:
 for example, a web font under the family name the layer draws with, added
 through `girafe()`'s `dependencies` argument.
 
+## Icons and waffles
+
+Each icon of `geom_sketch_icon_interactive()` takes its own tooltip, and each
+cell of `geom_sketch_waffle_interactive()` takes its category's. An invisible
+box under each icon reaches the tooltip anywhere around it, between a
+figure's legs too, and with `partial = TRUE` the two parts of a cut icon are
+hovered apart.
+
+```{r pictogram}
+votes <- data.frame(answer = c("Yes", "No", "Unsure"),
+                    share = c(46.5, 38.2, 15.3))
+
+p <- ggplot(votes, aes(fill = answer, weight = share)) +
+  geom_sketch_waffle_interactive(
+    aes(tooltip = paste0(answer, ": ", share, "%"), data_id = answer),
+    icon = "person", partial = TRUE, cells = 20, n_rows = 4
+  ) +
+  scale_fill_sketch(name = NULL) +
+  coord_equal() +
+  theme_void()
+
+girafe(ggobj = p, width_svg = 6, height_svg = 3.2)
+```
+
 ## Maps
 
 `geom_sketch_sf_interactive()` gives each feature of an sf map its own
@@ -198,7 +224,8 @@ sets `stroke` recolours the whole drawing, as in the species plot above. The
 invisible areas under shapes and the bands along lines keep their fill hidden
 whatever colour the style gives them. To style the kinds of element apart, build the CSS with
 `girafe_css()`: sketch strokes are its `line` elements, and solid and
-watercolour fills are its `area` elements.
+watercolour fills are its `area` elements. Icons are drawn as paths, so
+`area` styles their outlines and their paint alike.
 
 ```{r css, eval = FALSE}
 girafe(

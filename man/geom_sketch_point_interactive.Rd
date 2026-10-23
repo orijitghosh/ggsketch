@@ -17,6 +17,8 @@
 \alias{geom_sketch_segment_interactive}
 \alias{geom_sketch_boxplot_interactive}
 \alias{geom_sketch_text_interactive}
+\alias{geom_sketch_icon_interactive}
+\alias{geom_sketch_waffle_interactive}
 \alias{GeomSketchPointInteractive}
 \alias{GeomSketchColInteractive}
 \alias{GeomSketchRectInteractive}
@@ -31,6 +33,8 @@
 \alias{GeomSketchBoxplotInteractive}
 \alias{GeomSketchTextInteractive}
 \alias{GeomSketchSfInteractive}
+\alias{GeomSketchIconInteractive}
+\alias{GeomSketchWaffleInteractive}
 \title{Interactive sketch geoms for ggiraph}
 \usage{
 geom_sketch_point_interactive(...)
@@ -64,6 +68,10 @@ geom_sketch_segment_interactive(...)
 geom_sketch_boxplot_interactive(...)
 
 geom_sketch_text_interactive(...)
+
+geom_sketch_icon_interactive(...)
+
+geom_sketch_waffle_interactive(...)
 }
 \arguments{
 \item{...}{Arguments passed on to the matching sketch geom, plus
@@ -85,24 +93,26 @@ aesthetics, such as \code{tooltip}, \code{data_id} and \code{onclick}: points
 \code{\link[=geom_sketch_tile]{geom_sketch_tile()}}), shapes and areas (\code{\link[=geom_sketch_polygon]{geom_sketch_polygon()}},
 \code{\link[=geom_sketch_area]{geom_sketch_area()}}, \code{\link[=geom_sketch_ribbon]{geom_sketch_ribbon()}}), lines (\code{\link[=geom_sketch_line]{geom_sketch_line()}},
 \code{\link[=geom_sketch_path]{geom_sketch_path()}}, \code{\link[=geom_sketch_step]{geom_sketch_step()}}, \code{\link[=geom_sketch_segment]{geom_sketch_segment()}}),
-\code{\link[=geom_sketch_boxplot]{geom_sketch_boxplot()}}, \code{\link[=geom_sketch_text]{geom_sketch_text()}} and maps
+\code{\link[=geom_sketch_boxplot]{geom_sketch_boxplot()}}, \code{\link[=geom_sketch_text]{geom_sketch_text()}}, icons
+(\code{\link[=geom_sketch_icon]{geom_sketch_icon()}}), waffles (\code{\link[=geom_sketch_waffle]{geom_sketch_waffle()}}) and maps
 (\code{\link[=geom_sketch_sf]{geom_sketch_sf()}}). Render the plot with \code{\link[ggiraph:girafe]{ggiraph::girafe()}} to get an
-interactive SVG in which every stroke of a bar, point, line, box, label or
-map feature shows its tooltip and highlights together on hover.
+interactive SVG in which every stroke of a bar, point, icon, line, box,
+label or map feature shows its tooltip and highlights together on hover.
 }
 \details{
 The layers draw as their sketch geoms do. Like any discrete aesthetic, a
 discrete \code{tooltip} or \code{data_id} splits the data into groups, so map one
 that matches the groups the plot already has (the \code{fill} of a stacked bar,
 say). A line, area or box takes the values of its group's first row; a bar,
-rectangle, segment, point or label takes its own.
+rectangle, segment, point, icon or label takes its own, and a waffle's
+cells take their category's first row.
 
-On ggiraph's SVG device each filled shape, each point and each box also
-gets an invisible area under its strokes, so the pointer reaches the
-tooltip anywhere inside a hatched bar, not only on the lines. Each line gets
-an invisible band about an eighth of an inch wide along it, so a thin,
-wobbly stroke is easy to hover. ggiraph's hover and selection styles colour
-the strokes; set them with \code{\link[ggiraph:opts_hover]{ggiraph::opts_hover()}} and
+On ggiraph's SVG device each filled shape, point, icon and box also gets
+an invisible area under its strokes, so the pointer reaches the tooltip
+anywhere inside a hatched bar or an icon's box, not only on the lines. Each
+line gets an invisible band about an eighth of an inch wide along it, so a
+thin, wobbly stroke is easy to hover. ggiraph's hover and selection styles
+colour the strokes; set them with \code{\link[ggiraph:opts_hover]{ggiraph::opts_hover()}} and
 \code{\link[ggiraph:opts_selection]{ggiraph::opts_selection()}} in \code{girafe(options = )}.
 }
 \examples{
