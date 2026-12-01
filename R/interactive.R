@@ -14,31 +14,38 @@ ipar_names <- c("data_id", "tooltip", "onclick", "hover_css", "selected_css",
 #'
 #' Versions of the sketch geoms that take \pkg{ggiraph}'s interactive
 #' aesthetics, such as `tooltip`, `data_id` and `onclick`: points
-#' ([geom_sketch_point()]), bars ([geom_sketch_col()], [geom_sketch_bar()],
-#' [geom_sketch_histogram()]), rectangles and tiles ([geom_sketch_rect()],
-#' [geom_sketch_tile()]), shapes and areas ([geom_sketch_polygon()],
-#' [geom_sketch_area()], [geom_sketch_ribbon()]), lines ([geom_sketch_line()],
-#' [geom_sketch_path()], [geom_sketch_step()], [geom_sketch_segment()]),
-#' [geom_sketch_boxplot()], [geom_sketch_text()], icons
-#' ([geom_sketch_icon()]), waffles ([geom_sketch_waffle()]) and maps
-#' ([geom_sketch_sf()]). Render the plot with [ggiraph::girafe()] to get an
-#' interactive SVG in which every stroke of a bar, point, icon, line, box,
-#' label or map feature shows its tooltip and highlights together on hover.
+#' ([geom_sketch_point()]), bars and chicklets ([geom_sketch_col()],
+#' [geom_sketch_bar()], [geom_sketch_histogram()], [geom_sketch_chicklet()]),
+#' rectangles and tiles ([geom_sketch_rect()], [geom_sketch_tile()]), shapes,
+#' circles, areas and densities ([geom_sketch_polygon()],
+#' [geom_sketch_circle()], [geom_sketch_area()], [geom_sketch_ribbon()],
+#' [geom_sketch_density()]), lines and smooths ([geom_sketch_line()],
+#' [geom_sketch_path()], [geom_sketch_step()], [geom_sketch_segment()],
+#' [geom_sketch_smooth()]), distributions ([geom_sketch_boxplot()],
+#' [geom_sketch_violin()]), pies and donuts ([geom_sketch_pie()],
+#' [geom_sketch_donut()]), text and labels ([geom_sketch_text()],
+#' [geom_sketch_label()]), icons ([geom_sketch_icon()]), waffles
+#' ([geom_sketch_waffle()]) and maps ([geom_sketch_sf()]). Render the plot with
+#' [ggiraph::girafe()] to get an interactive SVG in which every stroke of a
+#' bar, point, slice, circle, violin, icon, line, smooth, box, label or map
+#' feature shows its tooltip and highlights together on hover.
 #'
 #' The layers draw as their sketch geoms do. Like any discrete aesthetic, a
 #' discrete `tooltip` or `data_id` splits the data into groups, so map one
 #' that matches the groups the plot already has (the `fill` of a stacked bar,
-#' say). A line, area or box takes the values of its group's first row; a bar,
-#' rectangle, segment, point, icon or label takes its own, and a waffle's
-#' cells take their category's first row.
+#' say). A line, smooth, area, density, violin or box takes the values of its
+#' group's first row; a bar, chicklet, slice, circle, rectangle, segment,
+#' point, icon or label takes its own, and a waffle's cells take their
+#' category's first row.
 #'
-#' On ggiraph's SVG device each filled shape, point, icon and box also gets
-#' an invisible area under its strokes, so the pointer reaches the tooltip
-#' anywhere inside a hatched bar or an icon's box, not only on the lines. Each
-#' line gets an invisible band about an eighth of an inch wide along it, so a
-#' thin, wobbly stroke is easy to hover. ggiraph's hover and selection styles
-#' colour the strokes; set them with [ggiraph::opts_hover()] and
-#' [ggiraph::opts_selection()] in `girafe(options = )`.
+#' On ggiraph's SVG device each filled shape, slice, circle, point, icon and
+#' box also gets an invisible area under its strokes, so the pointer reaches
+#' the tooltip anywhere inside a hatched bar, slice or icon's box, not only on
+#' the lines. Each line (and unfilled circle outline) gets an invisible band
+#' about an eighth of an inch wide along it, so a thin, wobbly stroke is easy
+#' to hover. ggiraph's hover and selection styles colour the strokes; set them
+#' with [ggiraph::opts_hover()] and [ggiraph::opts_selection()] in
+#' `girafe(options = )`.
 #'
 #' @param ... Arguments passed on to the matching sketch geom, plus
 #'   ggiraph's interactive aesthetics: `tooltip`, `data_id`, `onclick`,
@@ -184,6 +191,59 @@ geom_sketch_waffle_interactive <- function(...) {
                            ...)
 }
 
+#' @rdname geom_sketch_point_interactive
+#' @export
+geom_sketch_label_interactive <- function(...) {
+  sketch_interactive_layer(geom_sketch_label, GeomSketchLabelInteractive, ...)
+}
+
+#' @rdname geom_sketch_point_interactive
+#' @export
+geom_sketch_violin_interactive <- function(...) {
+  sketch_interactive_layer(geom_sketch_violin, GeomSketchViolinInteractive,
+                           ...)
+}
+
+#' @rdname geom_sketch_point_interactive
+#' @export
+geom_sketch_density_interactive <- function(...) {
+  sketch_interactive_layer(geom_sketch_density, GeomSketchDensityInteractive,
+                           ...)
+}
+
+#' @rdname geom_sketch_point_interactive
+#' @export
+geom_sketch_pie_interactive <- function(...) {
+  sketch_interactive_layer(geom_sketch_pie, GeomSketchPieInteractive, ...)
+}
+
+#' @rdname geom_sketch_point_interactive
+#' @export
+geom_sketch_donut_interactive <- function(...) {
+  sketch_interactive_layer(geom_sketch_donut, GeomSketchPieInteractive, ...)
+}
+
+#' @rdname geom_sketch_point_interactive
+#' @export
+geom_sketch_chicklet_interactive <- function(...) {
+  sketch_interactive_layer(geom_sketch_chicklet, GeomSketchChickletInteractive,
+                           ...)
+}
+
+#' @rdname geom_sketch_point_interactive
+#' @export
+geom_sketch_smooth_interactive <- function(...) {
+  sketch_interactive_layer(geom_sketch_smooth, GeomSketchSmoothInteractive,
+                           ...)
+}
+
+#' @rdname geom_sketch_point_interactive
+#' @export
+geom_sketch_circle_interactive <- function(...) {
+  sketch_interactive_layer(geom_sketch_circle, GeomSketchCircleInteractive,
+                           ...)
+}
+
 #' Build an interactive sketch layer
 #'
 #' Calls the sketch layer function without ggiraph's aesthetics, so it neither
@@ -236,8 +296,11 @@ GeomSketchPointInteractive <- ggplot2::ggproto(
 
   optional_aes = ipar_names,
 
-  draw_group = function(self, data, panel_params, coord, ...) {
-    grob <- ggplot2::ggproto_parent(GeomSketchPoint, self)$draw_group(
+  # One SketchPointGrob for the panel so every point gets its own unique seed
+  # and wobble even with per-row tooltips/data_ids, and each point's strokes
+  # and hit circle carry its own row's interactive parameters.
+  draw_panel = function(self, data, panel_params, coord, ...) {
+    grob <- ggplot2::ggproto_parent(GeomSketchPoint, self)$draw_panel(
       data, panel_params, coord, ...
     )
     tag_interactive(grob, data)
@@ -327,6 +390,7 @@ GeomSketchRibbonInteractive <- ggplot2::ggproto(
     grob <- ggplot2::ggproto_parent(GeomSketchRibbon, self)$draw_group(
       data, panel_params, coord, ...
     )
+    data <- data[order(data$x), , drop = FALSE]
     tag_interactive(grob, data, 1L)
   }
 )
@@ -344,6 +408,7 @@ GeomSketchAreaInteractive <- ggplot2::ggproto(
     grob <- ggplot2::ggproto_parent(GeomSketchArea, self)$draw_group(
       data, panel_params, coord, ...
     )
+    data <- data[order(data$x), , drop = FALSE]
     tag_interactive(grob, data, 1L)
   }
 )
@@ -547,6 +612,207 @@ GeomSketchWaffleInteractive <- ggplot2::ggproto(
   }
 )
 
+#' @rdname geom_sketch_point_interactive
+#' @format NULL
+#' @usage NULL
+#' @export
+GeomSketchLabelInteractive <- ggplot2::ggproto(
+  "GeomSketchLabelInteractive", ggplot2::GeomLabel,
+
+  optional_aes = c(ggplot2::GeomLabel$optional_aes, ipar_names),
+
+  parameters = function(self, extra = FALSE) {
+    ggplot2::GeomLabel$parameters(extra)
+  },
+
+  # GeomLabel draws a gTree with one labelGrob (gTree) per row.
+  draw_panel = function(self, data, panel_params, coord, ...) {
+    grob <- ggplot2::ggproto_parent(ggplot2::GeomLabel, self)$draw_panel(
+      data, panel_params, coord, ...
+    )
+    if (nrow(data) == 0L || !inherits(grob, "gTree") ||
+        length(grob$children) != nrow(data)) {
+      return(grob)
+    }
+    kids <- unclass(grob$children)[grob$childrenOrder]
+    for (i in seq_along(kids)) {
+      kids[[i]] <- tag_interactive(kids[[i]], data, i)
+    }
+    setChildren(grob, do.call(gList, kids))
+  }
+)
+
+#' @rdname geom_sketch_point_interactive
+#' @format NULL
+#' @usage NULL
+#' @export
+GeomSketchViolinInteractive <- ggplot2::ggproto(
+  "GeomSketchViolinInteractive", GeomSketchViolin,
+
+  optional_aes = ipar_names,
+
+  draw_group = function(self, data, panel_params, coord, ...) {
+    grob <- ggplot2::ggproto_parent(GeomSketchViolin, self)$draw_group(
+      data, panel_params, coord, ...
+    )
+    data <- data[order(data$y), , drop = FALSE]
+    tag_interactive(grob, data, 1L)
+  }
+)
+
+#' @rdname geom_sketch_point_interactive
+#' @format NULL
+#' @usage NULL
+#' @export
+GeomSketchDensityInteractive <- ggplot2::ggproto(
+  "GeomSketchDensityInteractive", GeomSketchAreaInteractive
+)
+
+#' @rdname geom_sketch_point_interactive
+#' @format NULL
+#' @usage NULL
+#' @export
+GeomSketchPieInteractive <- ggplot2::ggproto(
+  "GeomSketchPieInteractive", GeomSketchPie,
+
+  optional_aes = ipar_names,
+
+  # One SketchWedgeGrob per slice so every slice's fill, outline and wedge hit
+  # area take its own row's values while matching GeomSketchPie's seed stream.
+  draw_panel = function(self, data, panel_params, coord,
+                        x0 = 0.5, y0 = 0.5, r = 0.45, r0 = 0,
+                        roughness = 1, bowing = 0.4, n_passes = 2L,
+                        seed = NULL, fill_style = "solid",
+                        hachure_angle = 45, hachure_gap = NULL,
+                        fill_weight = 0.5, fill_roughness = NULL,
+                        fill_seed = NULL, ...) {
+    if (nrow(data) == 0L) return(nullGrob())
+    sp <- resolve_sketch_params(roughness, bowing, n_passes, seed)
+    n  <- nrow(data)
+    grobs <- lapply(seq_len(n), function(i) {
+      row  <- data[i, , drop = FALSE]
+      s_i  <- seed_offset(sp$seed, (i - 1L) * 71L)
+      fs_i <- if (is.null(fill_seed)) NULL else
+        seed_offset(resolve_seed(fill_seed), (i - 1L) * 71L)
+      fr_i <- if (is.null(fill_roughness)) NULL else
+        rep_len(fill_roughness, n)[i]
+      sketch_wedge_grob(
+        x0 = x0, y0 = y0, r = r, r0 = r0,
+        start = row$start, end = row$end,
+        roughness = sp$roughness, bowing = sp$bowing, n_passes = sp$n_passes,
+        seed = s_i,
+        fill_style = fill_style, hachure_angle = hachure_angle,
+        hachure_gap = hachure_gap, fill_weight = fill_weight,
+        fill_roughness = fr_i, fill_seed = fs_i,
+        fill_gp = gpar(col = scales::alpha(row$fill, row$alpha),
+                       lineend = "round"),
+        outline_gp = gpar(col = scales::alpha(row$colour, row$alpha),
+                          lwd = row$linewidth * ggplot2::.pt,
+                          lineend = "round", linejoin = "round")
+      )
+    })
+    tag_rows(do.call(gList, grobs), data)
+  }
+)
+
+#' @rdname geom_sketch_point_interactive
+#' @format NULL
+#' @usage NULL
+#' @export
+GeomSketchChickletInteractive <- ggplot2::ggproto(
+  "GeomSketchChickletInteractive", GeomSketchChicklet,
+
+  optional_aes = ipar_names,
+
+  # One grob per chicklet segment, in the rows' order.
+  draw_panel = function(self, data, panel_params, coord, ...) {
+    grobs <- ggplot2::ggproto_parent(GeomSketchChicklet, self)$draw_panel(
+      data, panel_params, coord, ...
+    )
+    tag_rows(grobs, data)
+  }
+)
+
+#' @rdname geom_sketch_point_interactive
+#' @format NULL
+#' @usage NULL
+#' @export
+GeomSketchSmoothInteractive <- ggplot2::ggproto(
+  "GeomSketchSmoothInteractive", GeomSketchSmooth,
+
+  optional_aes = ipar_names,
+
+  # Both the optional confidence band and the fitted line take the group's
+  # first row in x order.
+  draw_group = function(self, data, panel_params, coord, ...) {
+    grobs <- ggplot2::ggproto_parent(GeomSketchSmooth, self)$draw_group(
+      data, panel_params, coord, ...
+    )
+    data <- data[order(data$x), , drop = FALSE]
+    tag_interactive(grobs, data, 1L)
+  }
+)
+
+#' @rdname geom_sketch_point_interactive
+#' @format NULL
+#' @usage NULL
+#' @export
+GeomSketchCircleInteractive <- ggplot2::ggproto(
+  "GeomSketchCircleInteractive", GeomSketchCircle,
+
+  optional_aes = ipar_names,
+
+  # One SketchEllipseGrob per circle so every circle's fill, outline and hit
+  # area take its own row's values while matching GeomSketchEllipse's seeds.
+  draw_panel = function(self, data, panel_params, coord,
+                        roughness = 1, bowing = 1, n_passes = 2L, seed = NULL,
+                        fill_style = "hachure", hachure_angle = 45,
+                        hachure_gap = NULL, fill_weight = 0.5,
+                        fill_roughness = NULL, fill_seed = NULL, ...) {
+    if (nrow(data) == 0L) return(nullGrob())
+    sp <- resolve_sketch_params(roughness, bowing, n_passes, seed)
+    centre <- coord$transform(data.frame(x = data$x, y = data$y), panel_params)
+    edge_x <- coord$transform(data.frame(x = data$x + data$a, y = data$y),
+                              panel_params)
+    edge_y <- coord$transform(data.frame(x = data$x, y = data$y + data$b),
+                              panel_params)
+    rx <- abs(edge_x$x - centre$x)
+    ry <- abs(edge_y$y - centre$y)
+    n  <- nrow(data)
+    grobs <- lapply(seq_len(n), function(i) {
+      row      <- data[i, , drop = FALSE]
+      s_i      <- seed_offset(sp$seed, (i - 1L) * 71L)
+      fs_i     <- if (is.null(fill_seed)) NULL else
+        seed_offset(resolve_seed(fill_seed), (i - 1L) * 71L)
+      fr_i     <- if (is.null(fill_roughness)) NULL else
+        fill_roughness[[((i - 1L) %% length(fill_roughness)) + 1L]]
+      rough_i  <- if (is.finite(row$roughness)) max(row$roughness, 0) else 0
+      fstyle_i <- if (!is.na(row$fill)) fill_style else "solid"
+      sketch_ellipse_grob(
+        x = centre$x[i], y = centre$y[i], rx = rx[i], ry = ry[i],
+        roughness = rough_i,
+        n_passes = sp$n_passes,
+        seed = s_i,
+        fill_style = fstyle_i,
+        hachure_angle = hachure_angle,
+        hachure_gap = hachure_gap,
+        fill_weight = fill_weight,
+        fill_roughness = fr_i,
+        fill_seed = fs_i,
+        fill_gp = gpar(col = scales::alpha(row$fill, row$alpha),
+                       lineend = "round"),
+        outline_gp = gpar(
+          col = scales::alpha(row$colour, row$alpha),
+          lwd = row$linewidth * ggplot2::.pt,
+          lty = row$linetype,
+          lineend = "round", linejoin = "round"
+        )
+      )
+    })
+    tag_rows(do.call(gList, grobs), data)
+  }
+)
+
 # ---- Interactive grobs ------------------------------------------------------
 
 #' Give a sketch grob the ggiraph columns of the rows it draws
@@ -591,7 +857,22 @@ makeContent.SketchInteractive <- function(x) {
   x <- NextMethod()
   # Off ggiraph's device the layer draws exactly like its sketch geom.
   if (!identical(names(grDevices::dev.cur()), "dsvg_device")) return(x)
-  kids <- c(hit_areas(x), unclass(x$children)[x$childrenOrder])
+  children <- unclass(x$children)[x$childrenOrder]
+  # A chalk stroke wraps dust and core SketchStrokeGrobs sharing the same path;
+  # suppress the duplicate hit band on subsequent stroke children.
+  stroke_paths <- list()
+  children <- lapply(children, function(child) {
+    if (inherits(child, "SketchStrokeGrob")) {
+      key <- list(x = child$x, y = child$y, id = child$id)
+      if (any(vapply(stroke_paths, identical, logical(1L), key))) {
+        child$skip_hit_area <- TRUE
+      } else {
+        stroke_paths[[length(stroke_paths) + 1L]] <<- key
+      }
+    }
+    child
+  })
+  kids <- c(hit_areas(x), children)
   kids <- lapply(kids, interactive_child, ipar = x$ipar)
   setChildren(x, do.call(gList, kids))
 }
@@ -607,6 +888,7 @@ makeContent.SketchInteractive <- function(x) {
 #' @return A list of grobs, each with the `owner` of its elements.
 #' @noRd
 hit_areas <- function(x) {
+  if (isTRUE(x$skip_hit_area)) return(list())
   gp <- hit_gpar()
   if (inherits(x, "SketchPointGrob")) {
     n  <- length(x$x)
@@ -634,10 +916,104 @@ hit_areas <- function(x) {
   }
   if (inherits(x, "SketchPolygonGrob")) {
     col <- x$fill_gp$col
-    unfilled <- is.null(x$fill_style) || (!is.null(col) && all(is.na(col)))
+    no_col <- length(col) == 0L || all(is.na(col))
+    unfilled <- is.null(x$fill_style) ||
+      (x$fill_style %in% c("solid", "watercolor") && no_col) ||
+      (!is.null(col) && all(is.na(col)))
     if (unfilled && !isTRUE(x$hit_unfilled)) return(list())
     return(list(polygonGrob(unit(x$x, "npc"), unit(x$y, "npc"), id = x$id,
                             gp = gp)))
+  }
+  if (inherits(x, "SketchWedgeGrob")) {
+    n_slice <- length(x$start)
+    if (n_slice == 0L) return(list())
+    cxi  <- as.numeric(convertX(unit(x$x0, "npc"), "inches"))
+    cyi  <- as.numeric(convertY(unit(x$y0, "npc"), "inches"))
+    base <- min(as.numeric(convertWidth(unit(1, "npc"), "inches")),
+                as.numeric(convertHeight(unit(1, "npc"), "inches")))
+    r_in  <- x$r  * base
+    r0_in <- x$r0 * base
+    if (length(cxi) != 1L || length(cyi) != 1L || !is.finite(cxi) ||
+        !is.finite(cyi) || !is.finite(r_in) || !is.finite(r0_in) ||
+        r_in <= 0 || r0_in < 0 || r0_in >= r_in) {
+      return(list())
+    }
+    drawn <- which(is.finite(x$start) & is.finite(x$end) & x$start != x$end)
+    if (length(drawn) == 0L) return(list())
+    col <- x$fill_gp$col
+    is_filled <- vapply(drawn, function(i) {
+      if (isTRUE(x$hit_unfilled)) return(TRUE)
+      ci <- if (length(col) == 0L) NA else col[((i - 1L) %% length(col)) + 1L]
+      if (is.null(x$fill_style) ||
+          x$fill_style %in% c("solid", "watercolor")) {
+        return(!is.na(ci))
+      }
+      is.null(col) || !is.na(ci)
+    }, logical(1L))
+    drawn <- drawn[is_filled]
+    if (length(drawn) == 0L) return(list())
+    hits <- lapply(drawn, function(i) {
+      if (r0_in > 0 && abs(x$end[i] - x$start[i]) >= 2 * pi - 1e-6) {
+        th <- seq(0, 2 * pi, length.out = 65L)[-65L]
+        g <- pathGrob(
+          x = unit(c(cxi + r_in * cos(th), cxi + r0_in * cos(th)), "inches"),
+          y = unit(c(cyi + r_in * sin(th), cyi + r0_in * sin(th)), "inches"),
+          id = rep(1:2, each = length(th)),
+          pathId = rep(1L, 2L * length(th)),
+          rule = "evenodd", gp = gp
+        )
+        g$owner <- rep(i, 2L * length(th))
+        return(g)
+      }
+      sect <- arc_sector(r0_in, r_in, x$start[i], x$end[i])
+      g <- polygonGrob(
+        x = unit(cxi + sect$x, "inches"),
+        y = unit(cyi + sect$y, "inches"),
+        gp = gp
+      )
+      g$owner <- rep(i, length(sect$x))
+      g
+    })
+    return(hits)
+  }
+  if (inherits(x, "SketchEllipseGrob")) {
+    n <- length(x$x)
+    if (n == 0L) return(list())
+    cx <- as.numeric(convertX(unit(x$x, "npc"), "inches"))
+    cy <- as.numeric(convertY(unit(x$y, "npc"), "inches"))
+    rx <- rep_len(as.numeric(convertWidth(unit(x$rx, "npc"), "inches")), n)
+    ry <- rep_len(as.numeric(convertHeight(unit(x$ry, "npc"), "inches")), n)
+    keep <- which(is.finite(cx) & is.finite(cy) & is.finite(rx) &
+                  is.finite(ry) & rx > 0 & ry > 0)
+    if (length(keep) == 0L) return(list())
+    th   <- seq(0, 2 * pi, length.out = 65L)[-65L]
+    col  <- x$fill_gp$col
+    hits <- list()
+    for (i in keep) {
+      bx <- cx[i] + rx[i] * cos(th)
+      by <- cy[i] + ry[i] * sin(th)
+      ci <- if (length(col) == 0L) NA else col[((i - 1L) %% length(col)) + 1L]
+      has_fill <- !is.null(x$fill_style) &&
+        (if (x$fill_style %in% c("solid", "watercolor")) !is.na(ci)
+         else is.null(col) || !is.na(ci))
+      if (has_fill || isTRUE(x$hit_unfilled)) {
+        g <- polygonGrob(x = unit(bx, "inches"), y = unit(by, "inches"),
+                         gp = gp)
+        g$owner <- rep(i, length(th))
+        hits[[length(hits) + 1L]] <- g
+      } else {
+        band <- line_hit_area(
+          unit(c(bx, bx[1L]), "inches"),
+          unit(c(by, by[1L]), "inches"),
+          NULL, gp
+        )
+        if (length(band)) {
+          band[[1L]]$owner <- rep(i, length(band[[1L]]$x))
+          hits[[length(hits) + 1L]] <- band[[1L]]
+        }
+      }
+    }
+    return(hits)
   }
   if (inherits(x, "SketchBandGrob")) {
     if (!length(x$fill_col) || is.na(x$fill_col)) return(list())
@@ -665,7 +1041,11 @@ hit_areas <- function(x) {
 #' alpha in effect where it draws, to come out at 1/255.
 #' @noRd
 hit_gpar <- function() {
-  a <- max(grid::get.gpar("alpha")$alpha %||% 1, 1 / 255)
+  raw_a <- grid::get.gpar("alpha")$alpha %||% 1
+  raw_a <- as.numeric(raw_a)
+  raw_a[!is.finite(raw_a)] <- 1
+  a <- if (length(raw_a)) min(raw_a, 1) else 1
+  a <- max(a, 1 / 255)
   byte <- ceiling(1 / a)
   if (floor(a * byte) < 1) byte <- byte + 1
   col <- grDevices::rgb(255, 255, 255, min(byte, 255), maxColorValue = 255)
@@ -789,6 +1169,29 @@ interactive_child <- function(child, ipar) {
            hjust = child$hjust, vjust = child$vjust, rot = child$rot,
            check.overlap = child$check.overlap, gp = child$gp,
            name = child$name, vp = child$vp),
+      values(owner)
+    )))
+  }
+  if (inherits(child, "roundrect")) {
+    n <- max(length(child$x), length(child$y), length(child$width),
+             length(child$height))
+    owner <- child$owner %||% rep(1L, n)
+    return(do.call(ggiraph::interactive_roundrect_grob, c(
+      list(x = child$x, y = child$y, width = child$width,
+           height = child$height, r = child$r, just = child$just,
+           gp = child$gp, name = child$name, vp = child$vp),
+      values(owner)
+    )))
+  }
+  if (inherits(child, "rect")) {
+    n <- max(length(child$x), length(child$y), length(child$width),
+             length(child$height))
+    owner <- child$owner %||% rep(1L, n)
+    return(do.call(ggiraph::interactive_rect_grob, c(
+      list(x = child$x, y = child$y, width = child$width,
+           height = child$height, just = child$just,
+           hjust = child$hjust, vjust = child$vjust,
+           gp = child$gp, name = child$name, vp = child$vp),
       values(owner)
     )))
   }

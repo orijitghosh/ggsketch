@@ -621,3 +621,433 @@ test_that("icons and waffles draw as their sketch geoms, on and off the device",
                      info = kind)
   }
 })
+
+# ---- Bug fixes (P0-10, P1-11, P1-1, P2-7) -----------------------------------
+
+test_that("hit_gpar() handles NA, zero and vector alphas without crashing", {
+  grDevices::pdf(NULL)
+  withr::defer(grDevices::dev.off())
+
+  testthat::with_mocked_bindings(
+    get.gpar = function(...) list(alpha = NA_real_),
+    .package = "grid",
+    {
+      expect_no_error(gp_na <- hit_gpar())
+      expect_identical(gp_na$fill, "#FFFFFF01")
+    }
+  )
+
+  testthat::with_mocked_bindings(
+    get.gpar = function(...) list(alpha = c(NA_real_, 0.1)),
+    .package = "grid",
+    {
+      gp_mix <- hit_gpar()
+      byte_mix <- grDevices::col2rgb(gp_mix$fill, alpha = TRUE)[4L, 1L]
+      expect_gte(floor(0.1 * byte_mix), 1)
+    }
+  )
+
+  grid::pushViewport(grid::viewport(gp = grid::gpar(alpha = c(0.05, 0.8))))
+  gp_vec <- hit_gpar()
+  byte_vec <- grDevices::col2rgb(gp_vec$fill, alpha = TRUE)[4L, 1L]
+  expect_gte(floor(0.05 * byte_vec), 1)
+  grid::popViewport()
+
+  grid::pushViewport(grid::viewport(gp = grid::gpar(alpha = 0)))
+  gp_zero <- hit_gpar()
+  expect_identical(unname(grDevices::col2rgb(gp_zero$fill, alpha = TRUE)[4L, 1L]), 255L)
+  grid::popViewport()
+})
+
+test_that("GeomSketchRibbonInteractive sorts by x before picking the first row", {
+  rib <- data.frame(
+    x    = c(3, 1, 2),
+    ymin = c(1, 0, 0.5),
+    ymax = c(3, 2, 2.5),
+    tip  = c("third", "first", "second")
+  )
+  p <- ggplot(rib, aes(x, ymin = ymin, ymax = ymax, group = 1)) +
+    geom_sketch_ribbon_interactive(aes(tooltip = tip, data_id = tip),
+                                   fill = "plum", seed = 1L)
+  expect_no_warning(els <- svg_elements(p))
+  tips <- attr_of(els, "title")
+  expect_identical(unique(present(tips)), "first")
+  expect_identical(unique(present(attr_of(els, "data-id"))), "first")
+  expect_equal(sum(is_hit(els)), 1L)
+})
+
+test_that("GeomSketchPointInteractive uses draw_panel for unique per-point seeds", {
+  expect_true(exists("draw_panel", envir = GeomSketchPointInteractive,
+                     inherits = FALSE))
+
+  # Even with unique discrete tooltip/data_id per row, points keep their
+  # panel-batched seeds/wobble identical to static geom_sketch_point().
+  pts <- mtcars[1:12, ]
+  pts$car <- rownames(pts)
+  base <- ggplot(pts, aes(wt, mpg)) +
+    geom_sketch_point(size = 3, seed = 2L)
+  inter <- ggplot(pts, aes(wt, mpg)) +
+    geom_sketch_point_interactive(aes(tooltip = car, data_id = car),
+                                  size = 3, seed = 2L)
+  expect_identical(drawing(svg_elements(inter)), drawing(svg_elements(base)))
+
+  els <- svg_elements(inter)
+  tips <- attr_of(els, "title")
+  expect_identical(tips[is_hit(els)], pts$car)
+  expect_identical(attr_of(els, "data-id")[is_hit(els)], pts$car)
+
+  # Empty data renders cleanly.
+  empty <- pts[0, ]
+  p_empty <- ggplot(empty, aes(wt, mpg)) +
+    geom_sketch_point_interactive(aes(tooltip = car), seed = 1L)
+  expect_no_warning(els_empty <- svg_elements(p_empty))
+  expect_equal(sum(is_hit(els_empty)), 0L)
+
+  # NA tooltips do not crash or misalign the non-NA rows.
+  na_pts <- data.frame(x = 1:4, y = 1:4, tip = c("p1", NA, "p3", "p4"))
+  p_na <- ggplot(na_pts, aes(x, y)) +
+    geom_sketch_point_interactive(aes(tooltip = tip, data_id = paste0("id", x)),
+                                  shape = 21, fill = "gold", size = 4,
+                                  seed = 1L)
+  expect_no_warning(els_na <- svg_elements(p_na))
+  hit_na <- grepl("fill-opacity='0'", els_na) & !is.na(attr_of(els_na, "data-id"))
+  expect_identical(attr_of(els_na[hit_na], "data-id"), paste0("id", 1:4))
+  expect_identical(attr_of(els_na[hit_na], "title")[c(1L, 3L, 4L)],
+                   c("p1", "p3", "p4"))
+
+  # Static device rendering works for filled/hatched shapes without warning.
+  p_hatch <- ggplot(na_pts, aes(x, y)) +
+    geom_sketch_point_interactive(aes(tooltip = tip), shape = 22, size = 6,
+                                  fill = "steelblue", fill_style = "hachure",
+                                  seed = 1L)
+  grDevices::pdf(NULL)
+  withr::defer(grDevices::dev.off())
+  expect_no_warning(print(p_hatch))
+})
+
+test_that("hit_areas() skips empty solid/watercolor fill_gp and deduplicates chalk bands", {
+  grDevices::pdf(NULL)
+  withr::defer(grDevices::dev.off())
+
+  sq_x <- c(0.2, 0.8, 0.8, 0.2)
+  sq_y <- c(0.2, 0.2, 0.8, 0.8)
+
+  # Solid / watercolor with empty fill_gp (col = NULL) or col = NA draw no fill.
+  g_solid_empty <- sketch_polygon_grob(sq_x, sq_y, fill_style = "solid",
+                                       fill_gp = grid::gpar(), seed = 1L)
+  g_solid_na    <- sketch_polygon_grob(sq_x, sq_y, fill_style = "solid",
+                                       fill_gp = grid::gpar(col = NA), seed = 1L)
+  g_water_empty <- sketch_polygon_grob(sq_x, sq_y, fill_style = "watercolor",
+                                       fill_gp = grid::gpar(), seed = 1L)
+  g_solid_col   <- sketch_polygon_grob(sq_x, sq_y, fill_style = "solid",
+                                       fill_gp = grid::gpar(col = "tomato"),
+                                       seed = 1L)
+  g_hatch_empty <- sketch_polygon_grob(sq_x, sq_y, fill_style = "hachure",
+                                       fill_gp = grid::gpar(), seed = 1L)
+
+  expect_length(hit_areas(g_solid_empty), 0L)
+  expect_length(hit_areas(g_solid_na), 0L)
+  expect_length(hit_areas(g_water_empty), 0L)
+  expect_length(hit_areas(g_solid_col), 1L)
+  expect_length(hit_areas(g_hatch_empty), 1L)
+
+  # Chalk wraps dust + core SketchStrokeGrobs; only ONE hit band per line.
+  p_chalk <- ggplot(lines, aes(x, y, group = name)) +
+    geom_sketch_path_interactive(aes(tooltip = name, data_id = name),
+                                 medium = "chalk", seed = 1L)
+  expect_no_warning(els_chalk <- svg_elements(p_chalk))
+  expect_equal(sum(is_hit(els_chalk)), 2L)
+  expect_setequal(attr_of(els_chalk, "title")[is_hit(els_chalk)],
+                  c("cos", "sin"))
+})
+
+# ---- Tier 1 interactive geoms (8 new geoms) ---------------------------------
+
+test_that("all 8 new interactive layers construct their interactive ggprotos cleanly", {
+  layers <- list(
+    GeomSketchLabelInteractive = geom_sketch_label_interactive(
+      aes(tooltip = a), family = "sans", nudge_x = 0.2
+    ),
+    GeomSketchViolinInteractive = geom_sketch_violin_interactive(
+      aes(tooltip = a), trim = FALSE
+    ),
+    GeomSketchDensityInteractive = geom_sketch_density_interactive(
+      aes(tooltip = a)
+    ),
+    GeomSketchPieInteractive = geom_sketch_pie_interactive(
+      aes(tooltip = a), r = 0.4
+    ),
+    GeomSketchChickletInteractive = geom_sketch_chicklet_interactive(
+      aes(tooltip = a), segment_gap = 0.03
+    ),
+    GeomSketchSmoothInteractive = geom_sketch_smooth_interactive(
+      aes(tooltip = a), method = "lm", formula = y ~ x, se = FALSE
+    ),
+    GeomSketchCircleInteractive = geom_sketch_circle_interactive(
+      aes(tooltip = a), fill_style = "solid"
+    )
+  )
+  for (cls in names(layers)) {
+    expect_s3_class(layers[[cls]]$geom, cls)
+    expect_true("tooltip" %in% names(layers[[cls]]$mapping), info = cls)
+  }
+  expect_s3_class(layers$GeomSketchLabelInteractive$geom, "GeomLabel")
+  expect_s3_class(layers$GeomSketchDensityInteractive$geom,
+                  "GeomSketchAreaInteractive")
+  expect_identical(layers$GeomSketchDensityInteractive$stat,
+                   ggplot2::StatDensity)
+  expect_identical(layers$GeomSketchChickletInteractive$geom_params$segment_gap,
+                   0.03)
+  expect_false(layers$GeomSketchSmoothInteractive$geom_params$se)
+
+  expect_no_warning(
+    donut <- geom_sketch_donut_interactive(aes(tooltip = a), data_id = "d")
+  )
+  expect_s3_class(donut$geom, "GeomSketchPieInteractive")
+  expect_identical(donut$geom_params$r0, 0.25)
+  expect_identical(donut$aes_params$data_id, "d")
+})
+
+test_that("geom_sketch_label_interactive tags each label box and text", {
+  lab <- data.frame(x = 1:3, y = c(2, 1, 3), name = c("alpha", "beta", "gamma"))
+  p <- ggplot(lab, aes(x, y, label = name)) +
+    geom_sketch_label_interactive(
+      aes(tooltip = toupper(name), data_id = name),
+      family = "sans"
+    )
+  expect_no_warning(els <- svg_elements(p))
+  texts <- els[grepl("^<text", els) & !is.na(attr_of(els, "data-id"))]
+  boxes <- els[!grepl("^<text", els) & !is.na(attr_of(els, "data-id"))]
+  expect_identical(attr_of(texts, "title"), c("ALPHA", "BETA", "GAMMA"))
+  expect_identical(attr_of(texts, "data-id"), lab$name)
+  expect_identical(attr_of(boxes, "title"), c("ALPHA", "BETA", "GAMMA"))
+  expect_identical(attr_of(boxes, "data-id"), lab$name)
+
+  # Empty data renders cleanly.
+  p_empty <- ggplot(lab[0, ], aes(x, y, label = name)) +
+    geom_sketch_label_interactive(aes(tooltip = name), family = "sans")
+  expect_no_warning(svg_elements(p_empty))
+})
+
+test_that("geom_sketch_violin_interactive tags each violin and its hit area", {
+  vdf <- data.frame(
+    g = rep(c("A", "B"), each = 20),
+    y = c(seq(1, 5, length.out = 20), seq(3, 8, length.out = 20))
+  )
+  p <- ggplot(vdf, aes(g, y)) +
+    geom_sketch_violin_interactive(
+      aes(tooltip = paste("group", g), data_id = g),
+      fill = "#A3D9A5", seed = 1L
+    )
+  expect_no_warning(els <- svg_elements(p))
+  tips <- attr_of(els, "title")
+  expect_identical(tips[is_hit(els)], c("group A", "group B"))
+  expect_identical(rle(present(tips))$values, c("group A", "group B"))
+  expect_identical(unique(present(attr_of(els, "data-id"))), c("A", "B"))
+})
+
+test_that("geom_sketch_density_interactive tags each density curve and hit area", {
+  ddf <- data.frame(
+    val = c(seq(0, 4, length.out = 25), seq(2, 6, length.out = 25)),
+    grp = rep(c("low", "high"), each = 25)
+  )
+  p <- ggplot(ddf, aes(val, fill = grp)) +
+    geom_sketch_density_interactive(
+      aes(tooltip = grp, data_id = grp),
+      seed = 1L
+    )
+  expect_no_warning(els <- svg_elements(p))
+  tips <- attr_of(els, "title")
+  expect_setequal(tips[is_hit(els)], c("low", "high"))
+  expect_equal(sum(is_hit(els)), 2L)
+  expect_setequal(present(attr_of(els, "data-id")), c("low", "high"))
+})
+
+test_that("geom_sketch_pie_interactive and geom_sketch_donut_interactive tag each slice", {
+  pie_df <- data.frame(
+    group  = c("A", "B", "C"),
+    amount = c(50, 30, 20)
+  )
+  for (style in c("solid", "hachure")) {
+    p_pie <- ggplot(pie_df, aes(amount = amount, fill = group)) +
+      geom_sketch_pie_interactive(
+        aes(tooltip = paste0(group, ": ", amount), data_id = group),
+        fill_style = style, seed = 1L
+      )
+    expect_no_warning(els <- svg_elements(p_pie))
+    tips <- attr_of(els, "title")
+    expect_identical(tips[is_hit(els)], c("A: 50", "B: 30", "C: 20"),
+                     info = style)
+    expect_identical(rle(present(tips))$values, c("A: 50", "B: 30", "C: 20"),
+                     info = style)
+    expect_identical(attr_of(els, "data-id")[is_hit(els)], pie_df$group,
+                     info = style)
+  }
+
+  p_donut <- ggplot(pie_df, aes(amount = amount, fill = group)) +
+    geom_sketch_donut_interactive(
+      aes(tooltip = group, data_id = group),
+      seed = 2L
+    )
+  expect_no_warning(els_d <- svg_elements(p_donut))
+  expect_identical(attr_of(els_d, "title")[is_hit(els_d)], pie_df$group)
+  expect_equal(sum(is_hit(els_d)), 3L)
+
+  # Single 100% donut slice uses an evenodd path hit area so the hole stays open.
+  one_df <- data.frame(group = "only", amount = 100)
+  p_one <- ggplot(one_df, aes(amount = amount, fill = group)) +
+    geom_sketch_donut_interactive(aes(tooltip = group), seed = 1L)
+  expect_no_warning(els_one <- svg_elements(p_one))
+  expect_equal(sum(is_hit(els_one)), 1L)
+  expect_true(grepl("fill-rule='evenodd'", els_one[is_hit(els_one)]))
+})
+
+test_that("geom_sketch_chicklet_interactive tags each stacked segment", {
+  cdf <- data.frame(
+    week = factor(c(1, 1, 2, 2)),
+    team = c("A", "B", "A", "B"),
+    pct  = c(4, 3, 5, 2)
+  )
+  cdf$tip <- paste(cdf$week, cdf$team, cdf$pct, sep = "-")
+  p <- ggplot(cdf, aes(week, pct, fill = team)) +
+    geom_sketch_chicklet_interactive(
+      aes(tooltip = tip, data_id = tip),
+      seed = 1L
+    )
+  expect_no_warning(els <- svg_elements(p))
+  tips <- attr_of(els, "title")
+  expect_setequal(tips[is_hit(els)], cdf$tip)
+  expect_equal(sum(is_hit(els)), nrow(cdf))
+  expect_setequal(present(attr_of(els, "data-id")), cdf$tip)
+})
+
+test_that("geom_sketch_smooth_interactive tags fitted line and optional SE ribbon", {
+  sdf <- data.frame(
+    x = rep(1:10, 2),
+    y = c((1:10) + c(0.1, -0.2, 0.3, -0.1, 0.2, -0.3, 0.1, -0.1, 0.2, -0.2),
+          (10:1) + c(-0.2, 0.1, -0.1, 0.2, -0.2, 0.1, -0.1, 0.2, -0.1, 0.1)),
+    grp = rep(c("up", "down"), each = 10)
+  )
+  # With SE ribbon: both ribbon polygon hit area and line path hit band.
+  p_se <- ggplot(sdf, aes(x, y, colour = grp, fill = grp)) +
+    geom_sketch_smooth_interactive(
+      aes(tooltip = grp, data_id = grp),
+      method = "lm", formula = y ~ x, se = TRUE, seed = 1L
+    )
+  expect_no_warning(els_se <- svg_elements(p_se))
+  hit_se <- is_hit(els_se)
+  expect_setequal(attr_of(els_se, "title")[hit_se & grepl("^<polygon", els_se)],
+                  c("down", "up"))
+  expect_setequal(attr_of(els_se, "title")[hit_se & grepl("^<path", els_se)],
+                  c("down", "up"))
+  expect_setequal(present(attr_of(els_se, "data-id")), c("down", "up"))
+
+  # Without SE ribbon: only line path hit band.
+  p_nose <- ggplot(sdf, aes(x, y, colour = grp)) +
+    geom_sketch_smooth_interactive(
+      aes(tooltip = grp, data_id = grp),
+      method = "lm", formula = y ~ x, se = FALSE, seed = 1L
+    )
+  expect_no_warning(els_nose <- svg_elements(p_nose))
+  hit_nose <- is_hit(els_nose)
+  expect_equal(sum(hit_nose & grepl("^<polygon", els_nose)), 0L)
+  expect_setequal(attr_of(els_nose, "title")[hit_nose & grepl("^<path", els_nose)],
+                  c("down", "up"))
+})
+
+test_that("geom_sketch_circle_interactive tags filled and unfilled circles", {
+  circ <- data.frame(x = c(1, 3), y = c(1, 2), r = c(0.5, 0.8),
+                     name = c("small", "big"))
+
+  # Filled circles get interior polygon hit areas.
+  p_fill <- ggplot(circ, aes(x, y, r = r)) +
+    geom_sketch_circle_interactive(
+      aes(tooltip = name, data_id = name),
+      fill = "gold", seed = 1L
+    )
+  expect_no_warning(els_f <- svg_elements(p_fill))
+  hit_f <- is_hit(els_f)
+  expect_identical(attr_of(els_f, "title")[hit_f], circ$name)
+  expect_true(all(grepl("^<polygon", els_f[hit_f])))
+  expect_identical(attr_of(els_f, "data-id")[hit_f], circ$name)
+  expect_identical(rle(present(attr_of(els_f, "title")))$values, circ$name)
+
+  # Unfilled circles (default fill = NA) get perimeter band hit areas.
+  p_open <- ggplot(circ, aes(x, y, r = r)) +
+    geom_sketch_circle_interactive(
+      aes(tooltip = name, data_id = name),
+      seed = 1L
+    )
+  expect_no_warning(els_o <- svg_elements(p_open))
+  hit_o <- is_hit(els_o)
+  expect_identical(attr_of(els_o, "title")[hit_o], circ$name)
+  expect_true(all(grepl("^<path", els_o[hit_o])))
+  expect_identical(attr_of(els_o, "data-id")[hit_o], circ$name)
+})
+
+test_that("all 8 new interactive geoms work inside ggiraph::girafe() and on static devices", {
+  lab  <- data.frame(x = 1:2, y = 1:2, name = c("a", "b"))
+  vdf  <- data.frame(g = rep(c("A", "B"), each = 10), y = c(1:10, 5:14))
+  ddf  <- data.frame(v = c(1:15, 6:20), g = rep(c("x", "y"), each = 15))
+  pie  <- data.frame(g = c("A", "B"), amt = c(60, 40))
+  chk  <- data.frame(w = factor(c(1, 1)), t = c("A", "B"), v = c(3, 5))
+  smdf <- data.frame(x = 1:10, y = (1:10) + sin(1:10))
+  cir  <- data.frame(x = c(1, 3), y = c(1, 2), r = c(0.4, 0.6), id = c("c1", "c2"))
+
+  base <- list(
+    label    = ggplot(lab, aes(x, y, label = name)) +
+      geom_sketch_label(family = "sans"),
+    violin   = ggplot(vdf, aes(g, y)) +
+      geom_sketch_violin(seed = 1L),
+    density  = ggplot(ddf, aes(v, fill = g)) +
+      geom_sketch_density(seed = 1L),
+    pie      = ggplot(pie, aes(amount = amt, fill = g)) +
+      geom_sketch_pie(seed = 1L),
+    donut    = ggplot(pie, aes(amount = amt, fill = g)) +
+      geom_sketch_donut(seed = 1L),
+    chicklet = ggplot(chk, aes(w, v, fill = t)) +
+      geom_sketch_chicklet(seed = 1L),
+    smooth   = ggplot(smdf, aes(x, y)) +
+      geom_sketch_smooth(method = "lm", formula = y ~ x, seed = 1L),
+    circle   = ggplot(cir, aes(x, y, r = r)) +
+      geom_sketch_circle(fill = "gold", seed = 1L)
+  )
+  inter <- list(
+    label    = ggplot(lab, aes(x, y, label = name)) +
+      geom_sketch_label_interactive(aes(tooltip = name, data_id = name),
+                                    family = "sans"),
+    violin   = ggplot(vdf, aes(g, y)) +
+      geom_sketch_violin_interactive(aes(tooltip = g, data_id = g), seed = 1L),
+    density  = ggplot(ddf, aes(v, fill = g)) +
+      geom_sketch_density_interactive(aes(tooltip = g, data_id = g), seed = 1L),
+    pie      = ggplot(pie, aes(amount = amt, fill = g)) +
+      geom_sketch_pie_interactive(aes(tooltip = g, data_id = g), seed = 1L),
+    donut    = ggplot(pie, aes(amount = amt, fill = g)) +
+      geom_sketch_donut_interactive(aes(tooltip = g, data_id = g), seed = 1L),
+    chicklet = ggplot(chk, aes(w, v, fill = t)) +
+      geom_sketch_chicklet_interactive(aes(tooltip = t, data_id = t), seed = 1L),
+    smooth   = ggplot(smdf, aes(x, y)) +
+      geom_sketch_smooth_interactive(tooltip = "fit", data_id = "fit",
+                                     method = "lm", formula = y ~ x, seed = 1L),
+    circle   = ggplot(cir, aes(x, y, r = r)) +
+      geom_sketch_circle_interactive(aes(tooltip = id, data_id = id),
+                                     fill = "gold", seed = 1L)
+  )
+
+  # Identical drawing on ggiraph's dsvg device and valid girafe() widgets.
+  for (kind in names(base)) {
+    expect_identical(drawing(svg_elements(inter[[kind]])),
+                     drawing(svg_elements(base[[kind]])), info = kind)
+    w <- ggiraph::girafe(ggobj = inter[[kind]])
+    expect_s3_class(w, "girafe")
+    expect_match(w$x$html, "title='", info = kind)
+    expect_match(w$x$html, "data-id='", info = kind)
+  }
+
+  # Static pdf(NULL) renders every new interactive geom cleanly.
+  grDevices::pdf(NULL)
+  withr::defer(grDevices::dev.off())
+  for (kind in names(inter)) {
+    expect_no_warning(print(inter[[kind]]))
+  }
+})

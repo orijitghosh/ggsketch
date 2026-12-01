@@ -19,6 +19,14 @@
 \alias{geom_sketch_text_interactive}
 \alias{geom_sketch_icon_interactive}
 \alias{geom_sketch_waffle_interactive}
+\alias{geom_sketch_label_interactive}
+\alias{geom_sketch_violin_interactive}
+\alias{geom_sketch_density_interactive}
+\alias{geom_sketch_pie_interactive}
+\alias{geom_sketch_donut_interactive}
+\alias{geom_sketch_chicklet_interactive}
+\alias{geom_sketch_smooth_interactive}
+\alias{geom_sketch_circle_interactive}
 \alias{GeomSketchPointInteractive}
 \alias{GeomSketchColInteractive}
 \alias{GeomSketchRectInteractive}
@@ -35,6 +43,13 @@
 \alias{GeomSketchSfInteractive}
 \alias{GeomSketchIconInteractive}
 \alias{GeomSketchWaffleInteractive}
+\alias{GeomSketchLabelInteractive}
+\alias{GeomSketchViolinInteractive}
+\alias{GeomSketchDensityInteractive}
+\alias{GeomSketchPieInteractive}
+\alias{GeomSketchChickletInteractive}
+\alias{GeomSketchSmoothInteractive}
+\alias{GeomSketchCircleInteractive}
 \title{Interactive sketch geoms for ggiraph}
 \usage{
 geom_sketch_point_interactive(...)
@@ -72,6 +87,22 @@ geom_sketch_text_interactive(...)
 geom_sketch_icon_interactive(...)
 
 geom_sketch_waffle_interactive(...)
+
+geom_sketch_label_interactive(...)
+
+geom_sketch_violin_interactive(...)
+
+geom_sketch_density_interactive(...)
+
+geom_sketch_pie_interactive(...)
+
+geom_sketch_donut_interactive(...)
+
+geom_sketch_chicklet_interactive(...)
+
+geom_sketch_smooth_interactive(...)
+
+geom_sketch_circle_interactive(...)
 }
 \arguments{
 \item{...}{Arguments passed on to the matching sketch geom, plus
@@ -88,32 +119,39 @@ A layer, as from the matching sketch geom (for
 \description{
 Versions of the sketch geoms that take \pkg{ggiraph}'s interactive
 aesthetics, such as \code{tooltip}, \code{data_id} and \code{onclick}: points
-(\code{\link[=geom_sketch_point]{geom_sketch_point()}}), bars (\code{\link[=geom_sketch_col]{geom_sketch_col()}}, \code{\link[=geom_sketch_bar]{geom_sketch_bar()}},
-\code{\link[=geom_sketch_histogram]{geom_sketch_histogram()}}), rectangles and tiles (\code{\link[=geom_sketch_rect]{geom_sketch_rect()}},
-\code{\link[=geom_sketch_tile]{geom_sketch_tile()}}), shapes and areas (\code{\link[=geom_sketch_polygon]{geom_sketch_polygon()}},
-\code{\link[=geom_sketch_area]{geom_sketch_area()}}, \code{\link[=geom_sketch_ribbon]{geom_sketch_ribbon()}}), lines (\code{\link[=geom_sketch_line]{geom_sketch_line()}},
-\code{\link[=geom_sketch_path]{geom_sketch_path()}}, \code{\link[=geom_sketch_step]{geom_sketch_step()}}, \code{\link[=geom_sketch_segment]{geom_sketch_segment()}}),
-\code{\link[=geom_sketch_boxplot]{geom_sketch_boxplot()}}, \code{\link[=geom_sketch_text]{geom_sketch_text()}}, icons
-(\code{\link[=geom_sketch_icon]{geom_sketch_icon()}}), waffles (\code{\link[=geom_sketch_waffle]{geom_sketch_waffle()}}) and maps
-(\code{\link[=geom_sketch_sf]{geom_sketch_sf()}}). Render the plot with \code{\link[ggiraph:girafe]{ggiraph::girafe()}} to get an
-interactive SVG in which every stroke of a bar, point, icon, line, box,
-label or map feature shows its tooltip and highlights together on hover.
+(\code{\link[=geom_sketch_point]{geom_sketch_point()}}), bars and chicklets (\code{\link[=geom_sketch_col]{geom_sketch_col()}},
+\code{\link[=geom_sketch_bar]{geom_sketch_bar()}}, \code{\link[=geom_sketch_histogram]{geom_sketch_histogram()}}, \code{\link[=geom_sketch_chicklet]{geom_sketch_chicklet()}}),
+rectangles and tiles (\code{\link[=geom_sketch_rect]{geom_sketch_rect()}}, \code{\link[=geom_sketch_tile]{geom_sketch_tile()}}), shapes,
+circles, areas and densities (\code{\link[=geom_sketch_polygon]{geom_sketch_polygon()}},
+\code{\link[=geom_sketch_circle]{geom_sketch_circle()}}, \code{\link[=geom_sketch_area]{geom_sketch_area()}}, \code{\link[=geom_sketch_ribbon]{geom_sketch_ribbon()}},
+\code{\link[=geom_sketch_density]{geom_sketch_density()}}), lines and smooths (\code{\link[=geom_sketch_line]{geom_sketch_line()}},
+\code{\link[=geom_sketch_path]{geom_sketch_path()}}, \code{\link[=geom_sketch_step]{geom_sketch_step()}}, \code{\link[=geom_sketch_segment]{geom_sketch_segment()}},
+\code{\link[=geom_sketch_smooth]{geom_sketch_smooth()}}), distributions (\code{\link[=geom_sketch_boxplot]{geom_sketch_boxplot()}},
+\code{\link[=geom_sketch_violin]{geom_sketch_violin()}}), pies and donuts (\code{\link[=geom_sketch_pie]{geom_sketch_pie()}},
+\code{\link[=geom_sketch_donut]{geom_sketch_donut()}}), text and labels (\code{\link[=geom_sketch_text]{geom_sketch_text()}},
+\code{\link[=geom_sketch_label]{geom_sketch_label()}}), icons (\code{\link[=geom_sketch_icon]{geom_sketch_icon()}}), waffles
+(\code{\link[=geom_sketch_waffle]{geom_sketch_waffle()}}) and maps (\code{\link[=geom_sketch_sf]{geom_sketch_sf()}}). Render the plot with
+\code{\link[ggiraph:girafe]{ggiraph::girafe()}} to get an interactive SVG in which every stroke of a
+bar, point, slice, circle, violin, icon, line, smooth, box, label or map
+feature shows its tooltip and highlights together on hover.
 }
 \details{
 The layers draw as their sketch geoms do. Like any discrete aesthetic, a
 discrete \code{tooltip} or \code{data_id} splits the data into groups, so map one
 that matches the groups the plot already has (the \code{fill} of a stacked bar,
-say). A line, area or box takes the values of its group's first row; a bar,
-rectangle, segment, point, icon or label takes its own, and a waffle's
-cells take their category's first row.
+say). A line, smooth, area, density, violin or box takes the values of its
+group's first row; a bar, chicklet, slice, circle, rectangle, segment,
+point, icon or label takes its own, and a waffle's cells take their
+category's first row.
 
-On ggiraph's SVG device each filled shape, point, icon and box also gets
-an invisible area under its strokes, so the pointer reaches the tooltip
-anywhere inside a hatched bar or an icon's box, not only on the lines. Each
-line gets an invisible band about an eighth of an inch wide along it, so a
-thin, wobbly stroke is easy to hover. ggiraph's hover and selection styles
-colour the strokes; set them with \code{\link[ggiraph:opts_hover]{ggiraph::opts_hover()}} and
-\code{\link[ggiraph:opts_selection]{ggiraph::opts_selection()}} in \code{girafe(options = )}.
+On ggiraph's SVG device each filled shape, slice, circle, point, icon and
+box also gets an invisible area under its strokes, so the pointer reaches
+the tooltip anywhere inside a hatched bar, slice or icon's box, not only on
+the lines. Each line (and unfilled circle outline) gets an invisible band
+about an eighth of an inch wide along it, so a thin, wobbly stroke is easy
+to hover. ggiraph's hover and selection styles colour the strokes; set them
+with \code{\link[ggiraph:opts_hover]{ggiraph::opts_hover()}} and \code{\link[ggiraph:opts_selection]{ggiraph::opts_selection()}} in
+\code{girafe(options = )}.
 }
 \examples{
 \dontshow{if (requireNamespace("ggiraph", quietly = TRUE)) withAutoprint(\{ # examplesIf}
@@ -153,6 +191,7 @@ Other sketch-geoms:
 \code{\link{GeomSketchCol}},
 \code{\link{GeomSketchContourFilled}},
 \code{\link{GeomSketchCurve}},
+\code{\link{GeomSketchDensity}},
 \code{\link{GeomSketchDotplot}},
 \code{\link{GeomSketchDumbbell}},
 \code{\link{GeomSketchEdge}},
@@ -204,7 +243,6 @@ Other sketch-geoms:
 \code{\link[=geom_sketch_contour]{geom_sketch_contour()}},
 \code{\link[=geom_sketch_count]{geom_sketch_count()}},
 \code{\link[=geom_sketch_dendrogram]{geom_sketch_dendrogram()}},
-\code{\link[=geom_sketch_density]{geom_sketch_density()}},
 \code{\link[=geom_sketch_density2d]{geom_sketch_density2d()}},
 \code{\link[=geom_sketch_ecdf]{geom_sketch_ecdf()}},
 \code{\link[=geom_sketch_function]{geom_sketch_function()}},
