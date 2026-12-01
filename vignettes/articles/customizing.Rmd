@@ -17,8 +17,9 @@ options(ggsketch.seed = 1)
 ```
 
 Every sketch geom shares four parameters that shape the hand-drawn look:
-`roughness`, `bowing`, `n_passes`, and `seed`. They are layer parameters (not
-aesthetics), so you pass them to the `geom_sketch_*()` call.
+`roughness`, `bowing`, `n_passes`, and `seed`. Pass them to the `geom_sketch_*()`
+call (`roughness` can also be mapped as an aesthetic with
+`scale_roughness_continuous()`).
 
 ## `roughness`
 
@@ -89,14 +90,19 @@ for (n in c(1, 2, 4)) {
 }
 ```
 
-## `medium` (line geoms)
+## `medium` (stroke geoms)
 
-The line family — `geom_sketch_line()`, `geom_sketch_path()`,
-`geom_sketch_segment()`, `geom_sketch_step()` — also takes a `medium`, which sets
+The line and stroke family — `geom_sketch_line()`, `geom_sketch_path()`,
+`geom_sketch_segment()`, `geom_sketch_step()`, `geom_sketch_smooth()`,
+`geom_sketch_curve()`, `geom_sketch_abline()` / `hline()` / `vline()`,
+`geom_sketch_arrow()`, `geom_sketch_slope()`, `geom_sketch_bump()`,
+`geom_sketch_edge()`, `geom_sketch_density()`, `geom_sketch_freqpoly()`,
+`geom_sketch_ecdf()`, `geom_sketch_function()`, `geom_sketch_quantile()`, and
+`geom_sketch_qq_line()` — also takes a `medium`, which sets
 *how* the stroke is laid down: a tapering pencil, a wet ink line, a crisp
 fountain pen, a thin ballpoint, a broad brush, charcoal, soft pastel, dusty
 chalk (best on `paper = "chalkboard"`), marker, a translucent highlighter
-band, or crayon. `sketch_media()` lists them.
+band, crayon, or airbrush spray. `sketch_media()` lists them.
 
 ```{r medium}
 for (m in c("pencil", "ink", "brush", "charcoal")) {

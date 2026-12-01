@@ -1,10 +1,13 @@
 ## Submission
 
-This is a minor release, 2.1.0. It adds interactive versions of the sketch
+This is a minor release, 2.1.0. It adds interactive versions of 26 sketch
 geoms (through the suggested 'ggiraph'), rebuilds `geom_sketch_sf()` on
-`stat_sf()` and `coord_sf()`, draws R's point shapes, adds hand-drawn icons
-and pictogram waffles, and fixes the default fill spacing and theme colours
-of the filled geoms. See NEWS.md for details.
+`stat_sf()` and `coord_sketch_sf()`, draws R's point shapes, adds hand-drawn
+icons (with `unregister_sketch_icon()` and `icon_from_svg_path()`) and
+pictogram/partial waffles, extends drawing media (`medium`) across the stroke
+geoms, brings full 10-style parity to multi-ring fills (and watercolour to pies
+and donuts), and fixes theme merging on ggplot2 4.0, paper ground rendering,
+default fill spacing, and theme ink colours. See NEWS.md for details.
 
 ## R CMD check results
 

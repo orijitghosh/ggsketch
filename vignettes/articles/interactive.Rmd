@@ -19,17 +19,23 @@ options(ggsketch.seed = 1)
 These sketch geoms have interactive versions for the
 [ggiraph](https://davidgohel.github.io/ggiraph/) package:
 
-- points: `geom_sketch_point_interactive()`
-- bars: `geom_sketch_col_interactive()`, `geom_sketch_bar_interactive()`,
+- points and circles: `geom_sketch_point_interactive()`,
+  `geom_sketch_circle_interactive()`
+- bars and chicklets: `geom_sketch_col_interactive()`,
+  `geom_sketch_bar_interactive()`, `geom_sketch_chicklet_interactive()`,
   `geom_sketch_histogram_interactive()`
 - rectangles and tiles: `geom_sketch_rect_interactive()`,
   `geom_sketch_tile_interactive()`
-- shapes and areas: `geom_sketch_polygon_interactive()`,
-  `geom_sketch_area_interactive()`, `geom_sketch_ribbon_interactive()`
-- lines: `geom_sketch_line_interactive()`, `geom_sketch_path_interactive()`,
-  `geom_sketch_step_interactive()`, `geom_sketch_segment_interactive()`
-- boxes and labels: `geom_sketch_boxplot_interactive()`,
-  `geom_sketch_text_interactive()`
+- shapes, areas and densities: `geom_sketch_polygon_interactive()`,
+  `geom_sketch_area_interactive()`, `geom_sketch_density_interactive()`,
+  `geom_sketch_ribbon_interactive()`
+- lines and smooths: `geom_sketch_line_interactive()`,
+  `geom_sketch_path_interactive()`, `geom_sketch_step_interactive()`,
+  `geom_sketch_segment_interactive()`, `geom_sketch_smooth_interactive()`
+- distributions and part-to-whole: `geom_sketch_boxplot_interactive()`,
+  `geom_sketch_violin_interactive()`, `geom_sketch_pie_interactive()`,
+  `geom_sketch_donut_interactive()`
+- labels: `geom_sketch_text_interactive()`, `geom_sketch_label_interactive()`
 - icons and waffles: `geom_sketch_icon_interactive()`,
   `geom_sketch_waffle_interactive()`
 - maps: `geom_sketch_sf_interactive()`

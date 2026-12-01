@@ -119,6 +119,8 @@ reference:
       - geom_sketch_icon
       - sketch_icons
       - register_sketch_icon
+      - unregister_sketch_icon
+      - icon_from_svg_path
       - scale_icon_discrete
   - title: Calendar & time
     desc: Hand-drawn heatmaps over the calendar and whiteboard project plans.
@@ -139,8 +141,9 @@ reference:
       - force_layout
   - title: Maps
     desc: >
-      Hand-drawn simple-features (sf) maps - roughened polygon, line and point
-      geometry in one call (plots in planar coordinates).
+      Hand-drawn simple-features (sf) maps built on `stat_sf()` and
+      `coord_sketch_sf()` - projected polygon, line and point geometry with
+      optional hand-drawn graticules.
     contents:
       - geom_sketch_sf
   - title: Radar
@@ -180,8 +183,9 @@ reference:
   - title: Interactive
     desc: >
       Tooltips, hover highlighting and click actions with ggiraph for bars,
-      points, lines, areas, boxplots, labels, icons, waffles and maps: draw
-      the layers, then render the plot with `ggiraph::girafe()`.
+      chicklets, points, circles, lines, smooths, areas, densities, violins,
+      boxplots, pies, donuts, labels, icons, waffles and maps: draw the layers,
+      then render the plot with `ggiraph::girafe()`.
     contents:
       - geom_sketch_point_interactive
   - title: Text, annotations, theme & fonts

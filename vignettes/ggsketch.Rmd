@@ -88,8 +88,8 @@ ggplot(bars, aes(x, y)) +
 ```
 
 The available styles are `"hachure"`, `"cross_hatch"`, `"zigzag"`,
-`"zigzag_line"`, `"scribble"`, `"dots"`, `"dashed"`, and `"solid"` — plus a
-painted `"watercolor"` wash.
+`"zigzag_line"`, `"scribble"`, `"dots"`, `"dashed"`, `"stipple"`,
+`"pencil_shade"`, and `"solid"` — plus a painted `"watercolor"` wash.
 
 ## Composing like any ggplot2 layer
 

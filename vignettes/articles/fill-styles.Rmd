@@ -66,8 +66,9 @@ for (p in plots) print(p)
 `fill_style = "watercolor"` is a different beast: instead of scan-line strokes it
 lays down several translucent, slightly bled and scaled copies of the shape, plus
 fine granulation specks — a painted wash rather than a drawn hatch. It honours
-holes (so it works on `geom_sketch_contour_filled()` bands and donut slices) and
-applies to every polygon-, ribbon-, ellipse-, and band-filled geom.
+holes (so it works on `geom_sketch_contour_filled()` bands, `geom_sketch_sf()`
+polygons, icons, and pie / donut slices), scales with the layer's `alpha`, and
+applies to every polygon-, ribbon-, ellipse-, wedge-, and band-filled geom.
 
 ```{r watercolor}
 ang  <- seq(0, 2 * pi, length.out = 9)[-9]

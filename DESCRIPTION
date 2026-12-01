@@ -27,6 +27,9 @@ Imports:
     grid,
     rlang (>= 1.0.0),
     scales (>= 1.2.0),
+    stats,
+    tools,
+    utils,
     withr (>= 2.5.0)
 Suggests:
     gganimate,

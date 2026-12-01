@@ -8,14 +8,15 @@ inside their outlines, and on ggplot2 >= 4.0 dark themes draw unmapped marks
 in a light ink.
 
 * **Interactive sketch plots with ggiraph.** New interactive versions of the
-  point, col, bar, histogram, rect, tile, polygon, area, ribbon, line, path,
-  step, segment, boxplot, text, icon, waffle and sf geoms
+  point, circle, col, bar, chicklet, histogram, rect, tile, polygon, area,
+  density, ribbon, line, path, step, segment, smooth, boxplot, violin, pie,
+  donut, text, label, icon, waffle and sf geoms
   (`geom_sketch_point_interactive()`, `geom_sketch_line_interactive()` and so
   on) take ggiraph's `tooltip`, `data_id`, `onclick` and other interactive
   aesthetics. Render the plot with `ggiraph::girafe()` and every stroke of a
-  bar, point, icon, line, box, label or map feature shows its tooltip and
+  bar, point, icon, line, box, label, slice or map feature shows its tooltip and
   highlights with the rest of its shape on hover. Each filled shape, point,
-  icon and box also gets an invisible area under its strokes, so the tooltip
+  icon, slice and box also gets an invisible area under its strokes, so the tooltip
   shows anywhere inside a hatched bar or an empty box, not only on its
   lines, and each line gets an invisible band about an
   eighth of an inch wide, so a thin, wobbly stroke is easy to hover. On any
@@ -67,9 +68,26 @@ in a light ink.
   variable to `icon` as you would to `shape`: values that are icon names, such
   as `"car"` and `"bike"`, are drawn as those icons, and other values get
   icons in turn from `scale_icon_discrete()`. `scale_icon_manual()` and
-  `scale_icon_identity()` pick them by hand, legend keys draw the icons, and
-  `register_sketch_icon()` adds icons of your own, drawn from your
-  coordinates.
+  `scale_icon_identity()` pick them by hand, legend keys draw the icons,
+  `register_sketch_icon()` / `unregister_sketch_icon()` manage icons of your
+  own, and `icon_from_svg_path()` converts an SVG path string
+  (`M`/`L`/`H`/`V`/`C`/`S`/`Q`/`T`/`Z`) directly into icon geometry.
+* **Drawing media on every stroke geom.** `medium` (pen, ink, fountain pen,
+  ballpoint, brush, pencil, charcoal, pastel, chalk, marker, highlighter,
+  crayon, spray) now extends beyond the four core path geoms to
+  `geom_sketch_smooth()`, `geom_sketch_curve()`, `geom_sketch_abline()` /
+  `hline()` / `vline()`, `geom_sketch_arrow()`, `geom_sketch_slope()`,
+  `geom_sketch_bump()`, `geom_sketch_edge()`, `geom_sketch_density()`,
+  `geom_sketch_ecdf()`, `geom_sketch_function()`, `geom_sketch_qq_line()`, and
+  `geom_sketch_quantile()`.
+* **Full fill-style parity on multi-ring shapes and watercolour on pies.**
+  `sketch_fill_multi()` now implements all ten stroked styles (`"zigzag"`,
+  `"zigzag_line"`, `"scribble"`, `"dots"`, and `"dashed"` in addition to
+  `"hachure"`, `"cross_hatch"`, `"stipple"`, `"pencil_shade"`, and `"solid"`),
+  respecting holes across `geom_sketch_icon()`, pictogram waffles,
+  `geom_sketch_sf()`, and `geom_sketch_contour_filled()`. `geom_sketch_pie()`
+  and `geom_sketch_donut()` (`sketch_wedge_grob()`) now also render
+  `fill_style = "watercolor"`.
 * **Pictogram waffles.** `geom_sketch_waffle(icon = "person")` draws each
   cell as an icon instead of a square, painted in the cell's `fill` and
   outlined in `colour` (`colour = NA` leaves bare silhouettes); map `icon` to
@@ -201,7 +219,40 @@ in a light ink.
 * **Waffle cells keep their category's aesthetics.** `geom_sketch_waffle()`
   gave every cell the first row's other aesthetics, so with
   `aes(colour = category)` every cell was outlined in the first category's
-  colour. Each category's cells now take that category's first row.
+  colour, and fixed defaults overrode mapped `aes(colour = )` and
+  `aes(roughness = )`. Each category's cells now take that category's first row,
+  mapped `colour` and `roughness` are honoured, and `NA`/non-finite/negative
+  weights and invalid `n_rows`/`cells` are handled cleanly.
+* **Theme merging, paper grounds, and dark themes.**
+  `theme_sketch(rough_frame = TRUE, paper = )`, `sketch_style(..., rough_frame = TRUE)`,
+  and user `+ theme(...)` overrides on sketch elements now merge cleanly on
+  ggplot2 >= 4.0 (via S7/S3 `merge_element` methods) and preserve rough elements
+  on ggplot2 3.5. `element_sketch_paper()` now renders via a Layer-2
+  `makeContent()` grob (`SketchPaperGrob`) so it measures the live panel
+  viewport, never opens a spurious `Rplots.pdf` during `ggplotGrob()`, and
+  couples paper grain per panel without mutating global
+  `options(ggsketch.wash_grain)`. Dark themes and dark papers now style facet
+  strips and panel borders consistently, and light papers always use their own
+  ink even if `dark = TRUE` was passed.
+* **Sketch points draw per panel and keep clean outlines.** `GeomSketchPoint`
+  now draws in `draw_panel()` rather than `draw_group()`, so discrete groups and
+  per-point interactive layers get distinct seeded wobble, stack in data order,
+  and share one batch and stroke-governor budget. Filled point shapes no longer
+  close open run-on outline strokes with a straight chord, and `NA` values in
+  `size`, `roughness`, or coordinates no longer error.
+* **Animation, stroke, filler, and coord hardening.** `animate_sketch()` now
+  honours its `seed` argument, uses alpha-masked viewport reveals and physical
+  circular irises for `type = "draw_on"`, closes frame devices cleanly on
+  interrupt, and removes temporary frame directories after writing a GIF;
+  `boil_gganimate()` avoids 32-bit integer overflow on large seeds.
+  `hachure_fill()` / `hachure_fill_multi()` validate `hachure_gap > 0` and clamp
+  nearly-horizontal edge intersections inside polygon bounds. `stroke_ribbon()`
+  keeps per-vertex widths aligned when deduplicating vertices and fixes 180-degree
+  reversals. Watercolour washes now multiply the user's `alpha` rather than
+  overwriting it and close rings seamlessly. `CoordSketch*` roughens explicit
+  child grid/tick elements even when the parent element is `element_blank()`,
+  `element_sketch_rect()` preserves non-npc units, and `element_sketch_line()`
+  honours `lineend`.
 
 # ggsketch 2.0.0
 
