@@ -36,16 +36,19 @@ geom_sketch_ecdf <- function(mapping     = NULL,
                               bowing      = 0.5,
                               n_passes    = 2L,
                               seed        = NULL,
+                              medium      = NULL,
                               na.rm       = FALSE,
                               show.legend = NA,
                               inherit.aes = TRUE) {
+  params <- list(
+    n = n, pad = pad,
+    roughness = roughness, bowing = bowing, n_passes = as.integer(n_passes),
+    seed = seed, na.rm = na.rm, ...
+  )
+  if (!is.null(medium)) params$medium <- medium
   ggplot2::layer(
     data = data, mapping = mapping, stat = stat, geom = GeomSketchStep,
     position = position, show.legend = show.legend, inherit.aes = inherit.aes,
-    params = list(
-      n = n, pad = pad,
-      roughness = roughness, bowing = bowing, n_passes = as.integer(n_passes),
-      seed = seed, na.rm = na.rm, ...
-    )
+    params = params
   )
 }

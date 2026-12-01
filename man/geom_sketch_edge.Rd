@@ -20,6 +20,7 @@ geom_sketch_edge(
   bowing = 1,
   n_passes = 2L,
   seed = NULL,
+  medium = NULL,
   na.rm = FALSE,
   show.legend = NA,
   inherit.aes = TRUE
@@ -68,6 +69,10 @@ non-zero gives arc edges (a quadratic Bezier), like
 \item{roughness, bowing, n_passes, seed}{Sketch parameters; see
 \code{\link[=geom_sketch_path]{geom_sketch_path()}}. For \code{geom_sketch_node()}, \code{roughness} is a mappable
 aesthetic (per node).}
+
+\item{medium}{For \code{geom_sketch_edge()}, the drawing medium for the edges:
+one of \code{\link[=sketch_media]{sketch_media()}}. \code{NULL} (default) uses \code{"pen"}, the classic
+constant-width double stroke.}
 
 \item{na.rm}{Remove missing values silently? Default \code{FALSE}.}
 
@@ -119,6 +124,7 @@ Other sketch-geoms:
 \code{\link{GeomSketchCol}},
 \code{\link{GeomSketchContourFilled}},
 \code{\link{GeomSketchCurve}},
+\code{\link{GeomSketchDensity}},
 \code{\link{GeomSketchDotplot}},
 \code{\link{GeomSketchDumbbell}},
 \code{\link{GeomSketchEllipse}},
@@ -169,7 +175,6 @@ Other sketch-geoms:
 \code{\link[=geom_sketch_contour]{geom_sketch_contour()}},
 \code{\link[=geom_sketch_count]{geom_sketch_count()}},
 \code{\link[=geom_sketch_dendrogram]{geom_sketch_dendrogram()}},
-\code{\link[=geom_sketch_density]{geom_sketch_density()}},
 \code{\link[=geom_sketch_density2d]{geom_sketch_density2d()}},
 \code{\link[=geom_sketch_ecdf]{geom_sketch_ecdf()}},
 \code{\link[=geom_sketch_function]{geom_sketch_function()}},

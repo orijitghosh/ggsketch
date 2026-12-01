@@ -11,6 +11,8 @@ GeomSketchSmooth <- ggplot2::ggproto(
 
   required_aes = c("x", "y"),
 
+  optional_aes = "medium",
+
   default_aes = ggplot2::aes(
     colour    = "#3366FF",
     fill      = "grey60",
@@ -20,12 +22,12 @@ GeomSketchSmooth <- ggplot2::ggproto(
     alpha     = 0.4
   ),
 
-  draw_key = draw_key_sketch_path,
+  draw_key = draw_key_sketch_medium,
 
   parameters = function(self, extra = FALSE) {
     c("roughness", "bowing", "n_passes", "seed",
       "fill_style", "hachure_angle", "hachure_gap", "fill_weight", "fill_roughness", "fill_seed",
-      "se", "na.rm")
+      "se", "medium", "na.rm")
   },
 
   draw_group = function(data, panel_params, coord,
@@ -40,12 +42,15 @@ GeomSketchSmooth <- ggplot2::ggproto(
                          fill_roughness = NULL,
                          fill_seed      = NULL,
                          se             = TRUE,
+                         medium         = "pen",
                          ...) {
     if (nrow(data) < 2L) return(nullGrob())
 
     data <- data[order(data$x), , drop = FALSE]
     sp   <- resolve_sketch_params(roughness, bowing, n_passes, seed)
     first <- data[1L, , drop = FALSE]
+    med   <- if (!is.null(first$medium)) as.character(first$medium) else medium
+    check_medium(med)
 
     grobs <- list()
 
@@ -85,19 +90,18 @@ GeomSketchSmooth <- ggplot2::ggproto(
 
     # --- fitted line (on top) ---
     lc <- coord$transform(data[, c("x", "y")], panel_params)
-    grobs[[length(grobs) + 1L]] <- sketch_path_grob(
+    grobs[[length(grobs) + 1L]] <- sketch_medium_grob(
       x         = lc$x,
       y         = lc$y,
+      medium    = med,
+      colour    = first$colour,
+      linewidth = first$linewidth,
+      linetype  = first$linetype,
+      alpha     = NA,
       roughness = sp$roughness,
       bowing    = sp$bowing,
       n_passes  = sp$n_passes,
-      seed      = seed_offset(sp$seed, 22L),
-      gp        = outline_gpar(
-        colour    = first$colour,
-        linewidth = first$linewidth,
-        linetype  = first$linetype,
-        alpha     = NA
-      )
+      seed      = seed_offset(sp$seed, 22L)
     )
 
     do.call(gList, grobs)
@@ -116,6 +120,8 @@ GeomSketchSmooth <- ggplot2::ggproto(
 #' @param method,formula,se Passed to [ggplot2::stat_smooth()]. `se = TRUE`
 #'   draws the roughened confidence band.
 #' @param fill_style Fill style for the confidence band. Default `"hachure"`.
+#' @param medium Drawing medium for the fitted line: one of [sketch_media()].
+#'   `NULL` (default) uses `"pen"`, the classic constant-width double stroke.
 #' @return A `ggplot2` layer (a `LayerInstance` object) that can be added to a
 #'   plot with `+`.
 #' @family sketch-geoms
@@ -142,6 +148,7 @@ geom_sketch_smooth <- function(mapping       = NULL,
                                 hachure_angle = 45,
                                 hachure_gap   = NULL,
                                 fill_weight   = 0.5,
+                                medium        = NULL,
                                 na.rm         = FALSE,
                                 show.legend   = NA,
                                 inherit.aes   = TRUE) {
@@ -160,6 +167,7 @@ geom_sketch_smooth <- function(mapping       = NULL,
   )
   if (!is.null(method))  params$method  <- method
   if (!is.null(formula)) params$formula <- formula
+  if (!is.null(medium))  params$medium  <- medium
 
   ggplot2::layer(
     data        = data,

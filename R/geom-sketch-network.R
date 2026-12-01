@@ -12,6 +12,8 @@ GeomSketchEdge <- ggplot2::ggproto(
 
   required_aes = c("x", "y", "xend", "yend"),
 
+  optional_aes = "medium",
+
   default_aes = ggplot2::aes(
     colour    = "grey50",
     linewidth = 0.4,
@@ -19,10 +21,10 @@ GeomSketchEdge <- ggplot2::ggproto(
     alpha     = NA
   ),
 
-  draw_key = draw_key_sketch_path,
+  draw_key = draw_key_sketch_medium,
 
   parameters = function(self, extra = FALSE) {
-    c("roughness", "bowing", "n_passes", "seed", "curvature", "na.rm")
+    c("roughness", "bowing", "n_passes", "seed", "curvature", "medium", "na.rm")
   },
 
   draw_panel = function(data, panel_params, coord,
@@ -31,6 +33,7 @@ GeomSketchEdge <- ggplot2::ggproto(
                          bowing    = 1,
                          n_passes  = 2L,
                          seed      = NULL,
+                         medium    = "pen",
                          ...) {
     if (nrow(data) == 0L) return(nullGrob())
     sp <- resolve_sketch_params(roughness, bowing, n_passes, seed)
@@ -38,6 +41,8 @@ GeomSketchEdge <- ggplot2::ggproto(
 
     grobs <- lapply(seq_len(nrow(data)), function(i) {
       row <- data[i, , drop = FALSE]
+      med <- if (!is.null(row$medium)) as.character(row$medium) else medium
+      check_medium(med)
       p   <- coord$transform(
         data.frame(x = c(row$x, row$xend), y = c(row$y, row$yend)),
         panel_params
@@ -55,11 +60,13 @@ GeomSketchEdge <- ggplot2::ggproto(
         bx <- (1 - t)^2 * x0 + 2 * (1 - t) * t * cx + t^2 * x1
         by <- (1 - t)^2 * y0 + 2 * (1 - t) * t * cy + t^2 * y1
       }
-      sketch_path_grob(
+      sketch_medium_grob(
         x = bx, y = by,
+        medium = med,
+        colour = row$colour, linewidth = row$linewidth,
+        linetype = row$linetype, alpha = row$alpha,
         roughness = sp$roughness, bowing = sp$bowing, n_passes = sp$n_passes,
-        seed = seed_offset(sp$seed, i * 53L),
-        gp = outline_gpar(row$colour, row$linewidth, row$linetype, row$alpha)
+        seed = seed_offset(sp$seed, i * 53L)
       )
     })
     do.call(gList, grobs)
@@ -89,6 +96,9 @@ GeomSketchEdge <- ggplot2::ggproto(
 #' @param roughness,bowing,n_passes,seed Sketch parameters; see
 #'   [geom_sketch_path()]. For `geom_sketch_node()`, `roughness` is a mappable
 #'   aesthetic (per node).
+#' @param medium For `geom_sketch_edge()`, the drawing medium for the edges:
+#'   one of [sketch_media()]. `NULL` (default) uses `"pen"`, the classic
+#'   constant-width double stroke.
 #' @param na.rm Remove missing values silently? Default `FALSE`.
 #' @param show.legend,inherit.aes Standard layer arguments.
 #' @param ... Other arguments passed on to the layer. For
@@ -124,17 +134,20 @@ geom_sketch_edge <- function(mapping     = NULL,
                              bowing      = 1,
                              n_passes    = 2L,
                              seed        = NULL,
+                             medium      = NULL,
                              na.rm       = FALSE,
                              show.legend = NA,
                              inherit.aes = TRUE) {
+  params <- list(
+    curvature = curvature,
+    roughness = roughness, bowing = bowing, n_passes = as.integer(n_passes),
+    seed = seed, na.rm = na.rm, ...
+  )
+  if (!is.null(medium)) params$medium <- medium
   ggplot2::layer(
     data = data, mapping = mapping, stat = stat, geom = GeomSketchEdge,
     position = position, show.legend = show.legend, inherit.aes = inherit.aes,
-    params = list(
-      curvature = curvature,
-      roughness = roughness, bowing = bowing, n_passes = as.integer(n_passes),
-      seed = seed, na.rm = na.rm, ...
-    )
+    params = params
   )
 }
 

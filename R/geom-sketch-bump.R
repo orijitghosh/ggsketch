@@ -97,6 +97,9 @@ bump_layout <- function(data, x, group, value,
 #'   `TRUE`.
 #' @param label_size,label_colour Label text controls.
 #' @param roughness,bowing,n_passes,seed Sketch parameters.
+#' @param medium Drawing medium for the connector curves: one of
+#'   [sketch_media()]. `NULL` (default) uses `"pen"`, the classic constant-width
+#'   double stroke.
 #' @param ... Other arguments passed on to the connector layer.
 #' @return A list of `ggplot2` layers.
 #' @family sketch-geoms
@@ -125,7 +128,8 @@ geom_sketch_bump <- function(data,
                              roughness    = 1,
                              bowing       = 1,
                              n_passes     = 2L,
-                             seed         = NULL) {
+                             seed         = NULL,
+                             medium       = NULL) {
   if (missing(data) || !is.data.frame(data)) {
     cli::cli_abort("{.arg data} must be a data frame.")
   }
@@ -144,7 +148,8 @@ geom_sketch_bump <- function(data,
                              colour = .data$group),
       linewidth = line_width, alpha = alpha,
       roughness = roughness, bowing = bowing,
-      n_passes = as.integer(n_passes), seed = seed, inherit.aes = FALSE, ...
+      n_passes = as.integer(n_passes), seed = seed, medium = medium,
+      inherit.aes = FALSE, ...
     ),
     geom_sketch_point(
       data = lay$points,

@@ -18,6 +18,7 @@ geom_sketch_arrow(
   bowing = 1,
   n_passes = 2L,
   seed = NULL,
+  medium = NULL,
   arrow_length = NULL,
   arrow_angle = 25,
   arrow_type = "open",
@@ -52,6 +53,9 @@ sets it explicitly (\code{0} straight, positive/negative bow to either side).}
 \item{n_passes}{Number of stroke passes. Default 2.}
 
 \item{seed}{Integer seed. \code{NULL} uses \code{getOption("ggsketch.seed", 1L)}.}
+
+\item{medium}{Drawing medium for the arrow shaft: one of \code{\link[=sketch_media]{sketch_media()}}.
+\code{NULL} (default) uses \code{"pen"}, the classic constant-width double stroke.}
 
 \item{arrow_length}{Arrowhead length in inches. \code{NULL} (default) adapts it to
 the shaft length.}
@@ -121,6 +125,7 @@ Other sketch-geoms:
 \code{\link{GeomSketchCol}},
 \code{\link{GeomSketchContourFilled}},
 \code{\link{GeomSketchCurve}},
+\code{\link{GeomSketchDensity}},
 \code{\link{GeomSketchDotplot}},
 \code{\link{GeomSketchDumbbell}},
 \code{\link{GeomSketchEdge}},
@@ -172,7 +177,6 @@ Other sketch-geoms:
 \code{\link[=geom_sketch_contour]{geom_sketch_contour()}},
 \code{\link[=geom_sketch_count]{geom_sketch_count()}},
 \code{\link[=geom_sketch_dendrogram]{geom_sketch_dendrogram()}},
-\code{\link[=geom_sketch_density]{geom_sketch_density()}},
 \code{\link[=geom_sketch_density2d]{geom_sketch_density2d()}},
 \code{\link[=geom_sketch_ecdf]{geom_sketch_ecdf()}},
 \code{\link[=geom_sketch_function]{geom_sketch_function()}},

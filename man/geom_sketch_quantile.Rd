@@ -17,6 +17,7 @@ geom_sketch_quantile(
   bowing = 0.5,
   n_passes = 2L,
   seed = NULL,
+  medium = NULL,
   na.rm = FALSE,
   show.legend = NA,
   inherit.aes = TRUE
@@ -52,6 +53,18 @@ Default 2.}
 \item{seed}{Integer seed for reproducibility. \code{NULL} uses
 \code{getOption("ggsketch.seed", 1L)}.}
 
+\item{medium}{Drawing medium for the stroke: one of \code{\link[=sketch_media]{sketch_media()}}
+(\code{"pen"}, \code{"ink"}, \code{"fountain_pen"}, \code{"ballpoint"}, \code{"brush"}, \code{"pencil"},
+\code{"charcoal"}, \code{"pastel"}, \code{"chalk"}, \code{"marker"}, \code{"highlighter"},
+\code{"crayon"}, \code{"spray"}). \code{NULL}
+(default) uses \code{"pen"}, the classic constant-width double stroke; most others
+render through the variable-width \code{\link[=stroke_ribbon]{stroke_ribbon()}} engine (tapered ink,
+brushy swells, grainy pencil/charcoal, dusty chalk, a translucent
+highlighter band, ...), and \code{"spray"} renders as a soft
+airbrush dot cloud (\code{\link[=sketch_spray_grob]{sketch_spray_grob()}}). \code{medium} is also a mappable
+aesthetic: map it with \code{aes(medium = )} (one medium per group) and control
+the mapping with \code{\link[=scale_medium_discrete]{scale_medium_discrete()}}.}
+
 \item{na.rm}{If \code{FALSE} (default), missing values are removed with a warning.}
 
 \item{show.legend}{Logical. Should this layer be included in the legend?}
@@ -86,6 +99,7 @@ Other sketch-geoms:
 \code{\link{GeomSketchCol}},
 \code{\link{GeomSketchContourFilled}},
 \code{\link{GeomSketchCurve}},
+\code{\link{GeomSketchDensity}},
 \code{\link{GeomSketchDotplot}},
 \code{\link{GeomSketchDumbbell}},
 \code{\link{GeomSketchEdge}},
@@ -137,7 +151,6 @@ Other sketch-geoms:
 \code{\link[=geom_sketch_contour]{geom_sketch_contour()}},
 \code{\link[=geom_sketch_count]{geom_sketch_count()}},
 \code{\link[=geom_sketch_dendrogram]{geom_sketch_dendrogram()}},
-\code{\link[=geom_sketch_density]{geom_sketch_density()}},
 \code{\link[=geom_sketch_density2d]{geom_sketch_density2d()}},
 \code{\link[=geom_sketch_ecdf]{geom_sketch_ecdf()}},
 \code{\link[=geom_sketch_function]{geom_sketch_function()}},

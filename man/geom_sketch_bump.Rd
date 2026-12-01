@@ -20,7 +20,8 @@ geom_sketch_bump(
   roughness = 1,
   bowing = 1,
   n_passes = 2L,
-  seed = NULL
+  seed = NULL,
+  medium = NULL
 )
 }
 \arguments{
@@ -46,6 +47,10 @@ at the top; \code{"asc"} flips it.}
 \item{label_size, label_colour}{Label text controls.}
 
 \item{roughness, bowing, n_passes, seed}{Sketch parameters.}
+
+\item{medium}{Drawing medium for the connector curves: one of
+\code{\link[=sketch_media]{sketch_media()}}. \code{NULL} (default) uses \code{"pen"}, the classic constant-width
+double stroke.}
 }
 \value{
 A list of \code{ggplot2} layers.
@@ -82,6 +87,7 @@ Other sketch-geoms:
 \code{\link{GeomSketchCol}},
 \code{\link{GeomSketchContourFilled}},
 \code{\link{GeomSketchCurve}},
+\code{\link{GeomSketchDensity}},
 \code{\link{GeomSketchDotplot}},
 \code{\link{GeomSketchDumbbell}},
 \code{\link{GeomSketchEdge}},
@@ -132,7 +138,6 @@ Other sketch-geoms:
 \code{\link[=geom_sketch_contour]{geom_sketch_contour()}},
 \code{\link[=geom_sketch_count]{geom_sketch_count()}},
 \code{\link[=geom_sketch_dendrogram]{geom_sketch_dendrogram()}},
-\code{\link[=geom_sketch_density]{geom_sketch_density()}},
 \code{\link[=geom_sketch_density2d]{geom_sketch_density2d()}},
 \code{\link[=geom_sketch_ecdf]{geom_sketch_ecdf()}},
 \code{\link[=geom_sketch_function]{geom_sketch_function()}},

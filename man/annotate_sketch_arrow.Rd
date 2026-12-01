@@ -14,6 +14,7 @@ annotate_sketch_arrow(
   roughness = 1,
   arrow_type = "open",
   seed = NULL,
+  medium = NULL,
   ...
 )
 }
@@ -24,7 +25,8 @@ annotate_sketch_arrow(
 
 \item{label}{Optional text shown at the source. \code{NULL} draws a bare arrow.}
 
-\item{curvature, roughness, arrow_type, seed}{Passed to \code{\link[=geom_sketch_arrow]{geom_sketch_arrow()}}.}
+\item{curvature, roughness, arrow_type, seed, medium}{Passed to
+\code{\link[=geom_sketch_arrow]{geom_sketch_arrow()}}.}
 
 \item{...}{Other arguments passed on to \code{\link[=geom_sketch_arrow]{geom_sketch_arrow()}} (e.g.
 \code{colour}, \code{linewidth}, \code{arrow_length}, \code{family}).}
@@ -58,6 +60,7 @@ Other sketch-geoms:
 \code{\link{GeomSketchCol}},
 \code{\link{GeomSketchContourFilled}},
 \code{\link{GeomSketchCurve}},
+\code{\link{GeomSketchDensity}},
 \code{\link{GeomSketchDotplot}},
 \code{\link{GeomSketchDumbbell}},
 \code{\link{GeomSketchEdge}},
@@ -108,7 +111,6 @@ Other sketch-geoms:
 \code{\link[=geom_sketch_contour]{geom_sketch_contour()}},
 \code{\link[=geom_sketch_count]{geom_sketch_count()}},
 \code{\link[=geom_sketch_dendrogram]{geom_sketch_dendrogram()}},
-\code{\link[=geom_sketch_density]{geom_sketch_density()}},
 \code{\link[=geom_sketch_density2d]{geom_sketch_density2d()}},
 \code{\link[=geom_sketch_ecdf]{geom_sketch_ecdf()}},
 \code{\link[=geom_sketch_function]{geom_sketch_function()}},

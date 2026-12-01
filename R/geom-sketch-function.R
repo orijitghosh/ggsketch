@@ -35,16 +35,19 @@ geom_sketch_function <- function(mapping     = NULL,
                                  bowing      = 1,
                                  n_passes    = 2L,
                                  seed        = NULL,
+                                 medium      = NULL,
                                  na.rm       = FALSE,
                                  show.legend = NA,
                                  inherit.aes = FALSE) {
+  params <- list(
+    fun = fun, xlim = xlim, n = n, args = args,
+    roughness = roughness, bowing = bowing, n_passes = as.integer(n_passes),
+    seed = seed, na.rm = na.rm, ...
+  )
+  if (!is.null(medium)) params$medium <- medium
   ggplot2::layer(
     data = data, mapping = mapping, stat = stat, geom = GeomSketchPath,
     position = position, show.legend = show.legend, inherit.aes = inherit.aes,
-    params = list(
-      fun = fun, xlim = xlim, n = n, args = args,
-      roughness = roughness, bowing = bowing, n_passes = as.integer(n_passes),
-      seed = seed, na.rm = na.rm, ...
-    )
+    params = params
   )
 }

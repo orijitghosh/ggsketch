@@ -13,6 +13,9 @@
 #' @param distribution Quantile function for the theoretical distribution.
 #'   Default [stats::qnorm].
 #' @param dparams List of parameters for `distribution`.
+#' @param medium For `geom_sketch_qq_line()`, the drawing medium for the
+#'   reference line: one of [sketch_media()]. `NULL` (default) uses `"pen"`,
+#'   the classic constant-width double stroke.
 #' @return A `ggplot2` layer object.
 #' @family sketch-geoms
 #' @export
@@ -60,16 +63,19 @@ geom_sketch_qq_line <- function(mapping      = NULL,
                                 bowing       = 0.5,
                                 n_passes     = 2L,
                                 seed         = NULL,
+                                medium       = NULL,
                                 na.rm        = FALSE,
                                 show.legend  = NA,
                                 inherit.aes  = TRUE) {
+  params <- list(
+    distribution = distribution, dparams = dparams,
+    roughness = roughness, bowing = bowing, n_passes = as.integer(n_passes),
+    seed = seed, na.rm = na.rm, ...
+  )
+  if (!is.null(medium)) params$medium <- medium
   ggplot2::layer(
     data = data, mapping = mapping, stat = stat, geom = GeomSketchPath,
     position = position, show.legend = show.legend, inherit.aes = inherit.aes,
-    params = list(
-      distribution = distribution, dparams = dparams,
-      roughness = roughness, bowing = bowing, n_passes = as.integer(n_passes),
-      seed = seed, na.rm = na.rm, ...
-    )
+    params = params
   )
 }

@@ -13,6 +13,8 @@ GeomSketchSlope <- ggplot2::ggproto(
 
   required_aes = c("x", "y"),
 
+  optional_aes = "medium",
+
   default_aes = ggplot2::aes(
     colour    = "grey30",
     linewidth = 0.5,
@@ -21,10 +23,11 @@ GeomSketchSlope <- ggplot2::ggproto(
     alpha     = NA
   ),
 
-  draw_key = draw_key_sketch_path,
+  draw_key = draw_key_sketch_medium,
 
   parameters = function(self, extra = FALSE) {
-    c("roughness", "point_roughness", "bowing", "n_passes", "seed", "na.rm")
+    c("roughness", "point_roughness", "bowing", "n_passes", "seed", "medium",
+      "na.rm")
   },
 
   draw_panel = function(data, panel_params, coord,
@@ -33,9 +36,11 @@ GeomSketchSlope <- ggplot2::ggproto(
                          bowing          = 0.4,
                          n_passes        = 2L,
                          seed            = NULL,
+                         medium          = "pen",
                          ...) {
     if (nrow(data) == 0L) return(nullGrob())
     sp <- resolve_sketch_params(roughness, bowing, n_passes, seed)
+    if (is.null(data$medium)) check_medium(medium)
 
     data$group <- data$group %||% 1L
     groups <- split(data, data$group)
@@ -43,16 +48,17 @@ GeomSketchSlope <- ggplot2::ggproto(
     lines <- lapply(seq_along(groups), function(gi) {
       g  <- groups[[gi]]
       g  <- g[order(g$x), , drop = FALSE]
+      med <- if (!is.null(g$medium)) as.character(g$medium[1L]) else medium
+      check_medium(med)
       tp <- coord$transform(g, panel_params)
       if (nrow(tp) < 2L) return(nullGrob())
-      sketch_path_grob(
+      sketch_medium_grob(
         x = tp$x, y = tp$y,
+        medium = med,
+        colour = g$colour[1], linewidth = g$linewidth[1],
+        linetype = g$linetype[1], alpha = g$alpha[1],
         roughness = sp$roughness, bowing = sp$bowing, n_passes = sp$n_passes,
-        seed = seed_offset(sp$seed, gi * 53L),
-        gp = outline_gpar(
-          colour = g$colour[1], linewidth = g$linewidth[1],
-          linetype = g$linetype[1], alpha = g$alpha[1]
-        )
+        seed = seed_offset(sp$seed, gi * 53L)
       )
     })
 
@@ -91,6 +97,8 @@ GeomSketchSlope <- ggplot2::ggproto(
 #' @param bowing Non-negative bowing multiplier. Default 0.4.
 #' @param n_passes Number of stroke passes. Default 2.
 #' @param seed Integer seed. `NULL` uses `getOption("ggsketch.seed", 1L)`.
+#' @param medium Drawing medium for the slope lines: one of [sketch_media()].
+#'   `NULL` (default) uses `"pen"`, the classic constant-width double stroke.
 #' @param na.rm Remove missing values silently? Default `FALSE`.
 #' @param show.legend Logical; include in legend?
 #' @param inherit.aes Override default aesthetics?
@@ -118,16 +126,19 @@ geom_sketch_slope <- function(mapping         = NULL,
                               bowing          = 0.4,
                               n_passes        = 2L,
                               seed            = NULL,
+                              medium          = NULL,
                               na.rm           = FALSE,
                               show.legend     = NA,
                               inherit.aes     = TRUE) {
+  params <- list(
+    roughness = roughness, point_roughness = point_roughness,
+    bowing = bowing, n_passes = as.integer(n_passes),
+    seed = seed, na.rm = na.rm, ...
+  )
+  if (!is.null(medium)) params$medium <- medium
   ggplot2::layer(
     data = data, mapping = mapping, stat = stat, geom = GeomSketchSlope,
     position = position, show.legend = show.legend, inherit.aes = inherit.aes,
-    params = list(
-      roughness = roughness, point_roughness = point_roughness,
-      bowing = bowing, n_passes = as.integer(n_passes),
-      seed = seed, na.rm = na.rm, ...
-    )
+    params = params
   )
 }

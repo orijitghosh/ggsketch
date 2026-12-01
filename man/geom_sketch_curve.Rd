@@ -18,6 +18,7 @@ geom_sketch_curve(
   bowing = 1,
   n_passes = 2L,
   seed = NULL,
+  medium = NULL,
   na.rm = FALSE,
   show.legend = NA,
   inherit.aes = TRUE
@@ -47,6 +48,12 @@ with \code{aes(roughness = )}, rescaled by \code{\link[=scale_roughness_continuo
 \item{n_passes}{Number of stroke passes. Default 2.}
 
 \item{seed}{Integer seed. \code{NULL} uses \code{getOption("ggsketch.seed", 1L)}.}
+
+\item{medium}{Drawing medium for the stroke: one of \code{\link[=sketch_media]{sketch_media()}}. The
+default \code{"pen"} is the classic constant-width double stroke; the others
+(\code{"ink"}, \code{"brush"}, \code{"pencil"}, \code{"chalk"}, \code{"marker"}, \code{"highlighter"},
+\code{"crayon"})
+render through the variable-width \code{\link[=stroke_ribbon]{stroke_ribbon()}} engine.}
 
 \item{na.rm}{Remove missing values silently? Default \code{FALSE}.}
 
@@ -80,6 +87,7 @@ Other sketch-geoms:
 \code{\link{GeomSketchChicklet}},
 \code{\link{GeomSketchCol}},
 \code{\link{GeomSketchContourFilled}},
+\code{\link{GeomSketchDensity}},
 \code{\link{GeomSketchDotplot}},
 \code{\link{GeomSketchDumbbell}},
 \code{\link{GeomSketchEdge}},
@@ -131,7 +139,6 @@ Other sketch-geoms:
 \code{\link[=geom_sketch_contour]{geom_sketch_contour()}},
 \code{\link[=geom_sketch_count]{geom_sketch_count()}},
 \code{\link[=geom_sketch_dendrogram]{geom_sketch_dendrogram()}},
-\code{\link[=geom_sketch_density]{geom_sketch_density()}},
 \code{\link[=geom_sketch_density2d]{geom_sketch_density2d()}},
 \code{\link[=geom_sketch_ecdf]{geom_sketch_ecdf()}},
 \code{\link[=geom_sketch_function]{geom_sketch_function()}},
