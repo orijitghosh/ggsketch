@@ -55,7 +55,7 @@ sketch_point_grob <- function(x, y,
 #' @export
 makeContent.SketchPointGrob <- function(x) {
   n <- length(x$x)
-  if (n == 0L || x$n_passes < 1L) {
+  if (n == 0L || is.na(x$n_passes) || x$n_passes < 1L) {
     return(setChildren(x, gList(nullGrob())))
   }
 
@@ -64,12 +64,15 @@ makeContent.SketchPointGrob <- function(x) {
   yi   <- rep_len(as.numeric(convertY(unit(x$y, "npc"), "inches")), n)
 
   r <- point_radius(x$size, n)
-  rough <- pmax(rep_len(as.numeric(x$roughness), n), 0)  # per-point (mappable)
+  rough <- rep_len(as.numeric(x$roughness %||% 0.5), n)
+  rough[!is.finite(rough)] <- 1
+  rough <- pmax(rough, 0)  # per-point (mappable)
   seeds <- seed_offset(x$seed, seq_len(n) * 53L)
 
+  ok    <- is.finite(xi) & is.finite(yi) & is.finite(r)
   shape <- rep_len(x$shape %||% 1, n)
   code  <- glyph_code(shape)
-  idx   <- which(!is.na(code))
+  idx   <- which(ok & !is.na(code))
   # Each child keeps, in `owner`, the point every vertex (or symbol) belongs
   # to, so an interactive layer can give each point its own tooltip.
   children <- list()
@@ -104,7 +107,7 @@ makeContent.SketchPointGrob <- function(x) {
   }
 
   # Characters and other pch codes: drawn as is, like geom_point().
-  other <- which(is.na(code) & !is.na(shape))
+  other <- which(ok & is.na(code) & !is.na(shape))
   if (length(other)) {
     gp <- unclass(row_gpar(x$gp, other))
     gp$fontsize <- rep_len(as.numeric(x$size), n)[other] * ggplot2::.pt
@@ -181,7 +184,9 @@ filled_point_grob <- function(x, g, point, painted, paint, xi, yi, r, rough,
   item  <- c(g$id, length(g$glyph) + fill$item)
   owner <- c(point, fill$point)
   kind  <- c(g$kind, fill$kind)
-  open  <- kind %in% c("line", "hatch")
+  # Walk every stroked path (open lines, hatching, and run-on rings/circles)
+  # out and back so polygonGrob() never closes them with a straight chord.
+  open  <- kind != "solid"
 
   # Walk open strokes back to their start.
   back <- which(open[item])
@@ -236,7 +241,8 @@ hatched_point_fills <- function(x, painted, xi, yi, r, rough, seeds, code) {
     i <- painted[j]
     b <- bound[[j]]
     fill_rough <- if (is.null(x$fill_roughness)) rough[i] * 0.5
-                  else rep_len(x$fill_roughness, length(xi))[i]
+                  else rep_len(as.numeric(x$fill_roughness), length(xi))[i]
+    if (!is.finite(fill_rough)) fill_rough <- rough[i] * 0.5
     fill_base  <- if (is.null(x$fill_seed)) seeds[i]
                   else seed_offset(resolve_seed(x$fill_seed), i * 53L)
     sketch_fill(
@@ -270,8 +276,9 @@ GeomSketchPoint <- ggplot2::ggproto(
 
   required_aes = c("x", "y"),
 
-  # A missing shape drops the point (with ggplot2's warning), as in geom_point().
-  non_missing_aes = "shape",
+  # A missing size or shape drops the point (with ggplot2's warning), as in
+  # geom_point().
+  non_missing_aes = c("size", "shape"),
 
   # Shape 1 (open circle) is the sketch point as it has always been drawn.
   default_aes = ggplot2::aes(
@@ -293,16 +300,16 @@ GeomSketchPoint <- ggplot2::ggproto(
 
   draw_key = draw_key_sketch_point,
 
-  draw_group = function(data, panel_params, coord,
-                         bowing = 1, n_passes = 2L, seed = NULL,
-                         fill_style = "solid", hachure_angle = 45,
-                         hachure_gap = NULL, fill_weight = 0.5,
-                         fill_roughness = NULL, fill_seed = NULL, ...) {
+  draw_panel = function(self, data, panel_params, coord,
+                        bowing = 1, n_passes = 2L, seed = NULL,
+                        fill_style = "solid", hachure_angle = 45,
+                        hachure_gap = NULL, fill_weight = 0.5,
+                        fill_roughness = NULL, fill_seed = NULL, ...) {
     if (nrow(data) == 0L) return(nullGrob())
 
     coords <- coord$transform(data, panel_params)
 
-    sketch_point_grob(
+    grob <- sketch_point_grob(
       x              = coords$x,
       y              = coords$y,
       size           = coords$size,
@@ -323,6 +330,11 @@ GeomSketchPoint <- ggplot2::ggproto(
         lineend = "round"
       )
     )
+    if (inherits(self, "GeomSketchPointInteractive") &&
+        !exists("draw_panel", envir = self, inherits = FALSE)) {
+      grob <- tag_interactive(grob, data)
+    }
+    grob
   }
 )
 
@@ -330,7 +342,14 @@ GeomSketchPoint <- ggplot2::ggproto(
 #' @noRd
 point_shape <- function(shape) {
   if (is.null(shape)) return(1)
-  if (is.character(shape)) ggplot2::translate_shape_string(shape) else shape
+  if (!is.character(shape)) return(shape)
+  ok <- !is.na(shape)
+  if (!any(ok)) return(rep(NA_integer_, length(shape)))
+  translated <- ggplot2::translate_shape_string(shape[ok])
+  out <- rep(if (is.character(translated)) NA_character_ else NA_real_,
+             length(shape))
+  out[ok] <- translated
+  out
 }
 
 #' Sketchy point geom

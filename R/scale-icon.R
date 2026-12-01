@@ -58,7 +58,7 @@ scale_icon_discrete <- function(..., icons = NULL) {
     icons <- as.character(icons)
   }
   pal <- function(n) {
-    have <- icons %||% c(icon_palette, sort(ls(icon_registry)))
+    have <- icons %||% c(icon_palette, sort(ls(icon_registry, all.names = TRUE)))
     if (n > length(have)) {
       cli::cli_abort(c(
         "{n} values need {n} icons, but there {?is/are} only
@@ -81,6 +81,15 @@ scale_icon_discrete <- function(..., icons = NULL) {
 scale_icon_manual <- function(..., values, breaks = ggplot2::waiver(),
                               na.value = NA) {
   check_icon_names(values)
+  if (length(na.value) != 1L) {
+    cli::cli_abort("{.arg na.value} must be a single icon name or {.code NA}.")
+  }
+  if (!is.na(na.value)) {
+    if (!is.character(na.value)) {
+      cli::cli_abort("{.arg na.value} must be a single icon name or {.code NA}.")
+    }
+    check_icon_names(na.value)
+  }
   ggplot2::scale_discrete_manual(aesthetics = "icon", ..., values = values,
                                  breaks = breaks, na.value = na.value)
 }

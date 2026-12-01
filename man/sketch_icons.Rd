@@ -34,7 +34,9 @@ sketch_icons()
 }
 \seealso{
 Other sketch-icons:
+\code{\link[=icon_from_svg_path]{icon_from_svg_path()}},
 \code{\link[=register_sketch_icon]{register_sketch_icon()}},
-\code{\link[=scale_icon_discrete]{scale_icon_discrete()}}
+\code{\link[=scale_icon_discrete]{scale_icon_discrete()}},
+\code{\link[=unregister_sketch_icon]{unregister_sketch_icon()}}
 }
 \concept{sketch-icons}

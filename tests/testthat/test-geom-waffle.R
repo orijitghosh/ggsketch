@@ -182,3 +182,68 @@ test_that("pictogram waffles look right", {
     ggplot2::theme(plot.background = ggplot2::element_blank())
   expect_doppelganger_sketch("waffle-partial", p)
 })
+
+test_that("geom_sketch_waffle validates n_rows and cells", {
+  for (bad in list(0, -5, 2.5, NA, Inf, "10", c(2, 4))) {
+    expect_error(geom_sketch_waffle(n_rows = bad), "n_rows")
+    expect_error(geom_sketch_waffle(cells = bad), "cells")
+  }
+  df <- data.frame(fill = c("a", "b"), weight = c(1, 1))
+  expect_error(StatSketchWaffle$compute_panel(df, list(), n_rows = 0L), "n_rows")
+  expect_error(StatSketchWaffle$compute_panel(df, list(), cells = -1L), "cells")
+})
+
+test_that("StatSketchWaffle guards NA/non-finite and rejects negative weights", {
+  df_na <- data.frame(grp = c("A", "B", "C"), w = c(60, NA, 40))
+  p_na <- ggplot2::ggplot(df_na, ggplot2::aes(fill = grp, weight = w)) +
+    geom_sketch_waffle(cells = 10L, n_rows = 2L, seed = 1L)
+  expect_warning(d <- ggplot2::layer_data(p_na), "missing|non-finite")
+  expect_equal(nrow(d), 10L)
+
+  p_na_rm <- ggplot2::ggplot(df_na, ggplot2::aes(fill = grp, weight = w)) +
+    geom_sketch_waffle(cells = 10L, n_rows = 2L, na.rm = TRUE, seed = 1L)
+  expect_no_warning(d2 <- ggplot2::layer_data(p_na_rm))
+  expect_equal(nrow(d2), 10L)
+
+  df_neg <- data.frame(grp = c("A", "B"), w = c(60, -10))
+  for (part in c(FALSE, TRUE)) {
+    p_neg <- ggplot2::ggplot(df_neg, ggplot2::aes(fill = grp, weight = w)) +
+      geom_sketch_waffle(cells = 10L, partial = part, seed = 1L)
+    expect_error(ggplot2::ggplot_build(p_neg), "non-negative")
+    expect_error(
+      StatSketchWaffle$compute_panel(
+        data.frame(fill = c("a", "b"), weight = c(10, -2)),
+        list(), partial = part
+      ),
+      "non-negative"
+    )
+  }
+})
+
+test_that("geom_sketch_waffle allows mapping colour and roughness aesthetics", {
+  df <- data.frame(
+    grp = c("A", "B"),
+    w = c(50, 50),
+    col_g = c("g1", "g2"),
+    r = c(0.2, 1.8)
+  )
+  # Mapped colour works without needing colour = NULL
+  p_col <- ggplot2::ggplot(df, ggplot2::aes(fill = grp, weight = w, colour = col_g)) +
+    geom_sketch_waffle(cells = 10L, n_rows = 2L, seed = 1L)
+  d_col <- ggplot2::layer_data(p_col)
+  expect_equal(length(unique(d_col$colour)), 2L)
+
+  # Mapped roughness works
+  p_r <- ggplot2::ggplot(df, ggplot2::aes(fill = grp, weight = w, roughness = I(r))) +
+    geom_sketch_waffle(cells = 10L, n_rows = 2L, seed = 1L)
+  d_r <- ggplot2::layer_data(p_r)
+  expect_setequal(unique(as.numeric(d_r$roughness)), c(0.2, 1.8))
+
+  # Default unmapped colour is grey35 (#595959) and colour = NA disables outlines
+  p_def <- ggplot2::ggplot(df, ggplot2::aes(fill = grp, weight = w)) +
+    geom_sketch_waffle(cells = 10L, n_rows = 2L, seed = 1L)
+  expect_identical(unique(ggplot2::layer_data(p_def)$colour), "#595959")
+  p_na <- ggplot2::ggplot(df, ggplot2::aes(fill = grp, weight = w)) +
+    geom_sketch_waffle(cells = 10L, n_rows = 2L, colour = NA, seed = 1L)
+  expect_true(all(is.na(ggplot2::layer_data(p_na)$colour)))
+})

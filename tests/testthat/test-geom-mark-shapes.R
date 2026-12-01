@@ -187,3 +187,24 @@ test_that("every mark draws, outlined and filled", {
     expect_no_error(draw_plot(filled))
   }
 })
+
+test_that("mark geoms default hachure_gap to NULL (draw-time auto gap)", {
+  geoms <- list(
+    hull    = geom_sketch_mark_hull,
+    circle  = geom_sketch_mark_circle,
+    ellipse = geom_sketch_mark_ellipse,
+    rect    = geom_sketch_mark_rect
+  )
+  for (nm in names(geoms)) {
+    p <- ggplot2::ggplot(pts, ggplot2::aes(x, y)) +
+      geoms[[nm]](fill = "#E8A87C", seed = 1L)
+    g <- ggplot2::layer_grob(p)[[1L]]
+    if (inherits(g, "gList")) {
+      g <- g[[1L]]
+    } else if (inherits(g, "gTree") && !inherits(g, "SketchPolygonGrob")) {
+      g <- g$children[[1L]]
+    }
+    expect_s3_class(g, "SketchPolygonGrob")
+    expect_null(g$hachure_gap, label = nm)
+  }
+})

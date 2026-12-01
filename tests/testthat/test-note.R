@@ -218,3 +218,39 @@ test_that("annotate_sketch_tape lays torn strips", {
   expect_error(annotate_sketch_tape(x = 1:2, y = 1:3, xend = 1, yend = 1),
                "length 1 or 3")
 })
+
+test_that("geom_sketch_note validates and recycles width, height, and padding", {
+  expect_error(geom_sketch_note(width = -1), "positive")
+  expect_error(geom_sketch_note(width = 0), "positive")
+  expect_error(geom_sketch_note(width = NA_real_), "positive")
+  expect_error(geom_sketch_note(height = "tall"), "positive")
+  expect_error(geom_sketch_note(padding = -0.1), "non-negative")
+  expect_error(geom_sketch_note(padding = NULL), "padding")
+  expect_no_error(geom_sketch_note(padding = 0))
+
+  # Per-row vector width/height/padding recycle cleanly into scalar grobs
+  p <- ggplot2::ggplot(todo, ggplot2::aes(x, y, label = label)) +
+    geom_sketch_note(width = c(0.8, 1.0, 1.2), height = c(0.7, 0.9, 1.1),
+                     padding = c(0.05, 0.1, 0.15), seed = 1L)
+  notes <- note_grobs(p)
+  expect_equal(vapply(notes, function(n) n$width, 1), c(0.8, 1.0, 1.2))
+  expect_equal(vapply(notes, function(n) n$height, 1), c(0.7, 0.9, 1.1))
+  expect_equal(vapply(notes, function(n) n$padding, 1), c(0.05, 0.1, 0.15))
+  expect_no_error(lapply(notes, note_kids))
+})
+
+test_that("GeomSketchNote legend key draws solid paper, not hachured", {
+  key <- GeomSketchNote$draw_key(
+    data.frame(colour = "#262626", fill = "#FFF176", linewidth = 0.4, alpha = NA),
+    list(seed = 1L), c(1, 1)
+  )
+  expect_s3_class(key, "SketchPolygonGrob")
+  expect_identical(key$fill_style, "solid")
+
+  tape_key <- GeomSketchTape$draw_key(
+    data.frame(colour = NA, fill = "#E3D6AF", alpha = 0.7),
+    list(seed = 1L), c(1, 1)
+  )
+  expect_s3_class(tape_key, "SketchPolygonGrob")
+  expect_identical(tape_key$fill_style, "solid")
+})

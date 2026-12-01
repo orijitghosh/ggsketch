@@ -364,3 +364,184 @@ test_that("icons look right", {
     theme_sketch()
   expect_doppelganger_sketch("icon-legend", p)
 })
+
+test_that("makeContent.SketchIconGrob guards NA n_passes, angle, and roughness", {
+  g1 <- grid::makeContent(sketch_icon_grob(0.5, 0.5, "car", n_passes = NA_integer_))
+  expect_s3_class(g1$children[[1L]], "null")
+  g2 <- grid::makeContent(sketch_icon_grob(0.5, 0.5, "car", n_passes = 0L))
+  expect_s3_class(g2$children[[1L]], "null")
+  expect_no_error(
+    g3 <- grid::makeContent(sketch_icon_grob(
+      c(0.3, 0.7), 0.5, c("car", "star"),
+      angle = c(NA, 30), roughness = c(NA, 0.5), seed = 1L
+    ))
+  )
+  expect_s3_class(g3$children[[1L]], "pathgrob")
+})
+
+test_that("split icons do not flat-clip outer edges and share fill_seed", {
+  whole <- icon_paths(0.5, 0.5, "square", size = 1, paint = "red",
+                      roughness = 1.5, gp = grid::gpar(col = "black"))
+  left  <- icon_paths(0.5, 0.5, "square", size = 1, paint = "red",
+                      roughness = 1.5, part_from = 0, part_to = 0.4,
+                      gp = grid::gpar(col = "black"))
+  right <- icon_paths(0.5, 0.5, "square", size = 1, paint = "blue",
+                      roughness = 1.5, part_from = 0.4, part_to = 1,
+                      gp = grid::gpar(col = "black"))
+  xw <- grid::convertX(whole$x, "inches", valueOnly = TRUE)
+  xl <- grid::convertX(left$x,  "inches", valueOnly = TRUE)
+  xr <- grid::convertX(right$x, "inches", valueOnly = TRUE)
+  # Outer edges match the whole unclipped icon exactly
+  expect_equal(min(xl), min(xw), tolerance = 1e-12)
+  expect_equal(max(xr), max(xw), tolerance = 1e-12)
+  expect_equal(min(xr), max(xl), tolerance = 1e-6)
+
+  # Split halves with identical seed_index share the same fill_seed stream
+  split_h <- grid::makeContent(sketch_icon_grob(
+    c(0.5, 0.5), c(0.5, 0.5), c("square", "square"), size = 1,
+    seed_index = c(7L, 7L), part_from = c(0, 0.5), part_to = c(0.5, 1),
+    paint = c("red", "blue"), fill_style = "hachure",
+    seed = 1L, fill_seed = 99L, gp = grid::gpar(col = "black")
+  ))$children[[1L]]
+  # Compare right half against a single icon at index 7 (row 1) with same fill_seed
+  solo_r <- grid::makeContent(sketch_icon_grob(
+    0.5, 0.5, "square", size = 1,
+    seed_index = 7L, part_from = 0.5, part_to = 1,
+    paint = "blue", fill_style = "hachure",
+    seed = 1L, fill_seed = 99L, gp = grid::gpar(col = "black")
+  ))$children[[1L]]
+  p_split <- split_h$pathId == 3L  # hatch path of 2nd icon (right half)
+  p_solo  <- solo_r$pathId == 1L   # hatch path of solo right half
+  expect_equal(
+    grid::convertX(split_h$x[p_split], "inches", valueOnly = TRUE),
+    grid::convertX(solo_r$x[p_solo], "inches", valueOnly = TRUE)
+  )
+})
+
+test_that("watercolor icon fill multiplies alpha and clips split washes", {
+  opaque <- icon_paths(0.5, 0.5, "square", size = 1, paint = "steelblue",
+                       fill_style = "watercolor", gp = grid::gpar(col = "black"))
+  semi   <- icon_paths(0.5, 0.5, "square", size = 1,
+                       paint = scales::alpha("steelblue", 0.5),
+                       fill_style = "watercolor", gp = grid::gpar(col = "black"))
+  a_opaque <- unname(grDevices::col2rgb(opaque$gp$fill[1L], alpha = TRUE)[4L, 1L])
+  a_semi   <- unname(grDevices::col2rgb(semi$gp$fill[1L],   alpha = TRUE)[4L, 1L])
+  expect_lt(a_semi, a_opaque)
+  expect_equal(a_semi / a_opaque, 0.5, tolerance = 0.1)
+
+  # Split watercolor wash stays clipped at the cut seam
+  left_w <- icon_paths(0.5, 0.5, "square", size = 1, paint = "steelblue",
+                       part_from = 0, part_to = 0.4, fill_style = "watercolor",
+                       gp = grid::gpar(col = NA))
+  right_w <- icon_paths(0.5, 0.5, "square", size = 1, paint = "tomato",
+                        part_from = 0.4, part_to = 1, fill_style = "watercolor",
+                        gp = grid::gpar(col = NA))
+  xl <- grid::convertX(left_w$x,  "inches", valueOnly = TRUE)
+  xr <- grid::convertX(right_w$x, "inches", valueOnly = TRUE)
+  expect_lte(max(xl), min(xr) + 1e-6)
+})
+
+test_that("clip_ring_side drops duplicate vertices on tangential hits", {
+  # Triangle touching x = 1 at a single vertex (1, 1)
+  tri <- list(x = c(0, 1, 0), y = c(0, 1, 2))
+  expect_null(clip_ring_x(tri$x, tri$y, 1, 2))
+  # Square touching x = 1 along a single edge
+  sq <- list(x = c(0, 1, 1, 0), y = c(0, 0, 1, 1))
+  expect_null(clip_ring_x(sq$x, sq$y, 1, 2))
+  # Diamond cut cleanly down the middle -> 3 distinct vertices, no duplicates
+  dia <- list(x = c(-1, 0, 1, 0), y = c(0, -1, 0, 1))
+  half <- clip_ring_x(dia$x, dia$y, 0, Inf)
+  expect_length(half$x, 3L)
+  expect_equal(length(unique(paste(half$x, half$y))), 3L)
+})
+
+test_that("register_sketch_icon guards zero-extent, 1-col matrix, NA group, and dot names", {
+  forget_icon(c(".dot_icon", "zero_ext"))
+  expect_error(
+    register_sketch_icon("zero_ext", fill = data.frame(x = c(1, 1, 1), y = c(2, 2, 2))),
+    "non-zero extent"
+  )
+  expect_error(
+    register_sketch_icon("zero_ext", fill = matrix(1:6, ncol = 1L)),
+    "list of shapes"
+  )
+  expect_error(
+    register_sketch_icon("zero_ext",
+      fill = data.frame(x = 1:3, y = c(0, 1, 0), group = c("a", NA, "a"))
+    ),
+    "missing values"
+  )
+  register_sketch_icon(".dot_icon", fill = data.frame(x = c(0, 1, 0), y = c(0, 0, 1)))
+  expect_true(".dot_icon" %in% sketch_icons())
+  expect_no_error(check_icon_names(".dot_icon"))
+})
+
+test_that("scale_icon_manual validates na.value when non-NA", {
+  expect_no_error(scale_icon_manual(values = c(a = "car"), na.value = "star"))
+  expect_error(scale_icon_manual(values = c(a = "car"), na.value = "dragon"),
+               "Unknown icon")
+  expect_error(scale_icon_manual(values = c(a = "car"), na.value = c("car", "bus")),
+               "na.value")
+})
+
+test_that("unregister_sketch_icon removes custom icons and protects built-ins", {
+  sq <- data.frame(x = c(0, 1, 1, 0), y = c(0, 0, 1, 1))
+  forget_icon(c("tmp_a", "tmp_b"))
+  register_sketch_icon("tmp_a", fill = sq)
+  register_sketch_icon("tmp_b", fill = sq)
+  expect_true(all(c("tmp_a", "tmp_b") %in% sketch_icons()))
+
+  expect_error(unregister_sketch_icon("car"), "built-in")
+  expect_error(unregister_sketch_icon("nonexistent_icon"), "Unknown custom icon")
+  expect_error(unregister_sketch_icon(123), "character")
+
+  removed <- unregister_sketch_icon("tmp_a")
+  expect_identical(removed, "tmp_a")
+  expect_false("tmp_a" %in% sketch_icons())
+  expect_true("tmp_b" %in% sketch_icons())
+
+  all_removed <- unregister_sketch_icon()
+  expect_true("tmp_b" %in% all_removed)
+  expect_false("tmp_b" %in% sketch_icons())
+  expect_identical(sketch_icons(), names(icon_library))
+})
+
+test_that("icon_from_svg_path parses SVG path commands and integrates with register_sketch_icon", {
+  forget_icon("svg_house")
+  # Closed polygon with M, L, H, V, Z plus an open relative line stroke
+  res <- icon_from_svg_path("M 0 0 H 10 V 10 L 0 10 Z m 2 2 l 6 0 v 6")
+  expect_length(res$fill, 1L)
+  expect_length(res$line, 1L)
+  # SVG y-down flipped to R y-up
+  expect_equal(res$fill[[1L]]$x, c(0, 10, 10, 0))
+  expect_equal(res$fill[[1L]]$y, c(0, 0, -10, -10))
+  expect_equal(res$line[[1L]]$x, c(2, 8, 8))
+  expect_equal(res$line[[1L]]$y, c(-2, -2, -8))
+
+  # Cubic and quadratic Beziers (absolute & relative) and compact syntax
+  bez <- icon_from_svg_path("M0,0C0,10 10,10 10,0Q5-5 0,0Z", samples = 8L)
+  expect_length(bez$fill, 1L)
+  expect_length(bez$line, 0L)
+  # 1 start + 8 cubic + 8 quadratic = 17, closing vertex duplicates start -> 16
+  expect_equal(nrow(bez$fill[[1L]]), 16L)
+
+  # Relative cubic/quadratic + smooth S/T
+  sm <- icon_from_svg_path("M 0 0 c 1 2 3 2 4 0 s 3 -2 4 0 q 1 2 2 0 t 2 0", samples = 4L)
+  expect_length(sm$line, 1L)
+  expect_equal(tail(sm$line[[1L]]$x, 1L), 12)
+  expect_equal(tail(sm$line[[1L]]$y, 1L), 0)
+
+  # Register and draw with geom_sketch_icon()
+  register_sketch_icon("svg_house", fill = res$fill, line = res$line)
+  p <- ggplot2::ggplot(data.frame(x = 1, y = 1), ggplot2::aes(x, y)) +
+    geom_sketch_icon(icon = "svg_house", size = 10, seed = 1L)
+  expect_no_error(icon_layer(p))
+
+  # Empty path and error cases
+  expect_identical(icon_from_svg_path("   "), list(fill = list(), line = list()))
+  expect_error(icon_from_svg_path(123), "single SVG path")
+  expect_error(icon_from_svg_path("M 0 0 L 1 1", samples = 0), "positive integer")
+  expect_error(icon_from_svg_path("M 0 0 A 5 5 0 0 1 10 0"), "Unsupported SVG")
+  expect_error(icon_from_svg_path("10 20"), "command letter")
+  expect_error(icon_from_svg_path("M 0 0 @ 1 1"), "Invalid syntax")
+})

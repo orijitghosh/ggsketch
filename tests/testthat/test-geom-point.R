@@ -78,7 +78,7 @@ test_that("index_gpar picks element i and recycles scalars", {
 })
 
 test_that("geom_sketch_point with empty data returns zeroGrob", {
-  grob <- GeomSketchPoint$draw_group(
+  grob <- GeomSketchPoint$draw_panel(
     data.frame(),
     list(),
     ggplot2::coord_cartesian(),
@@ -136,4 +136,44 @@ test_that("stroke_gpar repeats per-shape values for each stroke", {
   gp <- stroke_gpar(grid::gpar(col = c("a", "b"), lwd = 2), 3L, each = 2L)
   expect_identical(gp$col, c("a", "a", "b", "b", "a", "a"))
   expect_identical(gp$lwd, 2)
+})
+
+test_that("multi-group points batch into one SketchPointGrob in data order", {
+  df <- data.frame(
+    x = c(1, 2, 3, 4),
+    y = c(1, 2, 1, 2),
+    g = c("a", "b", "a", "b")
+  )
+  p <- ggplot2::ggplot(df, ggplot2::aes(x, y, colour = g)) +
+    geom_sketch_point(size = 3, seed = 1L)
+  g <- ggplot2::layer_grob(p)[[1L]]
+  expect_s3_class(g, "SketchPointGrob")
+  expect_length(g$x, 4L)
+  # Verify data order (not grouped a, a, b, b)
+  expect_true(all(diff(g$x) > 0))
+})
+
+test_that("missing size drops points and SketchPointGrob guards non-finite inputs", {
+  df <- data.frame(x = 1:3, y = 1:3, sz = c(2, NA, 4))
+  p <- ggplot2::ggplot(df, ggplot2::aes(x, y, size = sz)) +
+    geom_sketch_point(seed = 1L)
+  expect_warning(g <- ggplot2::layer_grob(p)[[1L]], "missing values")
+  expect_length(g$x, 2L)
+
+  grDevices::pdf(NULL); on.exit(grDevices::dev.off())
+  # Non-finite x/y/size/roughness and NA n_passes never crash makeContent
+  g1 <- sketch_point_grob(
+    x = c(0.2, NA, 0.8), y = c(0.5, 0.5, Inf),
+    size = c(3, 3, 3), roughness = c(NA, 0.5, 0.5), seed = 1L
+  )
+  expect_no_error(res1 <- grid::makeContent(g1))
+  expect_s3_class(res1$children[[1L]], "polyline")
+
+  g2 <- sketch_point_grob(0.5, 0.5, size = NA, seed = 1L)
+  expect_no_error(res2 <- grid::makeContent(g2))
+  expect_s3_class(res2$children[[1L]], "null")
+
+  g3 <- sketch_point_grob(0.5, 0.5, n_passes = NA_integer_, seed = 1L)
+  expect_no_error(res3 <- grid::makeContent(g3))
+  expect_s3_class(res3$children[[1L]], "null")
 })

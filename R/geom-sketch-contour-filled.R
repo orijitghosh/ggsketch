@@ -39,7 +39,7 @@ GeomSketchContourFilled <- ggplot2::ggproto(
                          seed           = NULL,
                          fill_style     = "solid",
                          hachure_angle  = 45,
-                         hachure_gap    = 0.04,
+                         hachure_gap    = NULL,
                          fill_weight    = 0.5,
                          fill_roughness = NULL,
                          fill_seed      = NULL,
@@ -106,10 +106,12 @@ GeomSketchContourFilled <- ggplot2::ggproto(
 #' @param bins Number of contour bins. Overridden by `binwidth` or `breaks`.
 #' @param binwidth Distance between contour bins.
 #' @param breaks Explicit numeric contour breaks; overrides `bins`/`binwidth`.
-#' @param fill_style Band fill: `"solid"` (default), `"hachure"`, or
-#'   `"cross_hatch"`. Other styles degrade to `"hachure"`.
+#' @param fill_style Band fill: `"solid"` (default), `"hachure"`,
+#'   `"cross_hatch"`, `"zigzag"`, `"zigzag_line"`, `"scribble"`, `"dots"`,
+#'   `"dashed"`, `"stipple"`, `"pencil_shade"`, or `"watercolor"`.
 #' @param hachure_angle Fill line angle in degrees. Default 45.
-#' @param hachure_gap Fill line gap in device inches. Default 0.04.
+#' @param hachure_gap Fill line gap in device inches. Default `NULL` (picked at
+#'   draw time from each band's drawn size).
 #' @param fill_weight Stroke weight for fill lines. Default 0.5.
 #' @param ... Other arguments passed on to the layer, such as
 #'   `fill_roughness` and `fill_seed`, which set the fill's roughness and seed
@@ -136,11 +138,12 @@ geom_sketch_contour_filled <- function(mapping       = NULL,
                                        seed          = NULL,
                                        fill_style    = "solid",
                                        hachure_angle = 45,
-                                       hachure_gap   = 0.04,
+                                       hachure_gap   = NULL,
                                        fill_weight   = 0.5,
                                        na.rm         = FALSE,
                                        show.legend   = NA,
                                        inherit.aes   = TRUE) {
+  check_fill_style(fill_style)
   ggplot2::layer(
     data = data, mapping = mapping, stat = stat,
     geom = GeomSketchContourFilled,
@@ -167,11 +170,12 @@ geom_sketch_density_2d_filled <- function(mapping       = NULL,
                                           seed          = NULL,
                                           fill_style    = "solid",
                                           hachure_angle = 45,
-                                          hachure_gap   = 0.04,
+                                          hachure_gap   = NULL,
                                           fill_weight   = 0.5,
                                           na.rm         = FALSE,
                                           show.legend   = NA,
                                           inherit.aes   = TRUE) {
+  check_fill_style(fill_style)
   ggplot2::layer(
     data = data, mapping = mapping, stat = stat,
     geom = GeomSketchContourFilled,

@@ -21,9 +21,9 @@ geom_sketch_waffle(
   partial = FALSE,
   width = 0.9,
   height = 0.9,
-  colour = "grey35",
+  colour = NULL,
   fill_style = NULL,
-  roughness = 1,
+  roughness = NULL,
   bowing = 1,
   n_passes = 2L,
   seed = NULL,
@@ -62,12 +62,15 @@ Default \code{FALSE} rounds them to whole cells.}
 \item{width, height}{Cell size in grid units (gaps appear below 1). Default
 0.9. An icon fills the cell's shorter side.}
 
-\item{colour}{Outline colour for each cell. Default \code{"grey35"}.}
+\item{colour}{Outline colour for each cell. \code{NULL} (default) uses the
+aesthetic mapping or the default \code{"grey35"}; set \code{NA} for outline-free
+cells.}
 
 \item{fill_style}{Cell fill style; see \code{\link[=geom_sketch_rect]{geom_sketch_rect()}}. \code{NULL} (default)
 hatches squares (\code{"hachure"}) and paints icons (\code{"solid"}).}
 
-\item{roughness, bowing, n_passes, seed}{Sketch parameters.}
+\item{roughness, bowing, n_passes, seed}{Sketch parameters. \code{roughness} is a
+mappable aesthetic (default \code{1} when unmapped).}
 
 \item{na.rm}{Remove missing values silently? Default \code{FALSE}.}
 
@@ -134,6 +137,7 @@ Other sketch-geoms:
 \code{\link{GeomSketchCol}},
 \code{\link{GeomSketchContourFilled}},
 \code{\link{GeomSketchCurve}},
+\code{\link{GeomSketchDensity}},
 \code{\link{GeomSketchDotplot}},
 \code{\link{GeomSketchDumbbell}},
 \code{\link{GeomSketchEdge}},
@@ -184,7 +188,6 @@ Other sketch-geoms:
 \code{\link[=geom_sketch_contour]{geom_sketch_contour()}},
 \code{\link[=geom_sketch_count]{geom_sketch_count()}},
 \code{\link[=geom_sketch_dendrogram]{geom_sketch_dendrogram()}},
-\code{\link[=geom_sketch_density]{geom_sketch_density()}},
 \code{\link[=geom_sketch_density2d]{geom_sketch_density2d()}},
 \code{\link[=geom_sketch_ecdf]{geom_sketch_ecdf()}},
 \code{\link[=geom_sketch_function]{geom_sketch_function()}},

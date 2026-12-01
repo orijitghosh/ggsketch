@@ -53,7 +53,9 @@ ggplot(data.frame(x = 1:3, y = 1), aes(x, y)) +
 }
 \seealso{
 Other sketch-icons:
+\code{\link[=icon_from_svg_path]{icon_from_svg_path()}},
 \code{\link[=scale_icon_discrete]{scale_icon_discrete()}},
-\code{\link[=sketch_icons]{sketch_icons()}}
+\code{\link[=sketch_icons]{sketch_icons()}},
+\code{\link[=unregister_sketch_icon]{unregister_sketch_icon()}}
 }
 \concept{sketch-icons}

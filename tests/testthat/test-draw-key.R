@@ -71,3 +71,33 @@ test_that("legend with sketchy keys renders (colour, point+line)", {
     geom_sketch_line(seed = 2L)
   expect_gt(png_render(p), 0)
 })
+
+test_that("draw_key_sketch_point reads data$roughness and forwards fill_roughness/fill_seed", {
+  k1 <- draw_key_sketch_point(
+    data.frame(colour = "black", size = 2, alpha = NA, stroke = 0.5,
+               roughness = 1.8),
+    list(roughness = 0.3, fill_roughness = 0.25, fill_seed = 9L, seed = 1L),
+    c(1, 1)
+  )
+  expect_equal(k1$roughness, 1.8)
+  expect_equal(k1$fill_roughness, 0.25)
+  expect_equal(k1$fill_seed, 9L)
+
+  # Falls back to params$roughness then 0.5 when data$roughness is missing
+  k2 <- draw_key_sketch_point(
+    data.frame(colour = "black", size = 2, alpha = NA, stroke = 0.5),
+    list(roughness = 0.9, seed = 1L),
+    c(1, 1)
+  )
+  expect_equal(k2$roughness, 0.9)
+})
+
+test_that("draw_key_sketch_icon forwards fill_seed", {
+  k <- draw_key_sketch_icon(
+    data.frame(icon = "star", colour = "black", fill = "gold", size = 8),
+    list(seed = 1L, fill_seed = 42L, fill_roughness = 0.4),
+    c(1, 1)
+  )
+  expect_equal(k$fill_seed, 42L)
+  expect_equal(k$fill_roughness, 0.4)
+})

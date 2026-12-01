@@ -488,7 +488,7 @@ icon_registry <- new.env(parent = emptyenv())
 #' @examples
 #' sketch_icons()
 sketch_icons <- function() {
-  c(names(icon_library), sort(ls(icon_registry)))
+  c(names(icon_library), sort(ls(icon_registry, all.names = TRUE)))
 }
 
 #' Add your own icon
@@ -554,6 +554,14 @@ register_sketch_icon <- function(name, fill = NULL, line = NULL, fit = TRUE) {
   }
   icon <- new_icon(fill = fill, line = line)
   if (fit) {
+    parts <- c(fill, line)
+    all_x <- unlist(lapply(parts, `[[`, "x"), use.names = FALSE)
+    all_y <- unlist(lapply(parts, `[[`, "y"), use.names = FALSE)
+    if (max(diff(range(all_x)), diff(range(all_y))) <= 0) {
+      cli::cli_abort(
+        "Icon coordinates must have non-zero extent when {.code fit = TRUE}."
+      )
+    }
     icon <- icon_fit(icon)
   } else {
     xy <- unlist(lapply(c(fill, line), function(p) c(p$x, p$y)))
@@ -568,15 +576,365 @@ register_sketch_icon <- function(name, fill = NULL, line = NULL, fit = TRUE) {
   invisible(name)
 }
 
+#' Remove custom icons
+#'
+#' Unregisters custom icons previously added with [register_sketch_icon()].
+#' Built-in icons cannot be removed.
+#'
+#' @param name Character vector of custom icon names to remove, or `NULL`
+#'   (default) to remove all custom icons.
+#' @return Invisibly, a character vector of the removed icon names.
+#' @family sketch-icons
+#' @export
+#' @examples
+#' register_sketch_icon(
+#'   "diamond_icon",
+#'   fill = data.frame(x = c(0, 1, 0, -1), y = c(1, 0, -1, 0))
+#' )
+#' "diamond_icon" %in% sketch_icons()
+#' unregister_sketch_icon("diamond_icon")
+#' "diamond_icon" %in% sketch_icons()
+unregister_sketch_icon <- function(name = NULL) {
+  if (is.null(name)) {
+    removed <- sort(ls(icon_registry, all.names = TRUE))
+    if (length(removed) > 0L) rm(list = removed, envir = icon_registry)
+    return(invisible(removed))
+  }
+  if (!is.character(name) || length(name) == 0L || anyNA(name) ||
+      any(!nzchar(name))) {
+    cli::cli_abort(
+      "{.arg name} must be a non-empty character vector of icon names, or {.code NULL}."
+    )
+  }
+  builtin <- intersect(name, names(icon_library))
+  if (length(builtin) > 0L) {
+    cli::cli_abort("Cannot unregister built-in icon{?s}: {.val {builtin}}.")
+  }
+  registered <- ls(icon_registry, all.names = TRUE)
+  missing_nm <- setdiff(unique(name), registered)
+  if (length(missing_nm) > 0L) {
+    cli::cli_abort("Unknown custom icon{?s}: {.val {missing_nm}}.")
+  }
+  removed <- unique(name)
+  rm(list = removed, envir = icon_registry)
+  invisible(removed)
+}
+
+#' Parse an SVG path string into icon shapes
+#'
+#' Converts an SVG `<path d="...">` string into `fill` (closed) and `line`
+#' (open) coordinate lists suitable for [register_sketch_icon()]. Supports
+#' absolute and relative moveto (`M`/`m`), lineto (`L`/`l`, `H`/`h`, `V`/`v`),
+#' cubic Bezier (`C`/`c`, `S`/`s`), quadratic Bezier (`Q`/`q`, `T`/`t`), and
+#' closepath (`Z`/`z`) commands. SVG's y-down coordinate system is flipped to
+#' R's y-up (`-y`).
+#'
+#' @param d A single character string containing an SVG path `d` attribute.
+#' @param samples Positive integer giving the number of line segments used to
+#'   approximate each Bezier curve segment. Default `12L`.
+#' @return A list with components `fill` (a list of data frames with `x` and
+#'   `y` columns for each closed subpath) and `line` (a list of data frames
+#'   with `x` and `y` columns for each open subpath), ready to pass to
+#'   `register_sketch_icon(name, fill = res$fill, line = res$line)`.
+#' @family sketch-icons
+#' @export
+#' @examples
+#' star <- icon_from_svg_path(
+#'   "M 0 -10 L 3 -3 L 10 -3 L 4 2 L 6 10 L 0 5 L -6 10 L -4 2 L -10 -3 L -3 -3 Z"
+#' )
+#' register_sketch_icon("svg_star", fill = star$fill, line = star$line)
+#' unregister_sketch_icon("svg_star")
+icon_from_svg_path <- function(d, samples = 12L) {
+  if (!is.character(d) || length(d) != 1L || is.na(d)) {
+    cli::cli_abort("{.arg d} must be a single SVG path string.")
+  }
+  if (!is.numeric(samples) || length(samples) != 1L || !is.finite(samples) ||
+      samples < 1 || samples != floor(samples)) {
+    cli::cli_abort("{.arg samples} must be a single positive integer (>= 1).")
+  }
+  samples <- as.integer(samples)
+
+  tok_pat <- "[A-Za-z]|[+-]?(?:[0-9]+\\.?[0-9]*|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?"
+  leftover <- gsub(tok_pat, "", d, perl = TRUE)
+  if (nzchar(gsub("[\\s,]+", "", leftover, perl = TRUE))) {
+    cli::cli_abort("Invalid syntax in SVG path {.arg d}.")
+  }
+  m <- gregexpr(tok_pat, d, perl = TRUE)
+  tokens <- regmatches(d, m)[[1L]]
+  if (length(tokens) == 0L) {
+    return(list(fill = list(), line = list()))
+  }
+
+  is_cmd <- grepl("^[A-Za-z]$", tokens)
+  if (!is_cmd[1L]) {
+    cli::cli_abort("SVG path {.arg d} must start with a command letter.")
+  }
+
+  fills <- list()
+  lines <- list()
+  cur_x <- numeric(0)
+  cur_y <- numeric(0)
+  cx <- 0
+  cy <- 0
+  sx <- 0
+  sy <- 0
+  prev_cx <- 0
+  prev_cy <- 0
+  prev_cmd <- ""
+
+  flush_subpath <- function(closed) {
+    if (length(cur_x) == 0L) return(invisible(NULL))
+    keep <- c(TRUE, abs(diff(cur_x)) + abs(diff(cur_y)) > 1e-12)
+    px <- cur_x[keep]
+    py <- -cur_y[keep]
+    n  <- length(px)
+    if (closed) {
+      if (n > 1L && abs(px[n] - px[1L]) + abs(py[n] - py[1L]) <= 1e-12) {
+        px <- px[-n]
+        py <- py[-n]
+        n  <- n - 1L
+      }
+      if (n >= 3L) {
+        fills[[length(fills) + 1L]] <<- data.frame(x = px, y = py)
+      }
+    } else if (n >= 2L) {
+      lines[[length(lines) + 1L]] <<- data.frame(x = px, y = py)
+    }
+    cur_x <<- numeric(0)
+    cur_y <<- numeric(0)
+    invisible(NULL)
+  }
+
+  ensure_started <- function() {
+    if (length(cur_x) == 0L) {
+      cur_x <<- cx
+      cur_y <<- cy
+      sx <<- cx
+      sy <<- cy
+    }
+  }
+
+  t_grid <- seq_len(samples) / samples
+  u_grid <- 1 - t_grid
+
+  cmd_idx <- which(is_cmd)
+  n_tok   <- length(tokens)
+  for (ci in seq_along(cmd_idx)) {
+    pos <- cmd_idx[ci]
+    cmd <- tokens[pos]
+    end <- if (ci < length(cmd_idx)) cmd_idx[ci + 1L] - 1L else n_tok
+    nums <- if (end > pos) as.numeric(tokens[(pos + 1L):end]) else numeric(0)
+    nn   <- length(nums)
+
+    need_args <- function(k, exact = FALSE) {
+      if (exact) {
+        if (nn != k) {
+          cli::cli_abort(
+            "SVG command {.val {cmd}} expects {k} coordinate{?s}, got {nn}."
+          )
+        }
+      } else if (nn == 0L || (nn %% k) != 0L) {
+        cli::cli_abort(
+          "SVG command {.val {cmd}} expects a positive multiple of {k} coordinate{?s}, got {nn}."
+        )
+      }
+    }
+
+    if (cmd %in% c("M", "m")) {
+      need_args(2L)
+      flush_subpath(FALSE)
+      rel <- cmd == "m"
+      for (k in seq(1L, nn, by = 2L)) {
+        nx <- nums[k]
+        ny <- nums[k + 1L]
+        if (rel) {
+          cx <- cx + nx
+          cy <- cy + ny
+        } else {
+          cx <- nx
+          cy <- ny
+        }
+        if (k == 1L) {
+          sx <- cx
+          sy <- cy
+          cur_x <- cx
+          cur_y <- cy
+        } else {
+          cur_x <- c(cur_x, cx)
+          cur_y <- c(cur_y, cy)
+        }
+      }
+      prev_cx <- cx
+      prev_cy <- cy
+    } else if (cmd %in% c("L", "l")) {
+      need_args(2L)
+      ensure_started()
+      rel <- cmd == "l"
+      for (k in seq(1L, nn, by = 2L)) {
+        if (rel) {
+          cx <- cx + nums[k]
+          cy <- cy + nums[k + 1L]
+        } else {
+          cx <- nums[k]
+          cy <- nums[k + 1L]
+        }
+        cur_x <- c(cur_x, cx)
+        cur_y <- c(cur_y, cy)
+      }
+      prev_cx <- cx
+      prev_cy <- cy
+    } else if (cmd %in% c("H", "h")) {
+      need_args(1L)
+      ensure_started()
+      rel <- cmd == "h"
+      for (k in seq_len(nn)) {
+        cx <- if (rel) cx + nums[k] else nums[k]
+        cur_x <- c(cur_x, cx)
+        cur_y <- c(cur_y, cy)
+      }
+      prev_cx <- cx
+      prev_cy <- cy
+    } else if (cmd %in% c("V", "v")) {
+      need_args(1L)
+      ensure_started()
+      rel <- cmd == "v"
+      for (k in seq_len(nn)) {
+        cy <- if (rel) cy + nums[k] else nums[k]
+        cur_x <- c(cur_x, cx)
+        cur_y <- c(cur_y, cy)
+      }
+      prev_cx <- cx
+      prev_cy <- cy
+    } else if (cmd %in% c("C", "c")) {
+      need_args(6L)
+      ensure_started()
+      rel <- cmd == "c"
+      for (k in seq(1L, nn, by = 6L)) {
+        ox <- if (rel) cx else 0
+        oy <- if (rel) cy else 0
+        p1x <- ox + nums[k]
+        p1y <- oy + nums[k + 1L]
+        p2x <- ox + nums[k + 2L]
+        p2y <- oy + nums[k + 3L]
+        p3x <- ox + nums[k + 4L]
+        p3y <- oy + nums[k + 5L]
+        bx <- u_grid^3 * cx + 3 * u_grid^2 * t_grid * p1x +
+          3 * u_grid * t_grid^2 * p2x + t_grid^3 * p3x
+        by <- u_grid^3 * cy + 3 * u_grid^2 * t_grid * p1y +
+          3 * u_grid * t_grid^2 * p2y + t_grid^3 * p3y
+        cur_x <- c(cur_x, bx)
+        cur_y <- c(cur_y, by)
+        prev_cx <- p2x
+        prev_cy <- p2y
+        cx <- p3x
+        cy <- p3y
+      }
+    } else if (cmd %in% c("S", "s")) {
+      need_args(4L)
+      ensure_started()
+      rel <- cmd == "s"
+      for (k in seq(1L, nn, by = 4L)) {
+        if ((k > 1L) || prev_cmd %in% c("C", "c", "S", "s")) {
+          p1x <- 2 * cx - prev_cx
+          p1y <- 2 * cy - prev_cy
+        } else {
+          p1x <- cx
+          p1y <- cy
+        }
+        ox <- if (rel) cx else 0
+        oy <- if (rel) cy else 0
+        p2x <- ox + nums[k]
+        p2y <- oy + nums[k + 1L]
+        p3x <- ox + nums[k + 2L]
+        p3y <- oy + nums[k + 3L]
+        bx <- u_grid^3 * cx + 3 * u_grid^2 * t_grid * p1x +
+          3 * u_grid * t_grid^2 * p2x + t_grid^3 * p3x
+        by <- u_grid^3 * cy + 3 * u_grid^2 * t_grid * p1y +
+          3 * u_grid * t_grid^2 * p2y + t_grid^3 * p3y
+        cur_x <- c(cur_x, bx)
+        cur_y <- c(cur_y, by)
+        prev_cx <- p2x
+        prev_cy <- p2y
+        cx <- p3x
+        cy <- p3y
+      }
+    } else if (cmd %in% c("Q", "q")) {
+      need_args(4L)
+      ensure_started()
+      rel <- cmd == "q"
+      for (k in seq(1L, nn, by = 4L)) {
+        ox <- if (rel) cx else 0
+        oy <- if (rel) cy else 0
+        p1x <- ox + nums[k]
+        p1y <- oy + nums[k + 1L]
+        p2x <- ox + nums[k + 2L]
+        p2y <- oy + nums[k + 3L]
+        bx <- u_grid^2 * cx + 2 * u_grid * t_grid * p1x + t_grid^2 * p2x
+        by <- u_grid^2 * cy + 2 * u_grid * t_grid * p1y + t_grid^2 * p2y
+        cur_x <- c(cur_x, bx)
+        cur_y <- c(cur_y, by)
+        prev_cx <- p1x
+        prev_cy <- p1y
+        cx <- p2x
+        cy <- p2y
+      }
+    } else if (cmd %in% c("T", "t")) {
+      need_args(2L)
+      ensure_started()
+      rel <- cmd == "t"
+      for (k in seq(1L, nn, by = 2L)) {
+        if ((k > 1L) || prev_cmd %in% c("Q", "q", "T", "t")) {
+          p1x <- 2 * cx - prev_cx
+          p1y <- 2 * cy - prev_cy
+        } else {
+          p1x <- cx
+          p1y <- cy
+        }
+        ox <- if (rel) cx else 0
+        oy <- if (rel) cy else 0
+        p2x <- ox + nums[k]
+        p2y <- oy + nums[k + 1L]
+        bx <- u_grid^2 * cx + 2 * u_grid * t_grid * p1x + t_grid^2 * p2x
+        by <- u_grid^2 * cy + 2 * u_grid * t_grid * p1y + t_grid^2 * p2y
+        cur_x <- c(cur_x, bx)
+        cur_y <- c(cur_y, by)
+        prev_cx <- p1x
+        prev_cy <- p1y
+        cx <- p2x
+        cy <- p2y
+      }
+    } else if (cmd %in% c("Z", "z")) {
+      need_args(0L, exact = TRUE)
+      flush_subpath(TRUE)
+      cx <- sx
+      cy <- sy
+      prev_cx <- cx
+      prev_cy <- cy
+    } else {
+      cli::cli_abort("Unsupported SVG path command {.val {cmd}}.")
+    }
+    prev_cmd <- cmd
+  }
+  flush_subpath(FALSE)
+  list(fill = fills, line = lines)
+}
+
 #' The shapes given to register_sketch_icon(), as a list of list(x, y)
 #' @noRd
 icon_shapes <- function(shapes, arg, min_n, call = rlang::caller_env()) {
   if (is.null(shapes)) return(list())
   is_shape <- function(s) {
-    is.matrix(s) || (is.list(s) && all(c("x", "y") %in% names(s)))
+    (is.matrix(s) && ncol(s) >= 2L) ||
+      (is.list(s) && all(c("x", "y") %in% names(s)))
   }
   if (is.data.frame(shapes) && "group" %in% names(shapes)) {
     g <- shapes$group
+    if (anyNA(g)) {
+      cli::cli_abort(
+        "{.field group} in {.arg {arg}} must not contain missing values.",
+        call = call
+      )
+    }
     shapes <- lapply(split(seq_along(g), factor(g, levels = unique(g))),
                      function(i) shapes[i, , drop = FALSE])
   } else if (is_shape(shapes)) {
@@ -880,6 +1238,9 @@ clip_ring_x <- function(x, y, lo, hi) {
 clip_ring_side <- function(x, y, at, dir) {
   k <- length(x)
   if (k < 3L) return(NULL)
+  if (!is.finite(at)) {
+    return(if (dir * (-at) > 0) list(x = x, y = y) else NULL)
+  }
   d <- dir * (x - at)
   j <- c(seq_len(k)[-1L], 1L)
   inside <- d >= 0
@@ -888,6 +1249,21 @@ clip_ring_side <- function(x, y, at, dir) {
   ox <- rbind(ifelse(inside, x, NA), ifelse(cross, x + t * (x[j] - x), NA))
   oy <- rbind(ifelse(inside, y, NA), ifelse(cross, y + t * (y[j] - y), NA))
   keep <- !is.na(ox)
-  if (sum(keep) < 3L) return(NULL)
-  list(x = ox[keep], y = oy[keep])
+  rx <- ox[keep]
+  ry <- oy[keep]
+  m  <- length(rx)
+  if (m < 3L) return(NULL)
+  # Drop consecutive and wrap-around duplicates emitted when a polygon touches
+  # the clip line at a single vertex or edge.
+  uniq <- c(TRUE, abs(diff(rx)) + abs(diff(ry)) > 1e-12)
+  rx <- rx[uniq]
+  ry <- ry[uniq]
+  m  <- length(rx)
+  if (m > 1L && abs(rx[m] - rx[1L]) + abs(ry[m] - ry[1L]) <= 1e-12) {
+    rx <- rx[-m]
+    ry <- ry[-m]
+    m  <- m - 1L
+  }
+  if (m < 3L) return(NULL)
+  list(x = rx, y = ry)
 }

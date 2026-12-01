@@ -239,3 +239,61 @@ test_that("geom_sketch_sf accepts a bare sfc object", {
   expect_identical(child_classes(ggplot2::layer_grob(p)[[1L]]),
                    "SketchPathGrob")
 })
+
+test_that("geom_sketch_sf validates fill_style at construction time", {
+  skip_if_not_installed("sf")
+  expect_error(geom_sketch_sf(fill_style = "crayon"), "fill_style")
+})
+
+test_that("mixed-geometry sf with character shape does not crash", {
+  skip_if_not_installed("sf")
+  p <- ggplot2::ggplot(mixed_sf()) +
+    geom_sketch_sf(shape = "circle filled", fill = "gold", seed = 1L)
+  expect_no_error(g <- ggplot2::layer_grob(p)[[1L]])
+  pts <- Filter(function(k) inherits(k, "SketchPointGrob"), g$children)
+  expect_length(pts, 1L)
+  expect_identical(pts[[1L]]$shape, rep(21, 3L))
+  expect_no_error(ggplot2::ggplotGrob(p))
+})
+
+test_that("GeomSketchSf$use_defaults forwards default_aes and evaluates collection once", {
+  skip_if_not_installed("sf")
+  # NULL geometry forwards default_aes cleanly
+  d_null <- GeomSketchSf$use_defaults(
+    data.frame(x = 1),
+    default_aes = ggplot2::aes(colour = "navy", fill = "gold")
+  )
+  expect_identical(d_null$colour, "navy")
+  expect_identical(d_null$fill, "gold")
+
+  # GEOMETRYCOLLECTION evaluates modifiers once (not twice)
+  ext <- rbind(c(0, 0), c(4, 0), c(4, 4), c(0, 4), c(0, 0))
+  gc <- sf::st_sf(geometry = sf::st_sfc(sf::st_geometrycollection(list(
+    sf::st_polygon(list(ext)),
+    sf::st_point(c(2, 1))
+  ))))
+  calls <- 0L
+  bump <- function(x) { calls <<- calls + 1L; x }
+  res <- GeomSketchSf$use_defaults(
+    gc,
+    modifiers = ggplot2::aes(size = ggplot2::after_scale(bump(size)))
+  )
+  expect_identical(calls, 1L)
+  expect_equal(res$size, 1.5)
+  expect_equal(res$linewidth, 0.4)
+})
+
+test_that("sf point legend key always uses solid fill_style and scales roughness", {
+  skip_if_not_installed("sf")
+  for (fs in c("hachure", "watercolor")) {
+    k <- GeomSketchSf$draw_key(
+      data.frame(colour = "red", fill = "gold", shape = 21),
+      list(legend = "point", roughness = 2, fill_style = fs),
+      5
+    )
+    expect_s3_class(k, "SketchPointGrob")
+    expect_identical(k$fill_style, "solid")
+    expect_equal(k$roughness, 1)
+    expect_no_error(grid::makeContent(k))
+  }
+})

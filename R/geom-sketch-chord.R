@@ -66,7 +66,6 @@ chord_layout <- function(from, to, value, nodes = NULL,
   # Allocate sub-arcs within each node. Each edge consumes one sub-arc on its
   # `from` node and one on its `to` node; a running cursor per node lays them out.
   cursor <- node_start
-  ends <- vector("list", length(value))     # each: list(node=, a0=, a1=)
   # Process endpoints node by node for a tidy, deterministic arrangement.
   end_from <- vector("list", length(value))
   end_to   <- vector("list", length(value))

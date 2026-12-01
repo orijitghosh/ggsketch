@@ -70,7 +70,7 @@ mark_shape_draw <- function(shape) {
            seed           = NULL,
            fill_style     = "hachure",
            hachure_angle  = 45,
-           hachure_gap    = 0.07,
+           hachure_gap    = NULL,
            fill_weight    = 0.5,
            fill_roughness = NULL,
            fill_seed      = NULL,
@@ -187,7 +187,8 @@ mark_shape_layer <- function(geom, mapping, data, stat, position,
 #'   `"cross_hatch"`, `"zigzag"`, `"scribble"`, `"dots"`, `"dashed"`, `"stipple"`, `"pencil_shade"`, or
 #'   `"solid"`. Default `"hachure"`.
 #' @param hachure_angle Fill line angle in degrees. Default 45.
-#' @param hachure_gap Fill line gap in device inches. Default 0.07.
+#' @param hachure_gap Fill line gap in device inches. `NULL` (default) picks
+#'   15% of each mark's smaller drawn extent, clamped to \[0.04, 0.15\] inches.
 #' @param fill_weight Stroke weight for fill lines. Default 0.5.
 #' @param na.rm Remove missing values silently? Default `FALSE`.
 #' @param show.legend Logical; include in legend?
@@ -216,7 +217,7 @@ geom_sketch_mark_circle <- function(mapping       = NULL,
                                     seed          = NULL,
                                     fill_style    = "hachure",
                                     hachure_angle = 45,
-                                    hachure_gap   = 0.07,
+                                    hachure_gap   = NULL,
                                     fill_weight   = 0.5,
                                     na.rm         = FALSE,
                                     show.legend   = NA,
@@ -241,7 +242,7 @@ geom_sketch_mark_ellipse <- function(mapping       = NULL,
                                      seed          = NULL,
                                      fill_style    = "hachure",
                                      hachure_angle = 45,
-                                     hachure_gap   = 0.07,
+                                     hachure_gap   = NULL,
                                      fill_weight   = 0.5,
                                      na.rm         = FALSE,
                                      show.legend   = NA,
@@ -266,7 +267,7 @@ geom_sketch_mark_rect <- function(mapping       = NULL,
                                   seed          = NULL,
                                   fill_style    = "hachure",
                                   hachure_angle = 45,
-                                  hachure_gap   = 0.07,
+                                  hachure_gap   = NULL,
                                   fill_weight   = 0.5,
                                   na.rm         = FALSE,
                                   show.legend   = NA,

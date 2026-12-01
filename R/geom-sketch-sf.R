@@ -218,7 +218,7 @@ GeomSketchSf <- ggplot2::ggproto(
     kind <- sf_kind(data$geometry)
     if (is.null(kind)) {
       return(ggplot2::ggproto_parent(ggplot2::Geom, self)$use_defaults(
-        data, params, modifiers, ...
+        data, params, modifiers, default_aes = default_aes, ...
       ))
     }
     geoms <- list(point = GeomSketchPoint, line = GeomSketchPath,
@@ -230,10 +230,24 @@ GeomSketchSf <- ggplot2::ggproto(
     for (k in names(geoms)) {
       rows <- index[[k]]
       if (length(rows) == 0L) next
-      part <- geoms[[k]]$use_defaults(data[rows, cols, drop = FALSE],
-                                      params, modifiers, ...)
       if (k == "collection") {
-        part <- GeomSketchPoint$use_defaults(part, params, modifiers, ...)
+        coll_aes <- default_aes
+        if (is.null(coll_aes)) {
+          coll_aes <- GeomSketchSfPolygon$default_aes
+          pt_aes   <- GeomSketchPoint$default_aes
+          for (nm in setdiff(names(pt_aes), c(names(coll_aes), "roughness"))) {
+            coll_aes[[nm]] <- pt_aes[[nm]]
+          }
+        }
+        part <- ggplot2::ggproto_parent(ggplot2::Geom, self)$use_defaults(
+          data[rows, cols, drop = FALSE], params, modifiers,
+          default_aes = coll_aes, ...
+        )
+      } else {
+        part <- geoms[[k]]$use_defaults(
+          data[rows, cols, drop = FALSE], params, modifiers,
+          default_aes = default_aes, ...
+        )
       }
       part$roughness <- NULL  # points follow the layer's roughness instead
       for (nm in names(part)) {
@@ -251,9 +265,11 @@ GeomSketchSf <- ggplot2::ggproto(
   draw_key = function(data, params, size) {
     switch(params$legend %||% "other",
       point = {
-        params$roughness <- (params$roughness %||% 1) * 0.5
-        draw_key_sketch_point(sf_key_defaults(data, GeomSketchPoint),
-                              params, size)
+        params$roughness  <- (params$roughness %||% 1) * 0.5
+        params$fill_style <- "solid"
+        key_data <- sf_key_defaults(data, GeomSketchPoint)
+        key_data$roughness <- NULL
+        draw_key_sketch_point(key_data, params, size)
       },
       line = draw_key_sketch_path(sf_key_defaults(data, GeomSketchPath),
                                   params, size),
@@ -309,7 +325,7 @@ GeomSketchSf <- ggplot2::ggproto(
         roughness = sp$roughness * 0.5,
         n_passes  = sp$n_passes,
         seed      = seed,
-        shape     = point_shape(data$shape %||% rep(1, n))[f],
+        shape     = point_shape((data$shape %||% rep(1, n))[f]),
         fill      = scales::alpha((data$fill %||% rep(NA, n))[f], data$alpha[f]),
         gp        = gpar(
           col     = scales::alpha(data$colour[f], data$alpha[f]),
@@ -473,6 +489,7 @@ geom_sketch_sf <- function(mapping     = ggplot2::aes(),
       "i" = 'Install it with {.run install.packages("sf")}.'
     ))
   }
+  check_fill_style(fill_style)
   if (inherits(data, "sfc")) data <- sf::st_sf(geometry = data)
   if (is.data.frame(data) &&
       !any(vapply(data, inherits, logical(1L), what = "sfc"))) {

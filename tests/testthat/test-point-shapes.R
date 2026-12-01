@@ -281,3 +281,32 @@ test_that("shapes 0-25 look right", {
     ggplot2::theme(plot.background = ggplot2::element_blank())
   expect_doppelganger_sketch("point-shapes", p)
 })
+
+test_that("filled_point_grob walks ring and circle outlines out and back", {
+  pg <- content(c(0.3, 0.7), 0.5, size = 4, shape = c(21, 22),
+                fill = c("tomato", "gold"),
+                gp = grid::gpar(col = "black"))[[1L]]
+  x <- as.numeric(pg$x)
+  y <- as.numeric(pg$y)
+  ids <- unique(pg$id)
+  # Each point has 1 solid fill + 2 outline passes = 6 items total
+  expect_length(ids, 6L)
+  for (idx in c(2L, 3L, 5L, 6L)) {  # outline passes for circle (21) and ring (22)
+    xi <- x[pg$id == ids[idx]]
+    yi <- y[pg$id == ids[idx]]
+    expect_equal(xi, rev(xi))
+    expect_equal(yi, rev(yi))
+  }
+  # Solid fills remain single-pass (not walked back)
+  for (idx in c(1L, 4L)) {
+    xi <- x[pg$id == ids[idx]]
+    expect_false(isTRUE(all.equal(xi, rev(xi))))
+  }
+})
+
+test_that("point_shape handles NA entries in character shape vectors", {
+  expect_identical(point_shape(c(NA, "circle filled")), c(NA, 21))
+  expect_identical(point_shape(c(NA, "a")), c(NA, "a"))
+  expect_identical(point_shape(c(NA_character_, NA_character_)),
+                   c(NA_integer_, NA_integer_))
+})

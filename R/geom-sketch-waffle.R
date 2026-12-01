@@ -6,6 +6,20 @@
 # hachure / watercolour fill, or as icons (see geom-sketch-icon.R) for a
 # pictogram. No new dependencies (cf. waffle::geom_waffle()).
 
+# ---- Validation helpers ------------------------------------------------------
+
+check_positive_int <- function(x, arg = rlang::caller_arg(x),
+                               call = rlang::caller_env()) {
+  if (!is.numeric(x) || length(x) != 1L || !is.finite(x) ||
+      x < 1 || x != floor(x)) {
+    cli::cli_abort(
+      "{.arg {arg}} must be a single positive integer (>= 1).",
+      call = call
+    )
+  }
+  as.integer(x)
+}
+
 # ---- StatSketchWaffle --------------------------------------------------------
 
 #' @rdname geom_sketch_waffle
@@ -15,14 +29,42 @@ StatSketchWaffle <- ggplot2::ggproto(
 
   required_aes = "fill",
 
+  non_missing_aes = "weight",
+
   default_aes = ggplot2::aes(weight = 1),
+
+  setup_data = function(data, params) {
+    if (!is.null(data$weight)) {
+      w <- as.numeric(data$weight)
+      if (any(is.finite(w) & w < 0)) {
+        cli::cli_abort(
+          "{.field weight} values in {.fn geom_sketch_waffle} must be non-negative."
+        )
+      }
+    }
+    data
+  },
 
   # No `...`: ggplot2 reads recognised stat params from these formals.
   compute_panel = function(data, scales, n_rows = 10L, cells = 100L,
                             flip = FALSE, partial = FALSE, na.rm = FALSE) {
+    n_rows <- check_positive_int(n_rows)
+    cells  <- check_positive_int(cells)
     if (nrow(data) == 0L) return(data)
 
-    w      <- data$weight %||% rep(1, nrow(data))
+    w  <- as.numeric(data$weight %||% rep(1, nrow(data)))
+    ok <- is.finite(w)
+    if (!all(ok)) {
+      data <- data[ok, , drop = FALSE]
+      w    <- w[ok]
+    }
+    if (nrow(data) == 0L) return(data)
+    if (any(w < 0)) {
+      cli::cli_abort(
+        "{.field weight} values in {.fn geom_sketch_waffle} must be non-negative."
+      )
+    }
+
     fills  <- unique(data$fill)                       # first-appearance order
     counts <- vapply(fills, function(f) sum(w[data$fill %in% f]), numeric(1))
     total  <- sum(counts)
@@ -88,9 +130,10 @@ GeomSketchWaffle <- ggplot2::ggproto(
   "GeomSketchWaffle", GeomSketchTile,
 
   # GeomSketchTile's, plus `icon`: set or mapped, it draws the cells as icons.
-  # (A default aesthetic, not an optional one, so legend keys see it.)
+  # (A default aesthetic, not an optional one, so legend keys see it. Hex grey
+  # "#595959" = grey35 keeps outlines opaque on blank plot backgrounds.)
   default_aes = ggplot2::aes(
-    colour    = NA,
+    colour    = "#595959",
     fill      = "grey65",
     linewidth = 0.5,
     linetype  = 1,
@@ -192,10 +235,13 @@ GeomSketchWaffle <- ggplot2::ggproto(
 #'   Default `FALSE` rounds them to whole cells.
 #' @param width,height Cell size in grid units (gaps appear below 1). Default
 #'   0.9. An icon fills the cell's shorter side.
-#' @param colour Outline colour for each cell. Default `"grey35"`.
+#' @param colour Outline colour for each cell. `NULL` (default) uses the
+#'   aesthetic mapping or the default `"grey35"`; set `NA` for outline-free
+#'   cells.
 #' @param fill_style Cell fill style; see [geom_sketch_rect()]. `NULL` (default)
 #'   hatches squares (`"hachure"`) and paints icons (`"solid"`).
-#' @param roughness,bowing,n_passes,seed Sketch parameters.
+#' @param roughness,bowing,n_passes,seed Sketch parameters. `roughness` is a
+#'   mappable aesthetic (default `1` when unmapped).
 #' @param na.rm Remove missing values silently? Default `FALSE`.
 #' @param show.legend Logical; include in legend?
 #' @param inherit.aes Override default aesthetics?
@@ -234,15 +280,17 @@ geom_sketch_waffle <- function(mapping     = NULL,
                                partial     = FALSE,
                                width       = 0.9,
                                height      = 0.9,
-                               colour      = "grey35",
+                               colour      = NULL,
                                fill_style  = NULL,
-                               roughness   = 1,
+                               roughness   = NULL,
                                bowing      = 1,
                                n_passes    = 2L,
                                seed        = NULL,
                                na.rm       = FALSE,
                                show.legend = NA,
                                inherit.aes = TRUE) {
+  n_rows <- check_positive_int(n_rows)
+  cells  <- check_positive_int(cells)
   if (!is.null(icon)) {
     if (!is.character(icon) || length(icon) != 1L) {
       cli::cli_abort("{.arg icon} must be a single icon name.")
@@ -253,15 +301,17 @@ geom_sketch_waffle <- function(mapping     = NULL,
     cli::cli_abort("{.arg partial} must be {.code TRUE} or {.code FALSE}.")
   }
   if (!is.null(fill_style)) check_fill_style(fill_style)
-  # A bounded cell reads as a waffle square; `colour` outlines each cell. Push it
-  # as a constant only when set (NA / NULL leaves cells outline-free).
+  # `colour` and `roughness` are aesthetics: push as constants only when
+  # explicitly supplied so aes(colour = ...) / aes(roughness = ...) work,
+  # falling back to GeomSketchWaffle$default_aes otherwise.
   params <- list(
-    n_rows = as.integer(n_rows), cells = as.integer(cells), flip = flip,
+    n_rows = n_rows, cells = cells, flip = flip,
     partial = partial, width = width, height = height,
-    roughness = roughness, bowing = bowing, n_passes = as.integer(n_passes),
+    bowing = bowing, n_passes = as.integer(n_passes),
     seed = seed, na.rm = na.rm, ...
   )
   if (!is.null(colour)) params$colour <- colour
+  if (!is.null(roughness)) params$roughness <- roughness
   if (!is.null(icon)) params$icon <- icon
   if (!is.null(fill_style)) params$fill_style <- fill_style
   ggplot2::layer(

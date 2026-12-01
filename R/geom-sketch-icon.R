@@ -66,7 +66,7 @@ sketch_icon_grob <- function(x, y, icon,
 #' @export
 makeContent.SketchIconGrob <- function(x) {
   n <- length(x$x)
-  if (n == 0L || x$n_passes < 1L) {
+  if (n == 0L || is.na(x$n_passes) || x$n_passes < 1L) {
     return(setChildren(x, gList(nullGrob())))
   }
   xi <- as.numeric(convertX(unit(x$x, "npc"), "inches"))
@@ -84,10 +84,15 @@ makeContent.SketchIconGrob <- function(x) {
     return(setChildren(x, gList(nullGrob())))
   }
 
-  rough <- pmax(rep_len(as.numeric(x$roughness), n), 0)
-  seeds <- seed_offset(x$seed, rep_len(x$seed_index, n) * 53L)
+  rough <- rep_len(as.numeric(x$roughness %||% 1), n)
+  rough[!is.finite(rough)] <- 1
+  rough <- pmax(rough, 0)
+  angle <- rep_len(as.numeric(x$angle %||% 0), n)
+  angle[!is.finite(angle)] <- 0
+  seed_idx <- rep_len(x$seed_index, n)
+  seeds <- seed_offset(x$seed, seed_idx * 53L)
   g <- rough_icons(xi[ok], yi[ok], side[ok], icon[ok],
-                   angle = rep_len(as.numeric(x$angle %||% 0), n)[ok],
+                   angle = angle[ok],
                    roughness = rough[ok], n_passes = x$n_passes,
                    seed = seeds[ok])
   m <- length(ok)
@@ -102,18 +107,20 @@ makeContent.SketchIconGrob <- function(x) {
   strokes <- split(seq_along(g$item), factor(g$item, levels = seq_len(m)))
 
   # Where to cut: a share of each icon's drawn width, from its left edge.
-  from <- rep_len(x$part_from %||% 0, n)[ok]
-  to   <- rep_len(x$part_to %||% 1, n)[ok]
+  from <- rep_len(as.numeric(x$part_from %||% 0), n)[ok]
+  to   <- rep_len(as.numeric(x$part_to %||% 1), n)[ok]
+  from[!is.finite(from)] <- 0
+  to[!is.finite(to)] <- 1
   cut  <- from > 0 | to < 1
   ink  <- lapply(strokes, function(s) {
     v <- unlist(plain[s], use.names = FALSE)
     c(range(g$plain$x[v]), range(g$plain$y[v]))
   })
   lo <- vapply(seq_len(m), function(j) {
-    if (cut[j]) ink[[j]][1L] + from[j] * diff(ink[[j]][1:2]) else -Inf
+    if (from[j] > 0) ink[[j]][1L] + from[j] * diff(ink[[j]][1:2]) else -Inf
   }, numeric(1L))
   hi <- vapply(seq_len(m), function(j) {
-    if (cut[j]) ink[[j]][1L] + to[j] * diff(ink[[j]][1:2]) else Inf
+    if (to[j] < 1) ink[[j]][1L] + to[j] * diff(ink[[j]][1:2]) else Inf
   }, numeric(1L))
 
   # Fill rings, unroughened, for the hatched and watercolour fills.
@@ -170,7 +177,7 @@ makeContent.SketchIconGrob <- function(x) {
     i  <- row[j]
     sp <- by_icon[[j]]
     fill_base <- if (is.null(x$fill_seed)) seeds[i]
-                 else seed_offset(resolve_seed(x$fill_seed), i * 53L)
+                 else seed_offset(resolve_seed(x$fill_seed), seed_idx[i] * 53L)
     out <- list()
     if (painted[j] && style == "solid") {
       s <- strokes[[j]][g$kind[strokes[[j]]] == "fill"]
@@ -184,17 +191,23 @@ makeContent.SketchIconGrob <- function(x) {
     } else if (painted[j] && style == "watercolor" && length(rings[[j]])) {
       wash <- watercolor_wash_multi(
         rings[[j]], granulation = 0,
-        grain = getOption("ggsketch.wash_grain", 0),
+        grain = current_wash_grain(),
         seed = seed_offset(fill_base, 1000L)
       )
+      rgba <- grDevices::col2rgb(paint[i], alpha = TRUE)
+      wash_col <- scales::alpha(paint[i], (rgba[4L, 1L] / 255) * 0.13)
       for (layer in wash$washes) {
-        subs <- lapply(layer, function(mm) list(x = mm[, "x"], y = mm[, "y"]))
-        out <- c(out, list(path(subs, scales::alpha(paint[i], 0.13), NA,
-                                lwd[i], i)))
+        subs <- lapply(layer, function(mm) {
+          if (cut[j]) clip_ring_x(mm[, "x"], mm[, "y"], lo[j], hi[j])
+          else list(x = mm[, "x"], y = mm[, "y"])
+        })
+        subs <- Filter(Negate(is.null), subs)
+        out <- c(out, list(path(subs, wash_col, NA, lwd[i], i)))
       }
     } else if (painted[j] && hatch && !is.na(gaps[j])) {
       fill_rough <- if (is.null(x$fill_roughness)) rough[i] * 0.5
-                    else rep_len(x$fill_roughness, n)[i]
+                    else rep_len(as.numeric(x$fill_roughness), n)[i]
+      if (!is.finite(fill_rough)) fill_rough <- rough[i] * 0.5
       segs <- sketch_fill_multi(
         rings[[j]], fill_style = style, hachure_gap = gaps[j],
         hachure_angle = x$hachure_angle %||% 45,

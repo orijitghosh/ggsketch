@@ -4,6 +4,27 @@
 # sketch_note_grob(), which sizes the note to the label; the tape strips on
 # their own are sketch_tape_grob().
 
+# ---- Validation helper ------------------------------------------------------
+
+check_note_dim <- function(x, allow_null = FALSE, allow_zero = FALSE,
+                           arg = rlang::caller_arg(x),
+                           call = rlang::caller_env()) {
+  if (is.null(x)) {
+    if (allow_null) return(NULL)
+    cli::cli_abort("{.arg {arg}} must be a finite numeric value.", call = call)
+  }
+  bad <- !is.numeric(x) || length(x) == 0L || any(!is.finite(x)) ||
+    if (allow_zero) any(x < 0) else any(x <= 0)
+  if (bad) {
+    bound <- if (allow_zero) "non-negative" else "positive"
+    cli::cli_abort(
+      "{.arg {arg}} must be a finite {bound} numeric value.",
+      call = call
+    )
+  }
+  as.numeric(x)
+}
+
 # ---- GeomSketchNote ---------------------------------------------------------
 
 #' @rdname geom_sketch_note
@@ -24,7 +45,10 @@ GeomSketchNote <- ggplot2::ggproto(
     angle     = NA
   ),
 
-  draw_key = draw_key_sketch_polygon,
+  draw_key = function(data, params, size) {
+    params$fill_style <- "solid"
+    draw_key_sketch_polygon(data, params, size)
+  },
 
   parameters = function(self, extra = FALSE) {
     c("roughness", "bowing", "n_passes", "seed", "width", "height", "padding",
@@ -46,11 +70,18 @@ GeomSketchNote <- ggplot2::ggproto(
                         family     = NULL,
                         ...) {
     if (nrow(data) == 0L) return(nullGrob())
+    width   <- check_note_dim(width,   allow_null = TRUE,  allow_zero = FALSE)
+    height  <- check_note_dim(height,  allow_null = TRUE,  allow_zero = FALSE)
+    padding <- check_note_dim(padding, allow_null = FALSE, allow_zero = TRUE)
     sp  <- resolve_sketch_params(roughness, bowing, n_passes, seed)
     fam <- resolve_label_family(family)
     pos <- coord$transform(data.frame(x = data$x, y = data$y), panel_params)
+    n   <- nrow(data)
+    w_vec <- if (is.null(width)) NULL else rep_len(width, n)
+    h_vec <- if (is.null(height)) NULL else rep_len(height, n)
+    p_vec <- rep_len(padding, n)
 
-    grobs <- lapply(seq_len(nrow(data)), function(i) {
+    grobs <- lapply(seq_len(n), function(i) {
       note_seed <- seed_offset(sp$seed, i * 53L)
       angle <- data$angle[i]
       if (is.null(angle) || is.na(angle)) {
@@ -59,7 +90,7 @@ GeomSketchNote <- ggplot2::ggproto(
       }
       sketch_note_grob(
         x = pos$x[i], y = pos$y[i], label = data$label[i],
-        width = width, height = height, angle = angle, padding = padding,
+        width = w_vec[i], height = h_vec[i], angle = angle, padding = p_vec[i],
         shadow = shadow, tape = tape,
         roughness = sp$roughness, bowing = sp$bowing, n_passes = sp$n_passes,
         seed = note_seed,
@@ -160,7 +191,10 @@ geom_sketch_note <- function(mapping    = NULL,
                              na.rm      = FALSE,
                              show.legend = FALSE,
                              inherit.aes = TRUE) {
-  tape <- rlang::arg_match(tape)
+  tape    <- rlang::arg_match(tape)
+  width   <- check_note_dim(width,   allow_null = TRUE,  allow_zero = FALSE)
+  height  <- check_note_dim(height,  allow_null = TRUE,  allow_zero = FALSE)
+  padding <- check_note_dim(padding, allow_null = FALSE, allow_zero = TRUE)
   ggplot2::layer(
     data = data, mapping = mapping, stat = stat, geom = GeomSketchNote,
     position = position, show.legend = show.legend, inherit.aes = inherit.aes,
@@ -230,6 +264,7 @@ annotate_sketch_tape <- function(x, y, xend, yend,
                                  alpha = 0.7,
                                  seed  = NULL,
                                  ...) {
+  width <- check_note_dim(width, allow_null = FALSE, allow_zero = FALSE)
   pos  <- list(x = x, y = y, xend = xend, yend = yend)
   lens <- lengths(pos)
   n    <- max(lens)
@@ -258,7 +293,10 @@ GeomSketchTape <- ggplot2::ggproto(
 
   default_aes = ggplot2::aes(colour = NA, fill = "#E3D6AF", alpha = 0.7),
 
-  draw_key = draw_key_sketch_polygon,
+  draw_key = function(data, params, size) {
+    params$fill_style <- "solid"
+    draw_key_sketch_polygon(data, params, size)
+  },
 
   parameters = function(self, extra = FALSE) {
     c("width", "seed", "na.rm")
@@ -267,14 +305,16 @@ GeomSketchTape <- ggplot2::ggproto(
   draw_panel = function(data, panel_params, coord, width = 0.18, seed = NULL,
                         ...) {
     if (nrow(data) == 0L) return(nullGrob())
-    seed <- resolve_seed(seed)
-    from <- coord$transform(data.frame(x = data$x, y = data$y), panel_params)
-    to   <- coord$transform(data.frame(x = data$xend, y = data$yend),
-                            panel_params)
+    width <- check_note_dim(width, allow_null = FALSE, allow_zero = FALSE)
+    seed  <- resolve_seed(seed)
+    from  <- coord$transform(data.frame(x = data$x, y = data$y), panel_params)
+    to    <- coord$transform(data.frame(x = data$xend, y = data$yend),
+                             panel_params)
+    w_vec <- rep_len(width, nrow(data))
     grobs <- lapply(seq_len(nrow(data)), function(i) {
       sketch_tape_grob(
         x = from$x[i], y = from$y[i], xend = to$x[i], yend = to$y[i],
-        width = width, seed = seed_offset(seed, i * 53L),
+        width = w_vec[i], seed = seed_offset(seed, i * 53L),
         gp = grid::gpar(fill = scales::alpha(data$fill[i], data$alpha[i]))
       )
     })
