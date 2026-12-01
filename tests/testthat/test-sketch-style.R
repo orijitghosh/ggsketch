@@ -64,3 +64,20 @@ test_that("every style renders end to end", {
     expect_no_error(print(p))
   }
 })
+
+test_that("every style works with rough_frame = TRUE (P0-1)", {
+  grDevices::pdf(NULL); on.exit(grDevices::dev.off())
+  for (s in sketch_styles()) {
+    st <- sketch_style(s, rough_frame = TRUE, seed = 1L)
+    th <- st[[1L]]
+    expect_s3_class(th$panel.border, "element_sketch_rect")
+    expect_s3_class(th$axis.ticks, "element_sketch_line")
+    expect_s3_class(th$strip.background, "element_sketch_rect")
+    p <- ggplot2::ggplot(mtcars,
+                         ggplot2::aes(wt, mpg, colour = factor(cyl))) +
+      geom_sketch_point(seed = 1L) +
+      ggplot2::facet_wrap(~am) +
+      st
+    expect_no_error(print(p))
+  }
+})

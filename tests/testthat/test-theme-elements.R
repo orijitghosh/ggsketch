@@ -68,3 +68,118 @@ test_that("rough frame is reproducible for a fixed seed", {
   g2 <- grid::makeContent(mk())
   expect_equal(g1$children[[1]]$x, g2$children[[1]]$x)
 })
+
+# ---- P0-1: merge_element on element_sketch_* --------------------------------
+
+test_that("merge_element preserves sketch class and attrs on plain overrides", {
+  sl <- element_sketch_line(colour = "grey40", linewidth = 0.6,
+                            roughness = 0.7, seed = 5L)
+  m_line <- ggplot2::merge_element(ggplot2::element_line(colour = "blue"), sl)
+  expect_s3_class(m_line, "element_sketch_line")
+  expect_identical(m_line$colour, "blue")
+  expect_identical(m_line$linewidth, 0.6)
+  expect_identical(attr(m_line, "sk_roughness"), 0.7)
+  expect_identical(attr(m_line, "sk_seed"), 5L)
+
+  sr <- element_sketch_rect(colour = "grey40", fill = "white", linewidth = 0.8,
+                            roughness = 0.6, seed = 9L)
+  m_rect <- ggplot2::merge_element(ggplot2::element_rect(colour = "red"), sr)
+  expect_s3_class(m_rect, "element_sketch_rect")
+  expect_identical(m_rect$colour, "red")
+  expect_identical(m_rect$fill, "white")
+  expect_identical(m_rect$linewidth, 0.8)
+  expect_identical(attr(m_rect, "sk_roughness"), 0.6)
+
+  expect_s3_class(
+    ggplot2::merge_element(ggplot2::element_blank(), sr),
+    "element_blank"
+  )
+  expect_error(ggplot2::merge_element(ggplot2::element_line(colour = "red"), sr))
+})
+
+# ---- P1-14: element_sketch_line lineend & compound NA units -----------------
+
+test_that("element_grob.element_sketch_line honours lineend", {
+  g_default <- ggplot2::element_grob(element_sketch_line(seed = 1L))
+  expect_identical(g_default$gp$lineend, "round")
+
+  g_el <- ggplot2::element_grob(element_sketch_line(lineend = "butt", seed = 1L))
+  expect_identical(g_el$gp$lineend, "butt")
+
+  g_arg <- ggplot2::element_grob(
+    element_sketch_line(lineend = "butt", seed = 1L),
+    lineend = "square"
+  )
+  expect_identical(g_arg$gp$lineend, "square")
+})
+
+test_that("element_grob.element_sketch_line handles NA inside compound grid units", {
+  devs_before <- grDevices::dev.list()
+  xu <- grid::unit(c(NA, NA, 0.5, 0.5), "npc") + grid::unit(1, "mm")
+  yu <- grid::unit(c(0, 1, 0, 1), "npc")
+  g <- ggplot2::element_grob(
+    element_sketch_line(seed = 1L),
+    x = xu, y = yu, id.lengths = c(2L, 2L)
+  )
+  expect_identical(grDevices::dev.list(), devs_before)
+  expect_s3_class(g, "SketchPathGrob")
+
+  grDevices::pdf(NULL); on.exit(grDevices::dev.off())
+  grid::pushViewport(grid::viewport(width = grid::unit(5, "in"),
+                                    height = grid::unit(4, "in")))
+  mc <- expect_no_error(grid::makeContent(g))
+  expect_equal(length(mc$children), 2L) # 1 finite line group x 2 passes
+
+  # All-NA compound units resolve to nullGrob without error.
+  g_all_na <- ggplot2::element_grob(
+    element_sketch_line(seed = 1L),
+    x = grid::unit(c(NA, NA), "npc") + grid::unit(2, "mm"),
+    y = grid::unit(c(0, 1), "npc")
+  )
+  mc_na <- expect_no_error(grid::makeContent(g_all_na))
+  expect_s3_class(mc_na$children[[1L]], "null")
+  grid::popViewport()
+})
+
+# ---- P1-14: element_sketch_rect unit preservation & length > 1 --------------
+
+test_that("element_grob.element_sketch_rect preserves non-npc grid units", {
+  grDevices::pdf(NULL); on.exit(grDevices::dev.off())
+  grid::pushViewport(grid::viewport(width = grid::unit(6, "in"),
+                                    height = grid::unit(4, "in")))
+  g <- ggplot2::element_grob(
+    element_sketch_rect(colour = "black", fill = NA, roughness = 0, bowing = 0,
+                        n_passes = 1L, seed = 1L),
+    x = grid::unit(0.5, "npc"), y = grid::unit(0.5, "npc"),
+    width = grid::unit(2, "cm"), height = grid::unit(1, "in")
+  )
+  outline <- grid::makeContent(g$children[[1L]])
+  xs <- as.numeric(outline$children[[1L]]$x)
+  ys <- as.numeric(outline$children[[1L]]$y)
+  expect_equal(diff(range(xs)), 2 / 2.54, tolerance = 0.05)
+  expect_equal(diff(range(ys)), 1, tolerance = 0.05)
+  grid::popViewport()
+})
+
+test_that("element_grob.element_sketch_rect supports length > 1 rects cleanly", {
+  grDevices::pdf(NULL); on.exit(grDevices::dev.off())
+  grid::pushViewport(grid::viewport(width = grid::unit(6, "in"),
+                                    height = grid::unit(4, "in")))
+  g <- ggplot2::element_grob(
+    element_sketch_rect(colour = "black", fill = "grey90", roughness = 0,
+                        bowing = 0, n_passes = 2L, seed = 1L),
+    x = c(0.25, 0.75), y = c(0.5, 0.5),
+    width = c(0.3, 0.3), height = c(0.5, 0.5)
+  )
+  # Child 1 is solid fill rectGrob, child 2 is the outline gTree.
+  expect_length(g$children, 2L)
+  outline <- grid::makeContent(g$children[[2L]])
+  expect_length(outline$children, 4L) # 2 rects x 2 passes
+
+  # First rect stays in left half (< 3 in), second stays in right half (> 3 in).
+  r1_x <- as.numeric(outline$children[[1L]]$x)
+  r2_x <- as.numeric(outline$children[[3L]]$x)
+  expect_true(all(r1_x < 3))
+  expect_true(all(r2_x > 3))
+  grid::popViewport()
+})

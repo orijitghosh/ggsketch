@@ -99,6 +99,15 @@ sketch_font_candidates <- function() {
   )
 }
 
+#' Mix two colours in sRGB space
+#' @noRd
+mix_colour <- function(col1, col2, weight = 0.14) {
+  rgb1 <- grDevices::col2rgb(col1)[, 1L]
+  rgb2 <- grDevices::col2rgb(col2)[, 1L]
+  m    <- rgb1 * (1 - weight) + rgb2 * weight
+  grDevices::rgb(m[1L], m[2L], m[3L], maxColorValue = 255)
+}
+
 #' A hand-drawn theme for ggplot2
 #'
 #' A sketch-style theme based on [ggplot2::theme_bw()] with a muted palette to
@@ -159,18 +168,74 @@ theme_sketch <- function(base_size      = 11,
                           seed           = NULL) {
   if (identical(base_family, "auto")) base_family <- resolve_sketch_font()
   check_paper(paper)
-  # Baseline the wash-grain coupling (C3) to this theme's paper, so the common
-  # `p + theme_sketch(paper = )` then print() flow feathers washes correctly even
-  # before the panel-background element re-affirms it at draw time.
-  options(ggsketch.wash_grain = paper_grain(paper))
 
-  pal <- if (dark) {
-    list(paper = "#1E1E24", ink = "#E8E6DF", ink_soft = "#B8B6AF",
-         grid_major = "#3A3A44", grid_minor = "#2C2C34", border = "#9A9AA2")
+  psp <- if (!identical(paper, "none")) paper_spec(paper)
+
+  pal <- if (!is.null(psp)) {
+    is_dark    <- isTRUE(psp$dark_ground)
+    has_ruling <- !is.null(psp$rule) || !is.null(psp$grid) || !is.null(psp$dots)
+    ink        <- psp$ink
+    ink_soft   <- scales::alpha(ink, 0.72)
+    border     <- if (is_dark) {
+      scales::alpha(ink, 0.5)
+    } else if (identical(ink, "grey20")) {
+      "grey40"
+    } else {
+      scales::alpha(ink, 0.65)
+    }
+    list(
+      paper      = psp$ground,
+      ink        = ink,
+      ink_soft   = ink_soft,
+      grid_major = scales::alpha(ink, 0.12),
+      grid_minor = NA,
+      border     = border,
+      strip_fill = mix_colour(psp$ground, ink, if (is_dark) 0.14 else 0.08),
+      is_dark    = is_dark,
+      has_ruling = has_ruling
+    )
+  } else if (isTRUE(dark)) {
+    list(
+      paper      = "#1E1E24",
+      ink        = "#E8E6DF",
+      ink_soft   = "#B8B6AF",
+      grid_major = "#3A3A44",
+      grid_minor = "#2C2C34",
+      border     = "#9A9AA2",
+      strip_fill = "#2C2C34",
+      is_dark    = TRUE,
+      has_ruling = FALSE
+    )
   } else {
-    list(paper = "#FFFEF5", ink = "grey20", ink_soft = "grey40",
-         grid_major = "grey85", grid_minor = "grey92", border = "grey40")
+    list(
+      paper      = "#FFFEF5",
+      ink        = "grey20",
+      ink_soft   = "grey40",
+      grid_major = "grey85",
+      grid_minor = "grey92",
+      border     = "grey40",
+      strip_fill = "grey90",
+      is_dark    = FALSE,
+      has_ruling = FALSE
+    )
   }
+
+  grid_major_el <- if (pal$has_ruling) {
+    ggplot2::element_blank()
+  } else {
+    ggplot2::element_line(colour = pal$grid_major, linewidth = 0.3)
+  }
+  grid_minor_el <- if (!is.null(psp)) {
+    ggplot2::element_blank()
+  } else {
+    ggplot2::element_line(colour = pal$grid_minor, linewidth = 0.2)
+  }
+  panel_bg_el <- if (!is.null(psp)) {
+    element_sketch_paper(paper, seed = seed)
+  } else {
+    ggplot2::element_rect(fill = pal$paper, colour = NA)
+  }
+  legend_key_fill <- if (!is.null(psp)) NA else pal$paper
 
   t <- ggplot2::theme_bw(
     base_size      = base_size,
@@ -179,13 +244,11 @@ theme_sketch <- function(base_size      = 11,
     base_rect_size = base_rect_size
   ) %+replace%
     ggplot2::theme(
-      panel.grid.major  = ggplot2::element_line(colour = pal$grid_major,
-                                                linewidth = 0.3),
-      panel.grid.minor  = ggplot2::element_line(colour = pal$grid_minor,
-                                                linewidth = 0.2),
+      panel.grid.major  = grid_major_el,
+      panel.grid.minor  = grid_minor_el,
       panel.border      = ggplot2::element_rect(colour = pal$border, fill = NA,
                                                 linewidth = 0.8),
-      panel.background  = ggplot2::element_rect(fill = pal$paper, colour = NA),
+      panel.background  = panel_bg_el,
       plot.background   = ggplot2::element_rect(fill = pal$paper, colour = NA),
       axis.ticks        = ggplot2::element_line(colour = pal$border,
                                                 linewidth = 0.4),
@@ -204,20 +267,37 @@ theme_sketch <- function(base_size      = 11,
       plot.caption      = ggplot2::element_text(colour = pal$ink_soft,
                                                 size = base_size * 0.7,
                                                 hjust = 1),
+      strip.background  = ggplot2::element_rect(fill = pal$strip_fill,
+                                                colour = pal$border,
+                                                linewidth = 0.6),
+      strip.text        = ggplot2::element_text(
+        colour = pal$ink,
+        size   = ggplot2::rel(0.8),
+        margin = ggplot2::margin(
+          0.4 * base_size, 0.4 * base_size,
+          0.4 * base_size, 0.4 * base_size
+        )
+      ),
       legend.background = ggplot2::element_rect(fill = pal$paper, colour = NA),
-      legend.key        = ggplot2::element_rect(fill = pal$paper, colour = NA),
+      legend.key        = ggplot2::element_rect(fill = legend_key_fill,
+                                                colour = NA),
       legend.text       = ggplot2::element_text(colour = pal$ink_soft),
       legend.title      = ggplot2::element_text(colour = pal$ink),
       complete          = TRUE
     )
 
   if (isTRUE(rough_frame)) {
-    strip_fill <- if (dark) "#2C2C34" else "grey90"
-    t <- t %+replace% ggplot2::theme(
-      panel.grid.major = element_sketch_line(
+    rough_grid_el <- if (pal$has_ruling) {
+      ggplot2::element_blank()
+    } else {
+      element_sketch_line(
         colour = pal$grid_major, linewidth = 0.3,
         roughness = roughness * 0.8, bowing = roughness, seed = seed
-      ),
+      )
+    }
+
+    t <- t %+replace% ggplot2::theme(
+      panel.grid.major = rough_grid_el,
       panel.border = element_sketch_rect(
         colour = pal$border, fill = NA, linewidth = 0.8,
         roughness = roughness, bowing = roughness * 0.6,
@@ -231,7 +311,7 @@ theme_sketch <- function(base_size      = 11,
       # Facet strips get a hand-drawn box too, so a faceted plot's frame matches
       # the marks (element_sketch_rect doubles as a strip.background element).
       strip.background = element_sketch_rect(
-        colour = pal$border, fill = strip_fill, linewidth = 0.6,
+        colour = pal$border, fill = pal$strip_fill, linewidth = 0.6,
         roughness = roughness, bowing = roughness * 0.6,
         seed = seed_offset(resolve_seed(seed), 1357L)
       ),
@@ -250,50 +330,12 @@ theme_sketch <- function(base_size      = 11,
     )
   }
 
-  if (!identical(paper, "none")) {
-    psp        <- paper_spec(paper)
-    has_ruling <- !is.null(psp$rule) || !is.null(psp$grid) || !is.null(psp$dots)
-    ink        <- if (isTRUE(psp$dark_ground)) psp$ink else pal$ink
-    ink_soft   <- if (isTRUE(psp$dark_ground)) scales::alpha(psp$ink, 0.72)
-                  else pal$ink_soft
-    border_col <- if (isTRUE(psp$dark_ground)) scales::alpha(psp$ink, 0.5)
-                  else pal$border
-
-    # Where the paper has its own ruling, drop the ggplot gridlines; otherwise
-    # keep a faint major grid tinted to the ground.
-    grid_major <- if (has_ruling) ggplot2::element_blank()
-                  else ggplot2::element_line(colour = scales::alpha(ink, 0.12),
-                                             linewidth = 0.3)
-
-    # Merge (not %+replace%) so text size/face from the base theme survive and
-    # only the colours/backgrounds change.
-    t <- t + ggplot2::theme(
-      panel.background  = element_sketch_paper(paper, seed = seed),
-      plot.background   = ggplot2::element_rect(fill = psp$ground, colour = NA),
-      legend.background = ggplot2::element_rect(fill = psp$ground, colour = NA),
-      legend.key        = ggplot2::element_rect(fill = NA, colour = NA),
-      panel.grid.major  = grid_major,
-      panel.grid.minor  = ggplot2::element_blank(),
-      axis.ticks        = ggplot2::element_line(colour = border_col),
-      axis.text         = ggplot2::element_text(colour = ink_soft),
-      axis.title        = ggplot2::element_text(colour = ink),
-      plot.title        = ggplot2::element_text(colour = ink),
-      plot.subtitle     = ggplot2::element_text(colour = ink_soft),
-      plot.caption      = ggplot2::element_text(colour = ink_soft),
-      legend.text       = ggplot2::element_text(colour = ink_soft),
-      legend.title      = ggplot2::element_text(colour = ink)
-    )
-  }
-
   # On a dark ground the geoms' default ink flips light too (ggplot2 >= 4.0),
   # so unmapped marks don't vanish into the background.
-  psp <- if (!identical(paper, "none")) paper_spec(paper)
-  geom_theme <- if (isTRUE(psp$dark_ground)) {
-    geom_ink_theme(ink = psp$ink, paper = psp$ground)
-  } else if (dark && is.null(psp)) {
-    geom_ink_theme(ink = pal$ink, paper = pal$paper)
+  if (pal$is_dark) {
+    geom_theme <- geom_ink_theme(ink = pal$ink, paper = pal$paper)
+    if (!is.null(geom_theme)) t <- t + geom_theme
   }
-  if (!is.null(geom_theme)) t <- t + geom_theme
 
   t
 }

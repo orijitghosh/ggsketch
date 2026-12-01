@@ -14,6 +14,13 @@
 #'   \item{`ggsketch.tremor`}{Drift and fatigue in the drawing hand, a
 #'     [sketch_tremor()]. Default `NULL`: none, so strokes draw as they always
 #'     have.}
+#'   \item{`ggsketch.wash_grain`}{Paper-tooth grain factor in `[0, 1]` used to
+#'     feather watercolour washes and textured medium strokes. Default `NULL`:
+#'     automatically tracks the active panel viewport's [paper_grain()] (or `0`
+#'     on a plain ground). Set to a number to override.}
+#'   \item{`ggsketch.wash_bleed`}{Logical; when `TRUE` (the default),
+#'     overlapping watercolour washes mingle pigment along their shared
+#'     boundaries. Set to `FALSE` to disable wet-on-wet bleed.}
 #' }
 #' @keywords internal
 "_PACKAGE"
@@ -31,4 +38,15 @@ NULL
   # Let the theme's ink and paper drive the geoms' default colours on
   # ggplot2 >= 4.0 (see R/theme-ink.R).
   use_theme_colour_defaults()
+  # Allow plain ggplot2 elements to merge onto element_sketch_* elements.
+  register_sketch_merge_methods()
+  # Ensure new grid makeContent methods are registered even prior to NAMESPACE
+  # regeneration (harmlessly idempotent once roxygen2 updates NAMESPACE).
+  ns_grid <- asNamespace("grid")
+  registerS3method("makeContent", "SketchPaperGrob",
+                   makeContent.SketchPaperGrob, envir = ns_grid)
+  registerS3method("makeContent", "SketchLineElementGrob",
+                   makeContent.SketchLineElementGrob, envir = ns_grid)
+  # Clear per-viewport paper grain state at the start of each new page.
+  register_newpage_hook()
 }

@@ -7,21 +7,63 @@
 # of gridlines and ticks changes. This is the global, theme-independent companion
 # to theme_sketch(rough_frame = TRUE) (which only acts inside theme_sketch).
 
-# Replace a line-valued theme element with a roughened element_sketch_line,
-# copying the resolved colour/linewidth/linetype so the frame keeps its look.
+# Child theme elements of a line-valued parent element.
+#' @noRd
+sketch_line_children <- function(name) {
+  switch(name,
+    panel.grid.major = c("panel.grid.major.x", "panel.grid.major.y"),
+    panel.grid.minor = c("panel.grid.minor.x", "panel.grid.minor.y"),
+    axis.ticks       = c("axis.ticks.x", "axis.ticks.y",
+                         "axis.ticks.x.top", "axis.ticks.x.bottom",
+                         "axis.ticks.y.left", "axis.ticks.y.right"),
+    character(0L)
+  )
+}
+
+# Replace a line-valued theme element (and any explicitly defined non-blank
+# element_line children) with a roughened element_sketch_line, copying the
+# resolved colour/linewidth/linetype/lineend so the frame keeps its look.
 #' @noRd
 sketchify_line_element <- function(theme, name, sk, seed) {
   cur <- tryCatch(ggplot2::calc_element(name, theme), error = function(e) NULL)
-  if (is.null(cur) || inherits(cur, "element_blank")) return(theme)
-  theme[[name]] <- element_sketch_line(
-    colour    = cur$colour,
-    linewidth = cur$linewidth,
-    linetype  = cur$linetype,
-    roughness = sk$roughness,
-    bowing    = sk$bowing,
-    n_passes  = sk$n_passes,
-    seed      = seed
-  )
+  if (!is.null(cur) && !inherits(cur, "element_blank") &&
+      inherits(cur, "element_line")) {
+    theme[[name]] <- element_sketch_line(
+      colour    = cur$colour,
+      linewidth = cur$linewidth,
+      linetype  = cur$linetype,
+      lineend   = cur$lineend,
+      roughness = sk$roughness,
+      bowing    = sk$bowing,
+      n_passes  = sk$n_passes,
+      seed      = seed
+    )
+  }
+
+  children <- sketch_line_children(name)
+  for (i in seq_along(children)) {
+    ch  <- children[[i]]
+    raw <- theme[[ch]]
+    if (is.null(raw) || inherits(raw, "element_blank") ||
+        !inherits(raw, "element_line")) {
+      next
+    }
+    cur_ch <- tryCatch(ggplot2::calc_element(ch, theme), error = function(e) NULL)
+    if (is.null(cur_ch) || inherits(cur_ch, "element_blank") ||
+        !inherits(cur_ch, "element_line")) {
+      next
+    }
+    theme[[ch]] <- element_sketch_line(
+      colour    = cur_ch$colour,
+      linewidth = cur_ch$linewidth,
+      linetype  = cur_ch$linetype,
+      lineend   = cur_ch$lineend,
+      roughness = sk$roughness,
+      bowing    = sk$bowing,
+      n_passes  = sk$n_passes,
+      seed      = seed_offset(seed, i * 17L)
+    )
+  }
   theme
 }
 

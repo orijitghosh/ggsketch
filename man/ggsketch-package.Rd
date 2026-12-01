@@ -27,6 +27,13 @@ factor until it fits, with a warning (shown at most once every 8 hours).
 \item{\code{ggsketch.tremor}}{Drift and fatigue in the drawing hand, a
 \code{\link[=sketch_tremor]{sketch_tremor()}}. Default \code{NULL}: none, so strokes draw as they always
 have.}
+\item{\code{ggsketch.wash_grain}}{Paper-tooth grain factor in \verb{[0, 1]} used to
+feather watercolour washes and textured medium strokes. Default \code{NULL}:
+automatically tracks the active panel viewport's \code{\link[=paper_grain]{paper_grain()}} (or \code{0}
+on a plain ground). Set to a number to override.}
+\item{\code{ggsketch.wash_bleed}}{Logical; when \code{TRUE} (the default),
+overlapping watercolour washes mingle pigment along their shared
+boundaries. Set to \code{FALSE} to disable wet-on-wet bleed.}
 }
 }
 

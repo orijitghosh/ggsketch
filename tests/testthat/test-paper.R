@@ -122,15 +122,119 @@ test_that("the whiteboard draws faint ghost streaks and no ruling", {
 
 # ---- element_sketch_paper ---------------------------------------------------
 
-test_that("element_sketch_paper builds an element and draws a grob tree", {
+test_that("element_sketch_paper builds an element and draws a SketchPaperGrob", {
   el <- element_sketch_paper("graph", seed = 1L)
   expect_s3_class(el, "element_sketch_paper")
+
+  g <- ggplot2::element_grob(el)
+  expect_s3_class(g, "SketchPaperGrob")
 
   grDevices::pdf(NULL); on.exit(grDevices::dev.off())
   grid::pushViewport(grid::viewport(width = grid::unit(5, "in"),
                                     height = grid::unit(4, "in")))
-  g <- ggplot2::element_grob(el)
-  expect_true(length(grid::childNames(g)) > 0L)
+  mc <- grid::makeContent(g)
+  expect_true(length(grid::childNames(mc)) > 0L)
+  grid::popViewport()
+})
+
+test_that("element_sketch_paper and ggplot_build do not open a graphics device", {
+  devs_before <- grDevices::dev.list()
+  g <- ggplot2::element_grob(element_sketch_paper("notebook", seed = 1L))
+  expect_identical(grDevices::dev.list(), devs_before)
+  expect_s3_class(g, "SketchPaperGrob")
+  expect_length(grid::childNames(g), 0L)
+
+  p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) +
+    geom_sketch_point(seed = 1L) +
+    theme_sketch(paper = "notebook")
+  expect_no_error(ggplot2::ggplot_build(p))
+  expect_identical(grDevices::dev.list(), devs_before)
+
+  # ggplotGrob embeds the lazy SketchPaperGrob without evaluating makeContent().
+  grDevices::pdf(NULL); on.exit(grDevices::dev.off())
+  gt <- ggplot2::ggplotGrob(p)
+  expect_s3_class(gt, "gtable")
+  find_paper <- function(x) {
+    if (inherits(x, "SketchPaperGrob")) return(list(x))
+    out <- list()
+    if (!is.null(x$grobs))    out <- c(out, unlist(lapply(x$grobs, find_paper), recursive = FALSE))
+    if (!is.null(x$children)) out <- c(out, unlist(lapply(x$children, find_paper), recursive = FALSE))
+    out
+  }
+  papers <- find_paper(gt)
+  expect_length(papers, 1L)
+  expect_length(grid::childNames(papers[[1L]]), 0L)
+})
+
+test_that("theme_sketch(paper =) and paper drawing do not mutate global options()", {
+  withr::local_options(ggsketch.wash_grain = NULL)
+  th <- theme_sketch(paper = "aged")
+  expect_null(getOption("ggsketch.wash_grain"))
+
+  p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) +
+    geom_sketch_point(seed = 1L) +
+    th
+  grDevices::pdf(NULL); on.exit(grDevices::dev.off())
+  gt <- ggplot2::ggplotGrob(p)
+  expect_null(getOption("ggsketch.wash_grain"))
+
+  grid::grid.draw(gt)
+  expect_null(getOption("ggsketch.wash_grain"))
+})
+
+test_that("current_wash_grain() tracks per-viewport paper grain and resets on grid.newpage()", {
+  withr::local_options(ggsketch.wash_grain = NULL)
+  grDevices::pdf(NULL); on.exit(grDevices::dev.off())
+  grid::grid.newpage()
+  expect_identical(current_wash_grain(), 0)
+
+  grid::pushViewport(grid::viewport(name = "aged_panel",
+                                    width = grid::unit(4, "in"),
+                                    height = grid::unit(3, "in")))
+  g <- ggplot2::element_grob(element_sketch_paper("aged", seed = 1L))
+  grid::makeContent(g)
+  expect_identical(current_wash_grain(), paper_grain("aged"))
+
+  # Explicit option overrides per-viewport state.
+  withr::with_options(list(ggsketch.wash_grain = 0.42), {
+    expect_identical(current_wash_grain(), 0.42)
+  })
+  grid::popViewport()
+
+  # Outside the panel viewport, grain is 0.
+  expect_identical(current_wash_grain(), 0)
+
+  # A new page clears all per-viewport grains.
+  grid::grid.newpage()
+  grid::pushViewport(grid::viewport(name = "aged_panel",
+                                    width = grid::unit(4, "in"),
+                                    height = grid::unit(3, "in")))
+  expect_identical(current_wash_grain(), 0)
+  grid::popViewport()
+})
+
+test_that("SketchPaperGrob honours x/y/width/height/fill overrides and resize", {
+  grDevices::pdf(NULL); on.exit(grDevices::dev.off())
+  el <- element_sketch_paper("notebook", seed = 1L)
+  g_custom <- ggplot2::element_grob(
+    el, x = 0.25, y = 0.75, width = 0.5, height = 0.5, fill = "#FFEECC"
+  )
+
+  grid::pushViewport(grid::viewport(width = grid::unit(6, "in"),
+                                    height = grid::unit(4, "in")))
+  mc_small <- grid::makeContent(g_custom)
+  # First child is the ground rectGrob with the fill override and geometry.
+  expect_identical(mc_small$children[[1L]]$gp$fill, "#FFEECC")
+  expect_equal(as.numeric(mc_small$children[[1L]]$width), 0.5)
+  n_rules_small <- length(mc_small$children[[2L]]$y0)
+  grid::popViewport()
+
+  # Resizing the viewport to twice the height produces more notebook rules.
+  grid::pushViewport(grid::viewport(width = grid::unit(6, "in"),
+                                    height = grid::unit(8, "in")))
+  mc_tall <- grid::makeContent(g_custom)
+  n_rules_tall <- length(mc_tall$children[[2L]]$y0)
+  expect_gt(n_rules_tall, n_rules_small)
   grid::popViewport()
 })
 

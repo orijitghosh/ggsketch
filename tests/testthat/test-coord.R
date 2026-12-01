@@ -203,3 +203,66 @@ test_that("graticule_lines() keeps one run per line", {
   expect_null(graticule_lines(graticule[3L, ]))
   expect_null(graticule_lines(NULL))
 })
+
+# ---- P1-13: child theme elements in CoordSketch / Polar / Sf ----------------
+
+test_that("coord_sketch roughens explicit child grid and tick elements", {
+  grDevices::pdf(NULL); on.exit(grDevices::dev.off())
+
+  # theme_classic() blanks panel.grid.major; explicit panel.grid.major.y should
+  # still be roughened while panel.grid.major.x remains blank.
+  p_grid <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) +
+    geom_sketch_point(seed = 1L) +
+    coord_sketch(rough_ticks = FALSE, seed = 1L) +
+    ggplot2::theme_classic() +
+    ggplot2::theme(panel.grid.major.y = ggplot2::element_line(colour = "grey80"))
+  gt_grid <- ggplot2::ggplotGrob(p_grid)
+  expect_true("SketchPathGrob" %in% grob_classes(gt_grid))
+  expect_no_error(grid::grid.draw(gt_grid))
+
+  # theme_minimal() blanks axis.ticks; explicit axis.ticks.x should be roughened.
+  p_ticks <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) +
+    geom_sketch_point(seed = 1L) +
+    coord_sketch(rough_grid = FALSE, seed = 1L) +
+    ggplot2::theme_minimal() +
+    ggplot2::theme(axis.ticks.x = ggplot2::element_line(colour = "black"))
+  gt_ticks <- ggplot2::ggplotGrob(p_ticks)
+  expect_true("SketchPathGrob" %in% grob_classes(gt_ticks))
+  expect_no_error(grid::grid.draw(gt_ticks))
+
+  # Explicitly blanked child elements stay blank.
+  th_blank_x <- ggplot2::theme_grey() +
+    ggplot2::theme(panel.grid.major.x = ggplot2::element_blank())
+  sk_th <- sketchify_line_element(
+    th_blank_x, "panel.grid.major",
+    list(roughness = 0.5, bowing = 0.5, n_passes = 2L), seed = 1L
+  )
+  expect_s3_class(sk_th$panel.grid.major, "element_sketch_line")
+  expect_s3_class(sk_th$panel.grid.major.x, "element_blank")
+})
+
+test_that("coord_sketch_polar roughens explicit child grid elements", {
+  grDevices::pdf(NULL); on.exit(grDevices::dev.off())
+  p <- ggplot2::ggplot(polar_df(), ggplot2::aes(g, v, fill = g)) +
+    geom_sketch_col(seed = 1L) +
+    coord_sketch_polar(seed = 1L) +
+    ggplot2::theme_classic() +
+    ggplot2::theme(panel.grid.major.y = ggplot2::element_line(colour = "grey80"))
+  gt <- ggplot2::ggplotGrob(p)
+  expect_true("SketchPathGrob" %in% grob_classes(gt))
+  expect_no_error(grid::grid.draw(gt))
+})
+
+test_that("coord_sketch_sf roughens explicit child tick elements", {
+  skip_if_not_installed("sf")
+  grDevices::pdf(NULL); on.exit(grDevices::dev.off())
+  p <- ggplot2::ggplot(nc_map()) + geom_sketch_sf(seed = 1L) +
+    coord_sketch_sf(rough_grid = FALSE, seed = 1L)
+  built  <- ggplot2::ggplot_build(p)
+  coord  <- built$layout$coord
+  params <- built$layout$panel_params[[1L]]
+  th <- ggplot2::theme_minimal() +
+    ggplot2::theme(axis.ticks.x.bottom = ggplot2::element_line(colour = "black"))
+  axes <- coord$render_axis_h(params, th)
+  expect_true("SketchPathGrob" %in% unlist(lapply(axes, grob_classes)))
+})
