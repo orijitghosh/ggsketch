@@ -143,3 +143,39 @@ test_that("sketch_stroke_grob with no points draws a null grob", {
   kids <- grid::makeContent(g)$children
   expect_true(length(kids) == 1L && inherits(kids[[1L]], "null"))
 })
+
+# ---- P0-9 & P1-7: non-finite coords, width alignment, negative width, 180-deg ----
+
+test_that("stroke_ribbon guards NA/Inf coordinates cleanly (P0-9)", {
+  r <- stroke_ribbon(c(0, NA, 2, Inf, 4), c(0, 1, 0, 1, 0), width = 0.2, cap = "butt")
+  expect_true(is.matrix(r) && nrow(r) > 0L && all(is.finite(r)))
+  expect_equal(ring_area(r), 4 * 0.2, tolerance = 1e-6)
+
+  empty <- stroke_ribbon(c(NA_real_, Inf), c(1, 2), width = 0.2)
+  expect_equal(nrow(empty), 0L)
+  expect_equal(colnames(empty), c("x", "y"))
+})
+
+test_that("stroke_ribbon aligns per-vertex width when dropping duplicate vertices (P1-7)", {
+  # Vertex 2 is a duplicate of vertex 1; vertex 3 must keep its width 0.6 (half = 0.3).
+  r <- stroke_ribbon(c(0, 0, 4), c(0, 0, 0), width = c(0.1, 0.9, 0.6), cap = "butt")
+  at_start <- r[abs(r[, "x"] - 0) < 1e-9, "y"]
+  at_end   <- r[abs(r[, "x"] - 4) < 1e-9, "y"]
+  expect_equal(max(abs(at_start)), 0.05, tolerance = 1e-9)
+  expect_equal(max(abs(at_end)),   0.30, tolerance = 1e-9)
+})
+
+test_that("stroke_ribbon clamps negative width to zero (P1-7)", {
+  r <- stroke_ribbon(c(0, 4), c(0, 0), width = -0.5, cap = "butt")
+  expect_equal(max(abs(r[, "y"])), 0, tolerance = 1e-12)
+})
+
+test_that("stroke_ribbon 180-degree reversal uses incoming normal without twisting (P1-7)", {
+  # Forward (0,0)->(2,0) has incoming left normal (0, +1); reversal (2,0)->(0,0) has (0, -1).
+  r <- stroke_ribbon(c(0, 2, 0), c(0, 0, 0), width = 0.2, cap = "butt")
+  # Right side forward is rows 1..3: vertices (0, -0.1), (2, -0.1), (0, +0.1).
+  # At the reversal vertex (row 2), y should stay on the incoming right side (-0.1),
+  # not flip to +0.1 and twist across the centreline.
+  expect_equal(unname(r[1L, "y"]), -0.1, tolerance = 1e-9)
+  expect_equal(unname(r[2L, "y"]), -0.1, tolerance = 1e-9)
+})

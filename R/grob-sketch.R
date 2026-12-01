@@ -30,6 +30,27 @@ stroke_gpar <- function(gp, n, each = 1L) {
   do.call(grid::gpar, parts)
 }
 
+# Multiply a colour's existing alpha channel by `factor` (in [0, 1]).
+# Preserves user-supplied transparency (e.g. `scales::alpha("tomato", 0.3)`
+# from ggplot2's `alpha` aesthetic) when layering translucent watercolour washes
+# and granulation specks. Returns NA_character_ when `col` is NA or the
+# effective alpha is <= 0.
+#' @noRd
+mul_alpha <- function(col, factor) {
+  if (length(col) == 0L || all(is.na(col))) return(NA_character_)
+  if (!is.numeric(factor) || length(factor) == 0L || all(!is.finite(factor))) {
+    return(rep(NA_character_, length(col)))
+  }
+  rgba <- grDevices::col2rgb(col, alpha = TRUE)
+  a    <- (rgba[4L, ] / 255) * factor
+  out  <- rep(NA_character_, length(col))
+  keep <- !is.na(col) & is.finite(a) & a > 0
+  if (any(keep)) {
+    out[keep] <- scales::alpha(col[keep], pmin(1, a[keep]))
+  }
+  out
+}
+
 # ---- sketch_path_grob -------------------------------------------------------
 
 #' Create a sketchy path grob
@@ -86,13 +107,18 @@ makeContent.SketchPathGrob <- function(x) {
   id <- x$id %||% rep(1L, length(xi))
   groups <- split(seq_along(xi), id)
 
-  children <- vector("list", length(groups) * x$n_passes)
+  children <- vector("list", length(groups) * max(1L, x$n_passes))
   ci <- 0L
 
   for (g in seq_along(groups)) {
     idx  <- groups[[g]]
     gx   <- xi[idx]
     gy   <- yi[idx]
+    fin  <- is.finite(gx) & is.finite(gy)
+    gx   <- gx[fin]
+    gy   <- gy[fin]
+    if (length(gx) == 0L || x$n_passes < 1L) next
+    gp_g <- index_gpar(x$gp, g)
 
     if (length(gx) < 2L) {
       # Single point - draw a tiny ellipse marker
@@ -100,7 +126,7 @@ makeContent.SketchPathGrob <- function(x) {
       children[[ci]] <- circleGrob(
         x = unit(gx, "inches"), y = unit(gy, "inches"),
         r = unit(0.005, "npc"),
-        gp = x$gp
+        gp = gp_g
       )
       next
     }
@@ -118,11 +144,12 @@ makeContent.SketchPathGrob <- function(x) {
       children[[ci]] <- polylineGrob(
         x  = unit(pass[, "x"], "inches"),
         y  = unit(pass[, "y"], "inches"),
-        gp = x$gp
+        gp = gp_g
       )
     }
   }
 
+  if (ci == 0L) return(setChildren(x, gList(nullGrob())))
   setChildren(x, do.call(gList, children[seq_len(ci)]))
 }
 
@@ -139,15 +166,20 @@ makeContent.SketchPathGrob <- function(x) {
 #' @return A single gap in inches.
 #' @noRd
 auto_hachure_gap <- function(x, y) {
+  if (!any(is.finite(x)) || !any(is.finite(y))) return(0.04)
   extent <- min(diff(range(x, finite = TRUE)), diff(range(y, finite = TRUE)))
   min(max(0.15 * extent, 0.04), 0.15)
 }
 
-#' Resolve a grob's `hachure_gap`: `NULL` picks `auto_hachure_gap()`, an
-#' explicit gap (inches) is kept, floored so a zero gap can't stall the filler.
+#' Resolve a grob's `hachure_gap`: `NULL` (or non-finite / `NA`) picks
+#' `auto_hachure_gap()`, an explicit gap (inches) is kept, floored so a zero
+#' gap can't stall the filler.
 #' @noRd
 resolve_hachure_gap <- function(gap, x, y) {
-  if (is.null(gap)) auto_hachure_gap(x, y) else max(gap, 1e-3)
+  if (is.null(gap) || !is.numeric(gap) || length(gap) != 1L || !is.finite(gap)) {
+    return(auto_hachure_gap(x, y))
+  }
+  max(as.double(gap), 1e-3)
 }
 
 #' Create a sketchy polygon grob with optional hachure fill
@@ -215,7 +247,7 @@ makeContent.SketchPolygonGrob <- function(x) {
   groups <- split(seq_along(xi), id)
 
   children   <- list()
-  wash_grain <- getOption("ggsketch.wash_grain", 0)   # paper-tooth coupling (C3)
+  wash_grain <- current_wash_grain()                   # paper-tooth coupling (C3)
   wash_polys <- list()                                # for wet-on-wet bleed (C2)
 
   # Drop non-finite vertices (Inf/NaN from unbounded data or bad transforms)
@@ -239,13 +271,15 @@ makeContent.SketchPolygonGrob <- function(x) {
     gx   <- shapes[[g]]$x
     gy   <- shapes[[g]]$y
     if (length(gx) == 0L) next
-    s_base <- seed_offset(x$seed, g * 37L)
+    s_base       <- seed_offset(x$seed, g * 37L)
+    fill_gp_g    <- index_gpar(x$fill_gp, g)
+    outline_gp_g <- index_gpar(x$outline_gp, g)
 
     # Roughened, closed outline. Computed first so the "solid" fill can reuse it
     # as the fill boundary (keeping the hand-drawn edge). Explicit seed offsets
     # mean the draw order does not change the RNG stream.
     passes <- NULL
-    if (length(gx) >= 2L) {
+    if (length(gx) >= 2L && x$n_passes >= 1L) {
       cx <- c(gx, gx[1L])
       cy <- c(gy, gy[1L])
       passes <- roughen_polyline(
@@ -266,33 +300,41 @@ makeContent.SketchPolygonGrob <- function(x) {
     # --- fill ---
     if (identical(x$fill_style, "watercolor")) {
       # Translucent stacked washes instead of stroked fill lines.
-      base_col <- index_gpar(x$fill_gp, g)$col
+      base_col <- fill_gp_g$col
+      gp_alpha <- fill_gp_g$alpha %||% 1
+      if (is.na(gp_alpha)) gp_alpha <- 1
       if (length(base_col) && !is.na(base_col)) {
-        wash <- watercolor_wash(
-          gx, gy,
-          granulation = 0.4,
-          grain = wash_grain,
-          seed = seed_offset(fill_base, 1000L)
-        )
-        layer_alpha <- 0.13
-        for (poly in wash$washes) {
-          children[[length(children) + 1L]] <- polygonGrob(
-            x  = unit(poly[, "x"], "inches"),
-            y  = unit(poly[, "y"], "inches"),
-            gp = gpar(fill = scales::alpha(base_col, layer_alpha), col = NA)
+        layer_col <- mul_alpha(base_col, 0.13 * gp_alpha)
+        gran_col  <- mul_alpha(base_col, 0.18 * gp_alpha)
+        if (!is.na(layer_col)) {
+          wash <- watercolor_wash(
+            gx, gy,
+            granulation = 0.4,
+            grain = wash_grain,
+            seed = seed_offset(fill_base, 1000L)
           )
+          for (poly in wash$washes) {
+            children[[length(children) + 1L]] <- polygonGrob(
+              x  = unit(poly[, "x"], "inches"),
+              y  = unit(poly[, "y"], "inches"),
+              gp = gpar(fill = layer_col, col = NA)
+            )
+          }
+          if (!is.null(wash$granules) && !is.na(gran_col)) {
+            gr <- wash$granules
+            children[[length(children) + 1L]] <- circleGrob(
+              x  = unit(gr$x, "inches"), y = unit(gr$y, "inches"),
+              r  = unit(gr$r, "inches"),
+              gp = gpar(fill = gran_col, col = NA)
+            )
+          }
+          # Record this region so overlapping washes can bleed into each other.
+          base_a <- (grDevices::col2rgb(base_col, alpha = TRUE)[4L, 1L] / 255) *
+            gp_alpha
+          wash_polys[[length(wash_polys) + 1L]] <-
+            list(x = gx, y = gy, col = base_col, seed = fill_base,
+                 alpha = base_a)
         }
-        if (!is.null(wash$granules)) {
-          gr <- wash$granules
-          children[[length(children) + 1L]] <- circleGrob(
-            x  = unit(gr$x, "inches"), y = unit(gr$y, "inches"),
-            r  = unit(gr$r, "inches"),
-            gp = gpar(fill = scales::alpha(base_col, 0.18), col = NA)
-          )
-        }
-        # Record this region so overlapping washes can bleed into each other.
-        wash_polys[[length(wash_polys) + 1L]] <-
-          list(x = gx, y = gy, col = base_col, seed = fill_base)
       }
     } else if (!is.null(x$fill_style) && x$fill_style != "solid") {
       fill_segs <- sketch_fill(
@@ -306,7 +348,7 @@ makeContent.SketchPolygonGrob <- function(x) {
         seed          = seed_offset(fill_base, 1000L)
       )
 
-      fill_gp_seg     <- x$fill_gp
+      fill_gp_seg     <- fill_gp_g
       fill_gp_seg$lwd <- x$fill_weight * ggplot2::.pt
 
       for (seg in fill_segs) {
@@ -316,27 +358,32 @@ makeContent.SketchPolygonGrob <- function(x) {
           gp = fill_gp_seg
         )
       }
-    } else if (identical(x$fill_style, "solid") && !is.null(passes)) {
+    } else if (identical(x$fill_style, "solid") && length(gx) >= 2L) {
       # Solid fill: paint the roughened boundary with the fill colour. Skipped
       # when there is no fill (col NA) so outline-only stays outline-only.
-      solid_col <- index_gpar(x$fill_gp, g)$col
+      solid_col <- fill_gp_g$col
       if (length(solid_col) && !is.na(solid_col)) {
-        fp <- passes[[1L]]
+        if (length(passes) > 0L) {
+          fp <- passes[[1L]]
+          fx <- fp[, "x"]; fy <- fp[, "y"]
+        } else {
+          fx <- gx; fy <- gy
+        }
         children[[length(children) + 1L]] <- polygonGrob(
-          x  = unit(fp[, "x"], "inches"),
-          y  = unit(fp[, "y"], "inches"),
+          x  = unit(fx, "inches"),
+          y  = unit(fy, "inches"),
           gp = gpar(fill = solid_col, col = NA)
         )
       }
     }
 
     # --- rough outline (n_passes) ---
-    if (!is.null(passes)) {
+    if (length(passes) > 0L) {
       for (pass in passes) {
         children[[length(children) + 1L]] <- polylineGrob(
           x  = unit(pass[, "x"], "inches"),
           y  = unit(pass[, "y"], "inches"),
-          gp = x$outline_gp
+          gp = outline_gp_g
         )
       }
     }
@@ -350,10 +397,12 @@ makeContent.SketchPolygonGrob <- function(x) {
         bl <- wash_bleed(a$x, a$y, b$x, b$y, a$col, b$col,
                          seed = seed_offset(a$seed, j * 131L))
         if (is.null(bl)) next
+        bleed_col <- mul_alpha(bl$fill, 0.12 * min(a$alpha, b$alpha))
+        if (is.na(bleed_col)) next
         children[[length(children) + 1L]] <- circleGrob(
           x  = unit(bl$x, "inches"), y = unit(bl$y, "inches"),
           r  = unit(bl$r, "inches"),
-          gp = gpar(fill = scales::alpha(bl$fill, 0.12), col = NA)
+          gp = gpar(fill = bleed_col, col = NA)
         )
       }
     }
@@ -436,16 +485,18 @@ makeContent.SketchEllipseGrob <- function(x) {
   rx     <- rep(rx, length.out = n)
   ry     <- rep(ry, length.out = n)
   rough_ <- rep(as.numeric(x$roughness), length.out = n)  # per-shape (mappable)
+  rough_[!is.finite(rough_)] <- 0
 
   children   <- list()
-  wash_grain <- getOption("ggsketch.wash_grain", 0)   # paper-tooth coupling (C3)
+  wash_grain <- current_wash_grain()                   # paper-tooth coupling (C3)
   do_water <- identical(x$fill_style, "watercolor")
   do_fill  <- !is.null(x$fill_style) && !identical(x$fill_style, "solid") &&
               !do_water
   do_solid <- identical(x$fill_style, "solid")
 
   # Every outline in one batch up front (also each solid fill's boundary).
-  keep    <- which(rx > 0 & ry > 0)
+  keep    <- which(is.finite(cx) & is.finite(cy) & is.finite(rx) & is.finite(ry) &
+                   rx > 0 & ry > 0)
   strokes <- rough_ellipses(
     cx[keep], cy[keep], rx[keep], ry[keep],
     roughness = pmax(rough_[keep], 0), n_passes = x$n_passes,
@@ -467,9 +518,11 @@ makeContent.SketchEllipseGrob <- function(x) {
     bound <- lapply(keep, function(i) {
       list(x = cx[i] + rx[i] * cos(th), y = cy[i] + ry[i] * sin(th))
     })
+    valid_gap <- !is.null(x$hachure_gap) && is.numeric(x$hachure_gap) &&
+                 length(x$hachure_gap) == 1L && is.finite(x$hachure_gap)
     gaps  <- vapply(seq_along(keep), function(j) {
       i <- keep[j]
-      if (is.null(x$hachure_gap)) auto_hachure_gap(bound[[j]]$x, bound[[j]]$y)
+      if (!valid_gap) auto_hachure_gap(bound[[j]]$x, bound[[j]]$y)
       else max(x$hachure_gap * 2 * min(rx[i], ry[i]), 1e-3)
     }, numeric(1L))
     gaps  <- govern_fill_gaps(lapply(bound, list), gaps, x$hachure_angle,
@@ -497,28 +550,33 @@ makeContent.SketchEllipseGrob <- function(x) {
     if (do_water) {
       # Translucent stacked washes on a clean ellipse boundary.
       base_col <- fill_gp_i$col
+      gp_alpha <- fill_gp_i$alpha %||% 1
+      if (is.na(gp_alpha)) gp_alpha <- 1
       if (length(base_col) && !is.na(base_col)) {
-        th <- seq(0, 2 * pi, length.out = 64L)
-        bx <- cx[i] + rx[i] * cos(th)
-        by <- cy[i] + ry[i] * sin(th)
-        wash <- watercolor_wash(
-          bx, by, granulation = 0.4, grain = wash_grain,
-          seed = seed_offset(fill_base, 1000L)
-        )
-        layer_alpha <- 0.13
-        for (poly in wash$washes) {
-          children[[length(children) + 1L]] <- polygonGrob(
-            x  = unit(poly[, "x"], "inches"), y = unit(poly[, "y"], "inches"),
-            gp = gpar(fill = scales::alpha(base_col, layer_alpha), col = NA)
+        layer_col <- mul_alpha(base_col, 0.13 * gp_alpha)
+        gran_col  <- mul_alpha(base_col, 0.18 * gp_alpha)
+        if (!is.na(layer_col)) {
+          th <- seq(0, 2 * pi, length.out = 64L)
+          bx <- cx[i] + rx[i] * cos(th)
+          by <- cy[i] + ry[i] * sin(th)
+          wash <- watercolor_wash(
+            bx, by, granulation = 0.4, grain = wash_grain,
+            seed = seed_offset(fill_base, 1000L)
           )
-        }
-        if (!is.null(wash$granules)) {
-          gr <- wash$granules
-          children[[length(children) + 1L]] <- circleGrob(
-            x  = unit(gr$x, "inches"), y = unit(gr$y, "inches"),
-            r  = unit(gr$r, "inches"),
-            gp = gpar(fill = scales::alpha(base_col, 0.18), col = NA)
-          )
+          for (poly in wash$washes) {
+            children[[length(children) + 1L]] <- polygonGrob(
+              x  = unit(poly[, "x"], "inches"), y = unit(poly[, "y"], "inches"),
+              gp = gpar(fill = layer_col, col = NA)
+            )
+          }
+          if (!is.null(wash$granules) && !is.na(gran_col)) {
+            gr <- wash$granules
+            children[[length(children) + 1L]] <- circleGrob(
+              x  = unit(gr$x, "inches"), y = unit(gr$y, "inches"),
+              r  = unit(gr$r, "inches"),
+              gp = gpar(fill = gran_col, col = NA)
+            )
+          }
         }
       }
     } else if (do_fill) {
@@ -545,10 +603,17 @@ makeContent.SketchEllipseGrob <- function(x) {
     } else if (do_solid) {
       # paint the roughened boundary with the fill colour (skip when fill is NA)
       solid_col <- fill_gp_i$col
-      if (length(solid_col) && !is.na(solid_col) && length(ix)) {
-        fp <- ix[strokes$id[ix] == strokes$id[ix[1L]]]
+      if (length(solid_col) && !is.na(solid_col)) {
+        if (length(ix)) {
+          fp <- ix[strokes$id[ix] == strokes$id[ix[1L]]]
+          fx <- strokes$x[fp]; fy <- strokes$y[fp]
+        } else {
+          th <- seq(0, 2 * pi, length.out = 65L)[-65L]
+          fx <- cx[i] + rx[i] * cos(th)
+          fy <- cy[i] + ry[i] * sin(th)
+        }
         children[[length(children) + 1L]] <- polygonGrob(
-          x = unit(strokes$x[fp], "inches"), y = unit(strokes$y[fp], "inches"),
+          x = unit(fx, "inches"), y = unit(fy, "inches"),
           gp = gpar(fill = solid_col, col = NA)
         )
       }
@@ -644,9 +709,17 @@ makeContent.SketchWedgeGrob <- function(x) {
               as.numeric(convertHeight(unit(1, "npc"), "inches")))
   r_in  <- x$r  * base
   r0_in <- x$r0 * base
+  if (length(cxi) != 1L || length(cyi) != 1L || !is.finite(cxi) ||
+      !is.finite(cyi) || !is.finite(r_in) || !is.finite(r0_in) ||
+      r_in <= 0 || r0_in < 0 || r0_in >= r_in) {
+    return(setChildren(x, gList(nullGrob())))
+  }
 
-  do_solid <- is.null(x$fill_style) || identical(x$fill_style, "solid")
-  children <- list()
+  do_water   <- identical(x$fill_style, "watercolor")
+  do_solid   <- !do_water && (is.null(x$fill_style) ||
+                              identical(x$fill_style, "solid"))
+  wash_grain <- current_wash_grain()
+  children   <- list()
 
   # Every slice's boundary up front, so the stroke governor can thin the whole
   # grob's fill evenly.
@@ -657,9 +730,11 @@ makeContent.SketchWedgeGrob <- function(x) {
     slices[[i]] <- list(x = cxi + sect$x, y = cyi + sect$y)
   }
   gaps <- rep(1, n_slice)
-  if (!do_solid && length(drawn)) {
+  if (!do_solid && !do_water && length(drawn)) {
+    valid_gap <- !is.null(x$hachure_gap) && is.numeric(x$hachure_gap) &&
+                 length(x$hachure_gap) == 1L && is.finite(x$hachure_gap)
     gaps[drawn] <- vapply(slices[drawn], function(s) {
-      if (is.null(x$hachure_gap)) auto_hachure_gap(s$x, s$y)
+      if (!valid_gap) auto_hachure_gap(s$x, s$y)
       else max(x$hachure_gap * base, 1e-3)
     }, numeric(1L))
     gaps[drawn] <- govern_fill_gaps(lapply(slices[drawn], list), gaps[drawn],
@@ -673,32 +748,104 @@ makeContent.SketchWedgeGrob <- function(x) {
     s_base       <- seed_offset(x$seed, i * 71L)
     outline_gp_i <- index_gpar(x$outline_gp, i)
     fill_gp_i    <- index_gpar(x$fill_gp, i)
+    fill_base    <- if (is.null(x$fill_seed)) s_base
+                    else seed_offset(resolve_seed(x$fill_seed), i * 71L)
 
     # Roughened, closed boundary (computed first so "solid" can reuse it).
     cxv    <- c(gx, gx[1L])
     cyv    <- c(gy, gy[1L])
-    passes <- roughen_polyline(
-      cxv, cyv,
-      roughness = max(x$roughness, 0), bowing = x$bowing,
-      n_passes  = x$n_passes, seed = seed_offset(s_base, 2000L)
-    )
+    passes <- if (x$n_passes >= 1L) {
+      roughen_polyline(
+        cxv, cyv,
+        roughness = max(x$roughness, 0), bowing = x$bowing,
+        n_passes  = x$n_passes, seed = seed_offset(s_base, 2000L)
+      )
+    } else {
+      list()
+    }
 
     # --- fill ---
-    if (do_solid) {
+    if (do_water) {
+      base_col <- fill_gp_i$col
+      gp_alpha <- fill_gp_i$alpha %||% 1
+      if (is.na(gp_alpha)) gp_alpha <- 1
+      if (length(base_col) && !is.na(base_col)) {
+        layer_col <- mul_alpha(base_col, 0.13 * gp_alpha)
+        gran_col  <- mul_alpha(base_col, 0.18 * gp_alpha)
+        if (!is.na(layer_col)) {
+          if (r0_in > 0) {
+            if (abs(x$end[i] - x$start[i]) >= 2 * pi - 1e-6) {
+              th <- seq(0, 2 * pi, length.out = 65L)[-65L]
+              donut_rings <- list(
+                list(x = cxi + r_in * cos(th),  y = cyi + r_in * sin(th)),
+                list(x = cxi + r0_in * cos(th), y = cyi + r0_in * sin(th))
+              )
+            } else {
+              donut_rings <- list(list(x = gx, y = gy))
+            }
+            wash <- watercolor_wash_multi(
+              donut_rings, granulation = 0.4, grain = wash_grain,
+              seed = seed_offset(fill_base, 1000L)
+            )
+            for (layer in wash$washes) {
+              fx <- unlist(lapply(layer, function(m) m[, "x"]))
+              fy <- unlist(lapply(layer, function(m) m[, "y"]))
+              id <- rep(seq_along(layer), vapply(layer, nrow, integer(1L)))
+              children[[length(children) + 1L]] <- pathGrob(
+                x = unit(fx, "inches"), y = unit(fy, "inches"), id = id,
+                rule = "evenodd",
+                gp = gpar(fill = layer_col, col = NA)
+              )
+            }
+            if (!is.null(wash$granules) && !is.na(gran_col)) {
+              gr <- wash$granules
+              children[[length(children) + 1L]] <- circleGrob(
+                x = unit(gr$x, "inches"), y = unit(gr$y, "inches"),
+                r = unit(gr$r, "inches"),
+                gp = gpar(fill = gran_col, col = NA)
+              )
+            }
+          } else {
+            wash <- watercolor_wash(
+              gx, gy, granulation = 0.4, grain = wash_grain,
+              seed = seed_offset(fill_base, 1000L)
+            )
+            for (poly in wash$washes) {
+              children[[length(children) + 1L]] <- polygonGrob(
+                x  = unit(poly[, "x"], "inches"),
+                y  = unit(poly[, "y"], "inches"),
+                gp = gpar(fill = layer_col, col = NA)
+              )
+            }
+            if (!is.null(wash$granules) && !is.na(gran_col)) {
+              gr <- wash$granules
+              children[[length(children) + 1L]] <- circleGrob(
+                x = unit(gr$x, "inches"), y = unit(gr$y, "inches"),
+                r = unit(gr$r, "inches"),
+                gp = gpar(fill = gran_col, col = NA)
+              )
+            }
+          }
+        }
+      }
+    } else if (do_solid) {
       solid_col <- fill_gp_i$col
       if (length(solid_col) && !is.na(solid_col)) {
-        fp <- passes[[1L]]
+        if (length(passes) > 0L) {
+          fp <- passes[[1L]]
+          fx <- fp[, "x"]; fy <- fp[, "y"]
+        } else {
+          fx <- gx; fy <- gy
+        }
         children[[length(children) + 1L]] <- polygonGrob(
-          x  = unit(fp[, "x"], "inches"),
-          y  = unit(fp[, "y"], "inches"),
+          x  = unit(fx, "inches"),
+          y  = unit(fy, "inches"),
           gp = gpar(fill = solid_col, col = NA)
         )
       }
     } else {
       fill_rough <- if (is.null(x$fill_roughness)) max(x$roughness, 0) * 0.5
                     else rep_len(x$fill_roughness, n_slice)[i]
-      fill_base  <- if (is.null(x$fill_seed)) s_base
-                    else seed_offset(resolve_seed(x$fill_seed), i * 71L)
       segs <- sketch_fill(
         gx, gy,
         fill_style    = x$fill_style,
@@ -745,20 +892,23 @@ arrowhead_grobs <- function(tipx, tipy, angle, head_len, half_angle, style,
   out <- list()
   rough <- max(roughness, 0) * 0.6
 
-  for (s in ah$strokes) {
+  for (k in seq_along(ah$strokes)) {
+    s <- ah$strokes[[k]]
+    if (n_passes < 1L) next
     for (pass in roughen_polyline(s[, "x"], s[, "y"], roughness = rough,
                                   bowing = 0, n_passes = n_passes,
-                                  seed = seed_offset(seed, 200L))) {
+                                  seed = seed_offset(seed, 200L + (k - 1L) * 17L))) {
       out[[length(out) + 1L]] <- polylineGrob(
         x = unit(pass[, "x"], "inches"), y = unit(pass[, "y"], "inches"),
         gp = gp
       )
     }
   }
-  for (p in ah$polygons) {
+  for (k in seq_along(ah$polygons)) {
+    p <- ah$polygons[[k]]
     rp <- roughen_polyline(c(p[, "x"], p[1L, "x"]), c(p[, "y"], p[1L, "y"]),
                            roughness = rough, bowing = 0, n_passes = 1L,
-                           seed = seed_offset(seed, 200L))[[1L]]
+                           seed = seed_offset(seed, 200L + (k - 1L) * 17L))[[1L]]
     out[[length(out) + 1L]] <- polygonGrob(
       x = unit(rp[, "x"], "inches"), y = unit(rp[, "y"], "inches"),
       gp = gpar(fill = gp$col, col = gp$col, lwd = gp$lwd %||% 1)
@@ -861,6 +1011,7 @@ makeContent.SketchArrowGrob <- function(x) {
   children <- list()
 
   for (i in seq_len(n_arr)) {
+    if (!all(is.finite(c(x0i[i], y0i[i], cxi[i], cyi[i], x1i[i], y1i[i])))) next
     s_base <- seed_offset(x$seed, i * 53L)
     gp_i   <- index_gpar(x$gp, i)
 
@@ -869,11 +1020,15 @@ makeContent.SketchArrowGrob <- function(x) {
     bx <- (1 - t)^2 * x0i[i] + 2 * (1 - t) * t * cxi[i] + t^2 * x1i[i]
     by <- (1 - t)^2 * y0i[i] + 2 * (1 - t) * t * cyi[i] + t^2 * y1i[i]
 
-    shaft <- roughen_polyline(
-      bx, by,
-      roughness = max(x$roughness, 0), bowing = x$bowing,
-      n_passes  = x$n_passes, seed = seed_offset(s_base, 100L)
-    )
+    shaft <- if (x$n_passes >= 1L) {
+      roughen_polyline(
+        bx, by,
+        roughness = max(x$roughness, 0), bowing = x$bowing,
+        n_passes  = x$n_passes, seed = seed_offset(s_base, 100L)
+      )
+    } else {
+      list()
+    }
     for (pass in shaft) {
       children[[length(children) + 1L]] <- polylineGrob(
         x = unit(pass[, "x"], "inches"), y = unit(pass[, "y"], "inches"),
@@ -975,67 +1130,100 @@ sketch_callout_grob <- function(x, y, xend, yend, label,
 #' @export
 makeContent.SketchCalloutGrob <- function(x) {
   local_tremor(x$tremor)
-  xi <- as.numeric(convertX(unit(x$x, "npc"), "inches"))
-  yi <- as.numeric(convertY(unit(x$y, "npc"), "inches"))
+  if (length(x$x) == 0L || length(x$y) == 0L) {
+    return(setChildren(x, gList(nullGrob())))
+  }
+  xi <- as.numeric(convertX(unit(x$x[1L], "npc"), "inches"))
+  yi <- as.numeric(convertY(unit(x$y[1L], "npc"), "inches"))
+  if (!is.finite(xi) || !is.finite(yi)) {
+    return(setChildren(x, gList(nullGrob())))
+  }
+
+  pad <- x$padding
+  if (!is.numeric(pad) || length(pad) != 1L || !is.finite(pad) || pad < 0) {
+    pad <- 0.06
+  }
+  cr <- x$corner_radius
+  if (!is.numeric(cr) || length(cr) != 1L || !is.finite(cr) || cr < 0) {
+    cr <- 0.3
+  }
 
   # Box sized to the label (device-space metrics).
   tg <- grid::textGrob(as.character(x$label), gp = x$text_gp)
   tw <- as.numeric(convertWidth(grid::grobWidth(tg), "inches"))
   th <- as.numeric(convertHeight(grid::grobHeight(tg), "inches"))
-  hw <- tw / 2 + x$padding
-  hh <- th / 2 + x$padding
+  hw <- tw / 2 + pad
+  hh <- th / 2 + pad
 
   rr <- rounded_rect_xy(xi - hw, xi + hw, yi - hh, yi + hh,
-                        rx = x$corner_radius * hw, ry = x$corner_radius * hh)
-  passes <- roughen_polyline(
-    c(rr$x, rr$x[1L]), c(rr$y, rr$y[1L]),
-    roughness = max(x$roughness, 0), bowing = x$bowing,
-    n_passes  = x$n_passes, seed = seed_offset(x$seed, 2000L)
-  )
+                        rx = cr * hw, ry = cr * hh)
+  passes <- if (x$n_passes >= 1L) {
+    roughen_polyline(
+      c(rr$x, rr$x[1L]), c(rr$y, rr$y[1L]),
+      roughness = max(x$roughness, 0), bowing = x$bowing,
+      n_passes  = x$n_passes, seed = seed_offset(x$seed, 2000L)
+    )
+  } else {
+    list()
+  }
 
   children <- list()
 
   # --- leader arrow (drawn first, so the box sits on top of its start) ---
-  if (length(x$xend) && is.finite(x$xend) && is.finite(x$yend)) {
-    xe <- as.numeric(convertX(unit(x$xend, "npc"), "inches"))
-    ye <- as.numeric(convertY(unit(x$yend, "npc"), "inches"))
-    ang <- atan2(ye - yi, xe - xi)
-    # Exit point on the box edge toward the target.
-    sc <- min(hw / max(abs(cos(ang)), 1e-6), hh / max(abs(sin(ang)), 1e-6))
-    sx <- xi + cos(ang) * sc
-    sy <- yi + sin(ang) * sc
+  if (length(x$xend) && length(x$yend) &&
+      is.finite(x$xend[1L]) && is.finite(x$yend[1L])) {
+    xe <- as.numeric(convertX(unit(x$xend[1L], "npc"), "inches"))
+    ye <- as.numeric(convertY(unit(x$yend[1L], "npc"), "inches"))
+    # Skip the leader/arrowhead when the target lies inside the label box.
+    if (is.finite(xe) && is.finite(ye) &&
+        (abs(xe - xi) > hw || abs(ye - yi) > hh)) {
+      ang <- atan2(ye - yi, xe - xi)
+      # Exit point on the box edge toward the target.
+      sc <- min(hw / max(abs(cos(ang)), 1e-6), hh / max(abs(sin(ang)), 1e-6))
+      sx <- xi + cos(ang) * sc
+      sy <- yi + sin(ang) * sc
 
-    if (sqrt((xe - sx)^2 + (ye - sy)^2) > 1e-3) {
-      lp <- leader_path(sx, sy, xe, ye, style = x$leader %||% "straight",
-                        curvature = x$curvature %||% 0.3)
-      shaft <- roughen_polyline(
-        lp$x, lp$y,
-        roughness = max(x$roughness, 0), bowing = x$bowing,
-        n_passes  = x$n_passes, seed = seed_offset(x$seed, 100L)
-      )
-      for (pass in shaft) {
-        children[[length(children) + 1L]] <- polylineGrob(
-          x = unit(pass[, "x"], "inches"), y = unit(pass[, "y"], "inches"),
-          gp = x$arrow_gp
-        )
+      if (sqrt((xe - sx)^2 + (ye - sy)^2) > 1e-3) {
+        lp <- leader_path(sx, sy, xe, ye, style = x$leader %||% "straight",
+                          curvature = x$curvature %||% 0.3)
+        shaft <- if (x$n_passes >= 1L) {
+          roughen_polyline(
+            lp$x, lp$y,
+            roughness = max(x$roughness, 0), bowing = x$bowing,
+            n_passes  = x$n_passes, seed = seed_offset(x$seed, 100L)
+          )
+        } else {
+          list()
+        }
+        for (pass in shaft) {
+          children[[length(children) + 1L]] <- polylineGrob(
+            x = unit(pass[, "x"], "inches"), y = unit(pass[, "y"], "inches"),
+            gp = x$arrow_gp
+          )
+        }
+        spd   <- x$arrow_angle * pi / 180
+        hl    <- x$arrow_length %||%
+          max(0.07, min(0.18, sqrt((xe - sx)^2 + (ye - sy)^2) * 0.22))
+        style <- resolve_arrow_head(x$arrow_head, "open")
+        children <- c(children, arrowhead_grobs(
+          xe, ye, lp$angle, hl, spd, style, x$roughness, x$n_passes,
+          seed_offset(x$seed, 200L), x$arrow_gp
+        ))
       }
-      spd   <- x$arrow_angle * pi / 180
-      hl    <- x$arrow_length %||%
-        max(0.07, min(0.18, sqrt((xe - sx)^2 + (ye - sy)^2) * 0.22))
-      style <- resolve_arrow_head(x$arrow_head, "open")
-      children <- c(children, arrowhead_grobs(
-        xe, ye, lp$angle, hl, spd, style, x$roughness, x$n_passes,
-        seed_offset(x$seed, 200L), x$arrow_gp
-      ))
     }
   }
 
   # --- box fill ---
   box_fill <- x$box_gp$fill
   if (length(box_fill) && !is.na(box_fill)) {
-    fp <- passes[[1L]]
+    if (length(passes) > 0L) {
+      fp <- passes[[1L]]
+      fx <- fp[, "x"]; fy <- fp[, "y"]
+    } else {
+      fx <- rr$x; fy <- rr$y
+    }
     children[[length(children) + 1L]] <- polygonGrob(
-      x = unit(fp[, "x"], "inches"), y = unit(fp[, "y"], "inches"),
+      x = unit(fx, "inches"), y = unit(fy, "inches"),
       gp = gpar(fill = box_fill, col = NA)
     )
   }
@@ -1118,9 +1306,28 @@ sketch_note_grob <- function(x, y, label,
 #' @export
 makeContent.SketchNoteGrob <- function(x) {
   local_tremor(x$tremor)
+  if (length(x$x) != 1L || length(x$y) != 1L) {
+    return(setChildren(x, gList()))
+  }
   xi <- as.numeric(convertX(unit(x$x, "npc"), "inches"))
   yi <- as.numeric(convertY(unit(x$y, "npc"), "inches"))
   if (!is.finite(xi) || !is.finite(yi)) return(setChildren(x, gList()))
+
+  if (!is.numeric(x$padding) || length(x$padding) != 1L ||
+      !is.finite(x$padding) || x$padding < 0) {
+    return(setChildren(x, gList()))
+  }
+  if (!is.numeric(x$angle) || length(x$angle) != 1L || !is.finite(x$angle)) {
+    return(setChildren(x, gList()))
+  }
+  if (!is.null(x$width) && (!is.numeric(x$width) || length(x$width) != 1L ||
+                            !is.finite(x$width) || x$width <= 0)) {
+    return(setChildren(x, gList()))
+  }
+  if (!is.null(x$height) && (!is.numeric(x$height) || length(x$height) != 1L ||
+                             !is.finite(x$height) || x$height <= 0)) {
+    return(setChildren(x, gList()))
+  }
 
   tg <- grid::textGrob(as.character(x$label), gp = x$text_gp)
   tw <- as.numeric(convertWidth(grid::grobWidth(tg), "inches"))
@@ -1141,16 +1348,25 @@ makeContent.SketchNoteGrob <- function(x) {
   }
 
   corners <- note_corners_xy(xi, yi, w, h, angle)
-  passes <- roughen_polyline(
-    c(corners$x, corners$x[1L]), c(corners$y, corners$y[1L]),
-    roughness = max(x$roughness, 0), bowing = x$bowing,
-    n_passes  = x$n_passes, seed = seed_offset(x$seed, 3000L)
-  )
+  passes <- if (x$n_passes >= 1L) {
+    roughen_polyline(
+      c(corners$x, corners$x[1L]), c(corners$y, corners$y[1L]),
+      roughness = max(x$roughness, 0), bowing = x$bowing,
+      n_passes  = x$n_passes, seed = seed_offset(x$seed, 3000L)
+    )
+  } else {
+    list()
+  }
   paper <- x$note_gp$fill
   if (length(paper) && !is.na(paper)) {
+    if (length(passes) > 0L) {
+      fx <- passes[[1L]][, "x"]; fy <- passes[[1L]][, "y"]
+    } else {
+      fx <- corners$x; fy <- corners$y
+    }
     children[[length(children) + 1L]] <- polygonGrob(
-      x = unit(passes[[1L]][, "x"], "inches"),
-      y = unit(passes[[1L]][, "y"], "inches"),
+      x = unit(fx, "inches"),
+      y = unit(fy, "inches"),
       gp = gpar(fill = paper, col = NA)
     )
   }
@@ -1233,8 +1449,14 @@ sketch_tape_grob <- function(x, y, xend, yend,
 #' @method makeContent SketchTapeGrob
 #' @export
 makeContent.SketchTapeGrob <- function(x) {
+  if (length(x$x) != 1L || length(x$y) != 1L ||
+      length(x$xend) != 1L || length(x$yend) != 1L ||
+      !is.numeric(x$width) || length(x$width) != 1L || !is.finite(x$width)) {
+    return(setChildren(x, gList()))
+  }
   xi <- as.numeric(convertX(unit(c(x$x, x$xend), "npc"), "inches"))
   yi <- as.numeric(convertY(unit(c(x$y, x$yend), "npc"), "inches"))
+  if (!all(is.finite(c(xi, yi)))) return(setChildren(x, gList()))
   xy <- torn_strip_xy(xi[1L], yi[1L], xi[2L], yi[2L], width = x$width,
                       seed = x$seed)
   if (is.null(xy)) return(setChildren(x, gList()))
@@ -1313,10 +1535,12 @@ makeContent.SketchBandGrob <- function(x) {
     return(setChildren(x, gList(nullGrob())))
   }
 
-  # Convert every ring to inches; drop degenerate rings.
+  # Convert every ring to inches; drop non-finite vertices and degenerate rings.
   rings_in <- lapply(rings, function(r) {
-    list(x = as.numeric(convertX(unit(r$x, "npc"), "inches")),
-         y = as.numeric(convertY(unit(r$y, "npc"), "inches")))
+    rx <- as.numeric(convertX(unit(r$x, "npc"), "inches"))
+    ry <- as.numeric(convertY(unit(r$y, "npc"), "inches"))
+    fin <- is.finite(rx) & is.finite(ry)
+    list(x = rx[fin], y = ry[fin])
   })
   rings_in <- rings_in[vapply(rings_in, function(r) length(r$x) >= 3L,
                               logical(1L))]
@@ -1325,14 +1549,18 @@ makeContent.SketchBandGrob <- function(x) {
   }
 
   # Roughen each ring once (closed). The first pass doubles as the fill boundary.
-  passes_by_ring <- lapply(seq_along(rings_in), function(k) {
-    r <- rings_in[[k]]
-    roughen_polyline(
-      c(r$x, r$x[1L]), c(r$y, r$y[1L]),
-      roughness = max(x$roughness, 0), bowing = x$bowing,
-      n_passes  = x$n_passes, seed = seed_offset(x$seed, k * 37L + 2000L)
-    )
-  })
+  passes_by_ring <- if (x$n_passes >= 1L) {
+    lapply(seq_along(rings_in), function(k) {
+      r <- rings_in[[k]]
+      roughen_polyline(
+        c(r$x, r$x[1L]), c(r$y, r$y[1L]),
+        roughness = max(x$roughness, 0), bowing = x$bowing,
+        n_passes  = x$n_passes, seed = seed_offset(x$seed, k * 37L + 2000L)
+      )
+    })
+  } else {
+    list()
+  }
 
   children <- list()
   do_water <- identical(x$fill_style, "watercolor")
@@ -1345,35 +1573,46 @@ makeContent.SketchBandGrob <- function(x) {
   if (has_fill && do_water) {
     # Hole-aware translucent washes: each layer is every ring, painted as one
     # even-odd path so holes stay empty.
-    wash <- watercolor_wash_multi(
-      rings_in, granulation = 0.4, grain = getOption("ggsketch.wash_grain", 0),
-      seed = seed_offset(fill_base, 1000L)
-    )
-    layer_alpha <- 0.13
-    for (layer in wash$washes) {
-      fx <- unlist(lapply(layer, function(m) m[, "x"]))
-      fy <- unlist(lapply(layer, function(m) m[, "y"]))
-      id <- rep(seq_along(layer), vapply(layer, nrow, integer(1L)))
-      children[[length(children) + 1L]] <- pathGrob(
-        x = unit(fx, "inches"), y = unit(fy, "inches"), id = id,
-        rule = "evenodd",
-        gp = gpar(fill = scales::alpha(x$fill_col, layer_alpha), col = NA)
+    layer_col <- mul_alpha(x$fill_col, 0.13)
+    gran_col  <- mul_alpha(x$fill_col, 0.18)
+    if (!is.na(layer_col)) {
+      wash <- watercolor_wash_multi(
+        rings_in, granulation = 0.4, grain = current_wash_grain(),
+        seed = seed_offset(fill_base, 1000L)
       )
-    }
-    if (!is.null(wash$granules)) {
-      gr <- wash$granules
-      children[[length(children) + 1L]] <- circleGrob(
-        x  = unit(gr$x, "inches"), y = unit(gr$y, "inches"),
-        r  = unit(gr$r, "inches"),
-        gp = gpar(fill = scales::alpha(x$fill_col, 0.18), col = NA)
-      )
+      for (layer in wash$washes) {
+        fx <- unlist(lapply(layer, function(m) m[, "x"]))
+        fy <- unlist(lapply(layer, function(m) m[, "y"]))
+        id <- rep(seq_along(layer), vapply(layer, nrow, integer(1L)))
+        children[[length(children) + 1L]] <- pathGrob(
+          x = unit(fx, "inches"), y = unit(fy, "inches"), id = id,
+          rule = "evenodd",
+          gp = gpar(fill = layer_col, col = NA)
+        )
+      }
+      if (!is.null(wash$granules) && !is.na(gran_col)) {
+        gr <- wash$granules
+        children[[length(children) + 1L]] <- circleGrob(
+          x  = unit(gr$x, "inches"), y = unit(gr$y, "inches"),
+          r  = unit(gr$r, "inches"),
+          gp = gpar(fill = gran_col, col = NA)
+        )
+      }
     }
   } else if (has_fill && do_solid) {
     # Even-odd polygon fill across all (roughened) rings keeps holes empty.
-    fx <- unlist(lapply(passes_by_ring, function(p) p[[1L]][, "x"]))
-    fy <- unlist(lapply(passes_by_ring, function(p) p[[1L]][, "y"]))
-    id <- rep(seq_along(passes_by_ring),
-              vapply(passes_by_ring, function(p) nrow(p[[1L]]), integer(1L)))
+    if (length(passes_by_ring) > 0L &&
+        all(vapply(passes_by_ring, length, integer(1L)) > 0L)) {
+      fx <- unlist(lapply(passes_by_ring, function(p) p[[1L]][, "x"]))
+      fy <- unlist(lapply(passes_by_ring, function(p) p[[1L]][, "y"]))
+      id <- rep(seq_along(passes_by_ring),
+                vapply(passes_by_ring, function(p) nrow(p[[1L]]), integer(1L)))
+    } else {
+      fx <- unlist(lapply(rings_in, `[[`, "x"))
+      fy <- unlist(lapply(rings_in, `[[`, "y"))
+      id <- rep(seq_along(rings_in),
+                vapply(rings_in, function(r) length(r$x), integer(1L)))
+    }
     children[[length(children) + 1L]] <- pathGrob(
       x = unit(fx, "inches"), y = unit(fy, "inches"), id = id,
       rule = "evenodd", gp = gpar(fill = x$fill_col, col = NA)
@@ -1491,8 +1730,10 @@ makeContent.SketchEngraveGrob <- function(x) {
 
   # Rings npc -> inches.
   rings_in <- lapply(rings, function(r) {
-    list(x = as.numeric(convertX(unit(r$x, "npc"), "inches")),
-         y = as.numeric(convertY(unit(r$y, "npc"), "inches")))
+    rx <- as.numeric(convertX(unit(r$x, "npc"), "inches"))
+    ry <- as.numeric(convertY(unit(r$y, "npc"), "inches"))
+    fin <- is.finite(rx) & is.finite(ry)
+    list(x = rx[fin], y = ry[fin])
   })
   rings_in <- rings_in[vapply(rings_in, function(r) length(r$x) >= 3L,
                               logical(1L))]
@@ -1601,30 +1842,48 @@ makeContent.SketchDotplotGrob <- function(x) {
     return(setChildren(x, gList(nullGrob())))
   }
 
-  cxi    <- as.numeric(convertX(unit(x$x, "npc"), "inches"))
-  dia_in <- as.numeric(convertWidth(unit(x$dia, "npc"), "inches"))
+  cxi     <- as.numeric(convertX(unit(x$x, "npc"), "inches"))
+  dia_in  <- as.numeric(convertWidth(unit(x$dia, "npc"), "inches"))
   base_in <- as.numeric(convertY(unit(x$baseline, "npc"), "inches"))
-  r       <- dia_in / 2
+  if (length(dia_in) != 1L || !is.finite(dia_in) || dia_in <= 0 ||
+      length(base_in) != 1L || !is.finite(base_in) ||
+      !is.numeric(x$stackratio) || length(x$stackratio) != 1L ||
+      !is.finite(x$stackratio)) {
+    return(setChildren(x, gList(nullGrob())))
+  }
+  r <- dia_in / 2
 
   children <- list()
   for (i in seq_along(cxi)) {
-    if (r <= 0) next
+    if (!is.finite(cxi[i]) || i > length(x$stackpos) ||
+        !is.finite(x$stackpos[i])) next
     cy <- base_in + (x$stackpos[i] - 0.5) * dia_in * x$stackratio
     s_i <- seed_offset(x$seed, i * 53L)
     outline_gp_i <- index_gpar(x$outline_gp, i)
     fill_gp_i    <- index_gpar(x$fill_gp, i)
 
-    passes <- rough_ellipse(
-      cx = cxi[i], cy = cy, rx = r, ry = r,
-      roughness = max(x$roughness, 0), n_passes = x$n_passes,
-      seed = seed_offset(s_i, 2000L)
-    )
+    passes <- if (x$n_passes >= 1L) {
+      rough_ellipse(
+        cx = cxi[i], cy = cy, rx = r, ry = r,
+        roughness = max(x$roughness, 0), n_passes = x$n_passes,
+        seed = seed_offset(s_i, 2000L)
+      )
+    } else {
+      list()
+    }
 
     solid_col <- fill_gp_i$col
     if (length(solid_col) && !is.na(solid_col)) {
-      fp <- passes[[1L]]
+      if (length(passes) > 0L) {
+        fp <- passes[[1L]]
+        fx <- fp[, "x"]; fy <- fp[, "y"]
+      } else {
+        th <- seq(0, 2 * pi, length.out = 33L)[-33L]
+        fx <- cxi[i] + r * cos(th)
+        fy <- cy + r * sin(th)
+      }
       children[[length(children) + 1L]] <- polygonGrob(
-        x = unit(fp[, "x"], "inches"), y = unit(fp[, "y"], "inches"),
+        x = unit(fx, "inches"), y = unit(fy, "inches"),
         gp = gpar(fill = solid_col, col = NA)
       )
     }

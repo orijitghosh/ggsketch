@@ -51,19 +51,19 @@ ring_area <- function(x, y) {
 #' stipple's 3000 samples). Summing each ring's span counts every crossing of
 #' a hole or a separate piece.
 #' @param rings A list of rings, each `list(x, y)` in inches, filled together.
-#' @param multi Whether the rings go to [sketch_fill_multi()], which hatches
-#'   every style it doesn't draw itself.
+#' @param multi Whether the rings go to [sketch_fill_multi()] (kept for caller
+#'   clarity; all stroked fill styles are supported natively in multi-ring mode).
 #' @return `c(lin, quad, cap)`.
 #' @noRd
 fill_load <- function(rings, gap, angle, style, multi = FALSE) {
+  if (!is.numeric(gap) || length(gap) != 1L || !is.finite(gap) || gap <= 0) {
+    return(c(0, 0, Inf))
+  }
   lines <- function(a) {
     sum(vapply(rings, function(r) span_across(r$x, r$y, a), numeric(1L))) / gap
   }
   area <- function() {
     sum(vapply(rings, function(r) ring_area(r$x, r$y), numeric(1L))) / gap^2
-  }
-  if (multi && !style %in% c("solid", "cross_hatch", "stipple", "pencil_shade")) {
-    style <- "hachure"
   }
   switch(style,
     hachure      = ,
@@ -92,7 +92,7 @@ gap_factor <- function(loads, cap) {
     sum(loads[1L, ] / k) + sum(pmin(loads[2L, ] / k^2, loads[3L, ]))
   }
   total <- strokes(1)
-  if (!(total > cap)) return(1)
+  if (!is.finite(total) || !(total > cap)) return(1)
   lo <- 1
   hi <- 2
   while (strokes(hi) > cap && hi < 1e9) {

@@ -75,7 +75,15 @@ wash_bleed <- function(ax, ay, bx, by, col_a, col_b,
                        density = 0.5, bleed = NULL, seed = NULL) {
   ax <- as.double(ax); ay <- as.double(ay)
   bx <- as.double(bx); by <- as.double(by)
+  fa <- is.finite(ax) & is.finite(ay)
+  fb <- is.finite(bx) & is.finite(by)
+  ax <- ax[fa]; ay <- ay[fa]
+  bx <- bx[fb]; by <- by[fb]
   if (length(ax) < 3L || length(bx) < 3L) return(NULL)
+  if (!is.numeric(density) || length(density) != 1L ||
+      !is.finite(density) || density <= 0) {
+    return(NULL)
+  }
   # Cheap bounding-box reject before any point-in-polygon work.
   if (max(ax) < min(bx) || min(ax) > max(bx) ||
       max(ay) < min(by) || min(ay) > max(by)) return(NULL)
@@ -132,8 +140,16 @@ watercolor_wash <- function(px, py,
                             grain       = 0,
                             seed        = NULL) {
   px <- as.double(px); py <- as.double(py)
+  fin <- is.finite(px) & is.finite(py)
+  px <- px[fin]; py <- py[fin]
   n  <- length(px)
   empty <- list(washes = list(), granules = NULL)
+  # Drop duplicate closing vertex before jitter/grain so closed rings stay
+  # seamless and wash_grain_field() wraps periodically without a seam.
+  if (n >= 2L && abs(px[n] - px[1L]) < 1e-12 && abs(py[n] - py[1L]) < 1e-12) {
+    px <- px[-n]; py <- py[-n]
+    n  <- n - 1L
+  }
   if (n < 3L) return(empty)
 
   seed     <- resolve_seed(seed)
@@ -142,12 +158,14 @@ watercolor_wash <- function(px, py,
   cx <- mean(px); cy <- mean(py)
   diag  <- sqrt((max(px) - min(px))^2 + (max(py) - min(py))^2)
   bleed <- bleed %||% (diag * 0.02)
+  if (!is.finite(bleed) || bleed < 0) bleed <- diag * 0.02
 
   # Layer scales: the first copy bulges slightly past the boundary (soft outer
   # feather), later copies shrink inward (deepening centre).
   scales_k <- seq(1.05, 0.72, length.out = n_layers)
 
-  grain <- max(0, grain)
+  grain       <- if (is.finite(grain)) max(0, grain) else 0
+  granulation <- if (is.finite(granulation)) max(0, granulation) else 0
   washes <- within_seed(seed_offset(seed, 41L), {
     lapply(seq_len(n_layers), function(k) {
       sc <- scales_k[k]
@@ -209,7 +227,17 @@ watercolor_wash_multi <- function(rings,
                                   granulation = 0,
                                   grain       = 0,
                                   seed        = NULL) {
-  rings <- lapply(rings, function(r) list(x = as.double(r$x), y = as.double(r$y)))
+  rings <- lapply(rings, function(r) {
+    rx <- as.double(r$x); ry <- as.double(r$y)
+    fin <- is.finite(rx) & is.finite(ry)
+    rx <- rx[fin]; ry <- ry[fin]
+    nn <- length(rx)
+    if (nn >= 2L && abs(rx[nn] - rx[1L]) < 1e-12 &&
+        abs(ry[nn] - ry[1L]) < 1e-12) {
+      rx <- rx[-nn]; ry <- ry[-nn]
+    }
+    list(x = rx, y = ry)
+  })
   rings <- Filter(function(r) length(r$x) >= 3L, rings)
   empty <- list(washes = list(), granules = NULL)
   if (!length(rings)) return(empty)
@@ -221,10 +249,12 @@ watercolor_wash_multi <- function(rings,
   ally <- unlist(lapply(rings, `[[`, "y"))
   diag  <- sqrt((max(allx) - min(allx))^2 + (max(ally) - min(ally))^2)
   bleed <- bleed %||% (diag * 0.02)
+  if (!is.finite(bleed) || bleed < 0) bleed <- diag * 0.02
 
-  cents    <- lapply(rings, function(r) c(mean(r$x), mean(r$y)))
-  scales_k <- seq(1.05, 0.72, length.out = n_layers)
-  grain    <- max(0, grain)
+  cents       <- lapply(rings, function(r) c(mean(r$x), mean(r$y)))
+  scales_k    <- seq(1.05, 0.72, length.out = n_layers)
+  grain       <- if (is.finite(grain)) max(0, grain) else 0
+  granulation <- if (is.finite(granulation)) max(0, granulation) else 0
 
   washes <- within_seed(seed_offset(seed, 41L), {
     lapply(seq_len(n_layers), function(k) {

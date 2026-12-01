@@ -288,3 +288,112 @@ test_that("all fill styles render via sketch_polygon_grob (T-LOOK-01)", {
     unlink(tmp)
   }
 })
+
+# ---- T1-1: sketch_fill_multi() full parity across all stroked styles --------
+
+test_that("sketch_fill_multi supports all 9 stroked styles without degrading to hachure", {
+  outer <- list(x = c(0, 6, 6, 0), y = c(0, 0, 6, 6))
+  hole  <- list(x = c(2, 4, 4, 2), y = c(2, 2, 4, 4))
+  rings <- list(outer, hole)
+
+  hach <- sketch_fill_multi(rings, fill_style = "hachure",
+                            hachure_gap = 0.4, hachure_angle = 0, seed = 1L)
+  expect_gt(length(hach), 0L)
+
+  styles <- c("cross_hatch", "zigzag", "zigzag_line", "scribble",
+              "dots", "dashed", "stipple", "pencil_shade")
+  for (st in styles) {
+    res <- sketch_fill_multi(rings, fill_style = st,
+                             hachure_gap = 0.4, hachure_angle = 0, seed = 1L)
+    expect_type(res, "list")
+    expect_gt(length(res), 0L, label = st)
+    expect_false(identical(res, hach), label = paste(st, "distinct from hachure"))
+    for (m in res) {
+      expect_true(is.matrix(m) && ncol(m) == 2L && all(is.finite(m)), label = st)
+    }
+  }
+
+  # solid returns NULL; watercolor returns empty list (no silent fallback)
+  expect_null(sketch_fill_multi(rings, fill_style = "solid", seed = 1L))
+  expect_identical(sketch_fill_multi(rings, fill_style = "watercolor", seed = 1L),
+                   list())
+  expect_identical(sketch_fill(outer$x, outer$y, fill_style = "watercolor", seed = 1L),
+                   list())
+})
+
+test_that("sketch_fill_multi keeps holes empty for zigzag, zigzag_line, scribble, dots, dashed", {
+  outer <- list(x = c(0, 6, 6, 0), y = c(0, 0, 6, 6))
+  hole  <- list(x = c(2, 4, 4, 2), y = c(2, 2, 4, 4))
+  # Inner core of the hole (away from boundary jitter/overshoot)
+  core_hole <- list(x = c(2.4, 3.6, 3.6, 2.4), y = c(2.4, 2.4, 3.6, 3.6))
+  rings <- list(outer, hole)
+
+  # zigzag: more segments than hachure (includes hole-safe connectors)
+  hach <- sketch_fill_multi(rings, "hachure", hachure_gap = 0.5,
+                            hachure_angle = 0, roughness = 0, seed = 1L)
+  zz   <- sketch_fill_multi(rings, "zigzag", hachure_gap = 0.5,
+                            hachure_angle = 0, roughness = 0, seed = 1L)
+  expect_gt(length(zz), length(hach))
+  for (s in zz) {
+    ts <- seq(0.1, 0.9, length.out = 5L)
+    mx <- s[1L, "x"] + ts * (s[nrow(s), "x"] - s[1L, "x"])
+    my <- s[1L, "y"] + ts * (s[nrow(s), "y"] - s[1L, "y"])
+    expect_false(any(point_in_polygon(mx, my, hole$x, hole$y)))
+  }
+
+  # zigzag_line: multiple chains split around the hole, no segment enters hole interior
+  inner_hole <- list(x = c(2.01, 3.99, 3.99, 2.01), y = c(2.01, 2.01, 3.99, 3.99))
+  zzl <- sketch_fill_multi(rings, "zigzag_line", hachure_gap = 0.5,
+                           hachure_angle = 0, roughness = 0, seed = 1L)
+  expect_gt(length(zzl), 1L)
+  for (m in zzl) {
+    if (nrow(m) >= 2L) {
+      mx <- (m[-nrow(m), "x"] + m[-1L, "x"]) / 2
+      my <- (m[-nrow(m), "y"] + m[-1L, "y"]) / 2
+      expect_false(any(point_in_polygon(mx, my, inner_hole$x, inner_hole$y)))
+    }
+  }
+
+  # scribble: chains do not cross the core of the hole, and are deterministic
+  sc1 <- sketch_fill_multi(rings, "scribble", hachure_gap = 0.5,
+                           hachure_angle = 0, roughness = 0.6, seed = 7L)
+  sc2 <- sketch_fill_multi(rings, "scribble", hachure_gap = 0.5,
+                           hachure_angle = 0, roughness = 0.6, seed = 7L)
+  expect_identical(sc1, sc2)
+  expect_gt(length(sc1), 1L)
+  for (m in sc1) {
+    expect_false(any(point_in_polygon(m[, "x"], m[, "y"],
+                                      core_hole$x, core_hole$y)))
+  }
+
+  # dots: centroids avoid the hole
+  dt <- sketch_fill_multi(rings, "dots", hachure_gap = 0.5,
+                          hachure_angle = 0, roughness = 0.5, seed = 1L)
+  cents <- t(vapply(dt, function(m) colMeans(m[, c("x", "y")]), numeric(2L)))
+  expect_false(any(point_in_polygon(cents[, 1L], cents[, 2L],
+                                    core_hole$x, core_hole$y)))
+
+  # dashed: dash midpoints avoid the hole
+  ds <- sketch_fill_multi(rings, "dashed", hachure_gap = 0.5,
+                          hachure_angle = 0, roughness = 0, seed = 1L)
+  expect_gt(length(ds), length(hach))
+  for (s in ds) {
+    mx <- (s[1L, "x"] + s[nrow(s), "x"]) / 2
+    my <- (s[1L, "y"] + s[nrow(s), "y"]) / 2
+    expect_false(point_in_polygon(mx, my, hole$x, hole$y))
+  }
+})
+
+test_that("sketch_band_grob renders all newly supported multi-ring fill styles", {
+  grDevices::pdf(NULL); on.exit(grDevices::dev.off())
+  grid::pushViewport(grid::viewport(width = grid::unit(4, "in"),
+                                    height = grid::unit(4, "in")))
+  rings <- list(list(x = c(0.1, 0.9, 0.9, 0.1), y = c(0.1, 0.1, 0.9, 0.9)),
+                list(x = c(0.4, 0.6, 0.6, 0.4), y = c(0.4, 0.4, 0.6, 0.6)))
+  for (st in c("zigzag", "zigzag_line", "scribble", "dots", "dashed")) {
+    g <- sketch_band_grob(rings, fill_style = st, fill_col = "steelblue",
+                          hachure_gap = 0.25, seed = 1L)
+    expect_gt(length(grid::makeContent(g)$children), 0L, label = st)
+  }
+  grid::popViewport()
+})

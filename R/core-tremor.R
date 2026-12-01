@@ -177,8 +177,12 @@ tremor_path <- function(m, tremor, roughness, seed, pass = 1L) {
 #' @noRd
 tremor_strokes <- function(strokes, tremor, roughness, seed, n_passes) {
   if (is.null(tremor) || length(strokes$id) == 0L) return(strokes)
-  by_id <- split(seq_along(strokes$id), strokes$id)
-  ids   <- as.integer(names(by_id))
+  by_id     <- split(seq_along(strokes$id), strokes$id)
+  ids       <- as.integer(names(by_id))
+  n_shapes  <- max((ids - 1L) %/% n_passes + 1L)
+  roughness <- rep_len(roughness, n_shapes)
+  seed      <- if (is.null(seed)) rep(resolve_seed(NULL), n_shapes)
+               else rep_len(seed, n_shapes)
   out <- lapply(seq_along(by_id), function(k) {
     i     <- by_id[[k]]
     shape <- (ids[k] - 1L) %/% n_passes + 1L

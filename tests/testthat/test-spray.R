@@ -49,3 +49,46 @@ test_that("geom_sketch_line renders with medium='spray'", {
     geom_sketch_line(medium = "spray", linewidth = 1.2, seed = 1L)
   expect_no_error(print(p))
 })
+
+# ---- P0-9 & P2-2: non-finite guard, n_passes, and per-dot alpha fade --------
+
+test_that("spray_scatter guards NA/Inf coordinates cleanly (P0-9)", {
+  d <- spray_scatter(c(0, NA, 1, Inf, 2), c(0, 1, 0, 1, 0),
+                     spread = 0.05, density = 50, seed = 1L)
+  expect_gt(nrow(d), 0L)
+  expect_true(all(is.finite(d)))
+  expect_equal(nrow(spray_scatter(c(NA_real_, Inf), c(1, 2))), 0L)
+})
+
+test_that("SketchSprayGrob honours n_passes and fades per-dot alpha with distance (P2-2)", {
+  grDevices::pdf(NULL); on.exit(grDevices::dev.off())
+  grid::pushViewport(grid::viewport(width = grid::unit(4, "in"),
+                                    height = grid::unit(4, "in")))
+
+  g1 <- sketch_spray_grob(c(0.1, 0.9), c(0.5, 0.5),
+                          roughness = 0, spread = 0.1, density = 100,
+                          n_passes = 1L, gp = grid::gpar(col = "navy", alpha = 0.6),
+                          seed = 1L)
+  k1 <- grid::makeContent(g1)$children
+  expect_length(k1, 1L)
+
+  # Per-dot alpha fade: dots near centreline (y ~ 2.0 in) have higher alpha than edge dots.
+  fills  <- k1[[1L]]$gp$fill
+  alphas <- grDevices::col2rgb(fills, alpha = TRUE)[4L, ] / 255
+  ys     <- as.numeric(k1[[1L]]$y)
+  dist   <- abs(ys - 2.0)
+  expect_gt(length(unique(alphas)), 5L)
+  expect_lt(stats::cor(dist, alphas), -0.8)
+  expect_lte(max(alphas), 0.6 + 1 / 255)
+
+  # n_passes > 1 produces multiple circleGrob passes; n_passes = 0 yields nullGrob.
+  g3 <- sketch_spray_grob(c(0.1, 0.9), c(0.5, 0.5),
+                          spread = 0.05, density = 50, n_passes = 3L,
+                          gp = grid::gpar(col = "navy", alpha = 0.5), seed = 1L)
+  expect_length(grid::makeContent(g3)$children, 3L)
+
+  g0 <- sketch_spray_grob(c(0.1, 0.9), c(0.5, 0.5), n_passes = 0L, seed = 1L)
+  expect_true(inherits(grid::makeContent(g0)$children[[1L]], "null"))
+
+  grid::popViewport()
+})

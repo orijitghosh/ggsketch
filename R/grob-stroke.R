@@ -76,7 +76,7 @@ makeContent.SketchStrokeGrob <- function(x) {
   # Ink-into-paper grain: when a textured paper is active (theme_sketch(paper =))
   # its tooth roughens the mark, so feather the centreline and the wet edge a
   # little more. A no-op on plain ground (grain 0).
-  pg        <- max(0, getOption("ggsketch.wash_grain", 0))
+  pg        <- max(0, current_wash_grain())
   rough_eff <- x$roughness * (1 + pg * 0.6)
   jit_eff   <- x$jitter_w + pg * 0.12
 
@@ -86,6 +86,9 @@ makeContent.SketchStrokeGrob <- function(x) {
   for (g in seq_along(groups)) {
     idx <- groups[[g]]
     gx  <- xi[idx]; gy <- yi[idx]
+    fin <- is.finite(gx) & is.finite(gy)
+    gx  <- gx[fin]; gy <- gy[fin]
+    if (length(gx) == 0L || x$n_passes < 1L) next
 
     gp_g     <- index_gpar(x$gp, g)
     fill_col <- gp_g$col %||% "black"
@@ -186,43 +189,66 @@ makeContent.SketchSprayGrob <- function(x) {
   yi <- if (is.unit(x$y)) as.numeric(convertY(x$y, "inches")) else
     as.numeric(convertY(unit(x$y, "npc"), "inches"))
 
-  id     <- x$id %||% rep(1L, length(xi))
-  groups <- split(seq_along(xi), id)
+  id       <- x$id %||% rep(1L, length(xi))
+  groups   <- split(seq_along(xi), id)
+  n_passes <- max(0L, as.integer(x$n_passes %||% 1L))
+  if (n_passes < 1L) {
+    return(setChildren(x, gList(nullGrob())))
+  }
 
-  children <- vector("list", length(groups))
+  children <- vector("list", length(groups) * n_passes)
   ci <- 0L
 
   for (g in seq_along(groups)) {
     idx <- groups[[g]]
     gx  <- xi[idx]; gy <- yi[idx]
+    fin <- is.finite(gx) & is.finite(gy)
+    gx  <- gx[fin]; gy <- gy[fin]
+    if (length(gx) == 0L) next
 
     gp_g     <- index_gpar(x$gp, g)
     fill_col <- gp_g$col %||% "black"
+    if (length(fill_col) == 0L || is.na(fill_col)) next
     base_a   <- gp_g$alpha %||% 1
+    if (is.na(base_a)) base_a <- 1
 
-    # Re-roughen the centreline (one pass is enough; the spray hides wobble) so
-    # the cloud follows a hand-drawn line, then scatter the dots around it.
+    rgba  <- grDevices::col2rgb(fill_col, alpha = TRUE)
+    col_a <- (rgba[4L, 1L] / 255) * base_a
+    if (!is.finite(col_a) || col_a <= 0) next
+
+    # Re-roughen the centreline for `n_passes` passes (n_passes = 1L stays
+    # bit-identical to the single-pass centreline), then scatter dots around
+    # each pass and fade per-dot alpha with distance from the centreline.
     if (length(gx) >= 2L) {
-      pass <- roughen_polyline(
+      passes <- roughen_polyline(
         gx, gy, roughness = x$roughness, bowing = x$bowing,
-        n_passes = 1L, seed = seed_offset(x$seed, g * 37L)
-      )[[1L]]
-      sx <- pass[, "x"]; sy <- pass[, "y"]
+        n_passes = n_passes, seed = seed_offset(x$seed, g * 37L)
+      )
     } else {
-      sx <- gx; sy <- gy
+      passes <- rep(list(cbind(x = gx, y = gy)), n_passes)
     }
 
-    dots <- spray_scatter(sx, sy, spread = x$spread, density = x$density,
-                          dot_r = x$dot_r, seed = seed_offset(x$seed, g * 37L))
-    if (nrow(dots) == 0L) next
+    for (p in seq_along(passes)) {
+      sx <- passes[[p]][, "x"]; sy <- passes[[p]][, "y"]
+      dots <- spray_scatter(
+        sx, sy, spread = x$spread, density = x$density, dot_r = x$dot_r,
+        seed = seed_offset(x$seed, g * 37L + (p - 1L) * 13L)
+      )
+      if (nrow(dots) == 0L) next
 
-    ci <- ci + 1L
-    children[[ci]] <- circleGrob(
-      x = unit(dots[, "x"], "inches"),
-      y = unit(dots[, "y"], "inches"),
-      r = unit(dots[, "r"], "inches"),
-      gp = gpar(fill = fill_col, col = NA, alpha = base_a)
-    )
+      dot_a    <- pmin(1, pmax(0, col_a * dots[, "a"]))
+      dot_fill <- grDevices::rgb(
+        rgba[1L, 1L], rgba[2L, 1L], rgba[3L, 1L],
+        alpha = round(dot_a * 255), maxColorValue = 255
+      )
+      ci <- ci + 1L
+      children[[ci]] <- circleGrob(
+        x = unit(dots[, "x"], "inches"),
+        y = unit(dots[, "y"], "inches"),
+        r = unit(dots[, "r"], "inches"),
+        gp = gpar(fill = dot_fill, col = NA)
+      )
+    }
   }
 
   if (ci == 0L) return(setChildren(x, gList(nullGrob())))

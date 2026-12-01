@@ -116,18 +116,33 @@ linewidth_to_inches <- function(linewidth) {
 #' @noRd
 make_pressure_fn <- function(pvals, x, y) {
   pvals <- as.double(pvals)
-  n <- length(pvals)
-  if (n < 2L) {
-    v <- if (n == 1L && is.finite(pvals[1L])) pvals[1L] else 1
+  n     <- length(pvals)
+  fin_p <- is.finite(pvals)
+  n_fin <- sum(fin_p)
+  if (n_fin == 0L) {
+    return(function(t) rep(1, length(t)))
+  }
+  if (n_fin == 1L) {
+    v <- max(0, pvals[which(fin_p)[1L]])
     return(function(t) rep(v, length(t)))
   }
-  seg <- sqrt(diff(x)^2 + diff(y)^2)
+  x <- as.double(x); y <- as.double(y)
+  seg <- if (length(x) == n && length(y) == n) {
+    sqrt(diff(x)^2 + diff(y)^2)
+  } else {
+    rep(1, n - 1L)
+  }
+  seg[!is.finite(seg)] <- 0
   s   <- c(0, cumsum(seg))
   tot <- s[n]
-  t0  <- if (tot > 0) s / tot else seq(0, 1, length.out = n)
-  fill <- mean(pvals[is.finite(pvals)])
-  if (!is.finite(fill)) fill <- 1
-  f <- stats::approxfun(t0, pvals, rule = 2, ties = mean)
+  t0  <- if (is.finite(tot) && tot > 0) s / tot else seq(0, 1, length.out = n)
+  valid <- is.finite(t0) & fin_p
+  if (length(unique(t0[valid])) < 2L) {
+    v <- max(0, mean(pvals[valid]))
+    return(function(t) rep(v, length(t)))
+  }
+  fill <- mean(pvals[valid])
+  f <- stats::approxfun(t0[valid], pvals[valid], rule = 2, ties = mean)
   function(t) {
     v <- f(t)
     v[!is.finite(v)] <- fill

@@ -37,10 +37,11 @@ List of fill-line segments, or \code{NULL} for \code{"solid"}.
 \description{
 The band counterpart of \code{\link[=sketch_fill]{sketch_fill()}}: fills a region described by several
 rings (outer pieces and holes) with one shared scan-line so holes are
-excluded. Supports the line-based styles \code{"hachure"} and \code{"cross_hatch"};
-\code{"solid"} returns \code{NULL} (painted by an even-odd polygon fill in the grob).
-Any other style degrades to \code{"hachure"}, since the scribble/dots/dashed
-styles are defined per single ring.
+excluded. Supports every stroked fill style (\code{"hachure"}, \code{"cross_hatch"},
+\code{"zigzag"}, \code{"zigzag_line"}, \code{"scribble"}, \code{"dots"}, \code{"dashed"}, \code{"stipple"},
+and \code{"pencil_shade"}); \code{"solid"} returns \code{NULL} (painted by an even-odd
+polygon fill in the grob) and \code{"watercolor"} returns an empty list (painted
+by \code{\link[=watercolor_wash_multi]{watercolor_wash_multi()}} in the grob).
 }
 \seealso{
 Other sketch-core:

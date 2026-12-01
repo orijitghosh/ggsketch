@@ -83,9 +83,13 @@ test_that("hatching counts by span and dots by area", {
   # A hole is crossed too, so its span counts.
   hole <- list(x = c(0.5, 1.5, 1.5, 0.5), y = c(0.25, 0.25, 0.75, 0.75))
   expect_equal(fill_load(c(sq, list(hole)), 0.1, 0, "hachure")[[1L]], 15)
-  # The multi filler hatches the styles it doesn't draw itself.
+  # The multi filler now supports every stroked style natively (no downgrade).
   expect_equal(fill_load(sq, 0.1, 0, "zigzag", multi = TRUE),
-               fill_load(sq, 0.1, 0, "hachure"))
+               fill_load(sq, 0.1, 0, "zigzag"))
+  expect_equal(fill_load(sq, 0.1, 0, "dots", multi = TRUE),
+               fill_load(sq, 0.1, 0, "dots"))
+  expect_equal(fill_load(sq, 0.1, 0, "dashed", multi = TRUE),
+               fill_load(sq, 0.1, 0, "dashed"))
   expect_equal(fill_load(sq, 0.1, 0, "solid"), c(0, 0, Inf))
 })
 
@@ -175,4 +179,21 @@ test_that("a geom's fill warns when it is thinned", {
     invokeRestart("muffleWarning")
   })
   expect_gt(thinned, 0L)
+})
+
+test_that("resolve_hachure_gap and govern_fill_gaps tolerate NA/non-finite gaps (P0-11)", {
+  local_device()
+  expect_equal(resolve_hachure_gap(NA_real_, c(0, 0.4), c(0, 2)), 0.06)
+  expect_equal(resolve_hachure_gap(Inf, c(0, 0.4), c(0, 2)), 0.06)
+  expect_equal(resolve_hachure_gap(-Inf, c(0, 0.4), c(0, 2)), 0.06)
+  expect_equal(resolve_hachure_gap(NaN, c(0, 0.4), c(0, 2)), 0.06)
+
+  sq <- list(list(x = c(0, 2, 2, 0), y = c(0, 0, 1, 1)))
+  expect_equal(fill_load(sq, NA_real_, 0, "hachure"), c(0, 0, Inf))
+  expect_equal(fill_load(sq, 0, 0, "hachure"), c(0, 0, Inf))
+  expect_no_error(govern_fill_gaps(list(sq), NA_real_, 0, "hachure"))
+
+  g <- square(hachure_gap = NA_real_)
+  expect_no_error(grid::makeContent(g))
+  expect_gt(n_strokes(g), 2L)
 })

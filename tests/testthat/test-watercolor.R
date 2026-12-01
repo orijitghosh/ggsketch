@@ -244,3 +244,164 @@ test_that("band-backed geom (contour_filled) renders with watercolor fill", {
     geom_sketch_contour_filled(fill_style = "watercolor", seed = 1L)
   expect_no_error(ggplot2::ggplot_build(p))
 })
+
+# ---- P0-9 & P2-5: non-finite guard + closed-ring seam fix -------------------
+
+test_that("watercolor core functions guard NA/Inf coordinates cleanly (P0-9)", {
+  w1 <- watercolor_wash(c(0, 2, NA, 2, 0), c(0, 0, Inf, 2, 2), seed = 1L)
+  expect_length(w1$washes, 6L)
+  for (m in w1$washes) expect_true(all(is.finite(m)))
+
+  expect_length(watercolor_wash(c(NA_real_, Inf, NaN), c(0, 1, 2))$washes, 0L)
+
+  wm <- watercolor_wash_multi(
+    list(list(x = c(0, 4, Inf, 4, 0), y = c(0, 0, NaN, 4, 4))),
+    seed = 1L
+  )
+  expect_length(wm$washes, 6L)
+  for (m in wm$washes[[1L]]) expect_true(all(is.finite(m)))
+
+  bl <- wash_bleed(c(0, 2, NA, 2, 0), c(0, 0, 1, 2, 2),
+                   c(1, 3, 3, 1), c(1, 1, 3, 3), "red", "blue", seed = 1L)
+  expect_false(is.null(bl))
+  expect_true(all(is.finite(bl$x)) && all(is.finite(bl$y)))
+})
+
+test_that("closed rings drop duplicate closing vertex so no seam forms (P2-5)", {
+  open_x   <- c(0, 2, 2, 0);    open_y   <- c(0, 0, 2, 2)
+  closed_x <- c(0, 2, 2, 0, 0); closed_y <- c(0, 0, 2, 2, 0)
+
+  w_open   <- watercolor_wash(open_x, open_y, grain = 0.5, seed = 3L)
+  w_closed <- watercolor_wash(closed_x, closed_y, grain = 0.5, seed = 3L)
+  expect_identical(w_closed, w_open)
+
+  wm_open   <- watercolor_wash_multi(list(list(x = open_x, y = open_y)),
+                                     grain = 0.5, seed = 3L)
+  wm_closed <- watercolor_wash_multi(list(list(x = closed_x, y = closed_y)),
+                                     grain = 0.5, seed = 3L)
+  expect_identical(wm_closed, wm_open)
+})
+
+# ---- P0-4: watercolor support in SketchWedgeGrob (pie + donut) --------------
+
+test_that("sketch_wedge_grob paints washes for watercolor pies and donuts (P0-4)", {
+  grDevices::pdf(NULL); on.exit(grDevices::dev.off())
+  grid::pushViewport(grid::viewport(width = grid::unit(4, "in"),
+                                    height = grid::unit(4, "in")))
+  # Pie (r0 = 0)
+  pie_g <- sketch_wedge_grob(
+    0.5, 0.5, r = 0.4, r0 = 0,
+    start = c(pi / 2, -pi / 2), end = c(-pi / 2, -3 * pi / 2),
+    fill_style = "watercolor",
+    fill_gp = grid::gpar(col = c("tomato", "steelblue")),
+    outline_gp = grid::gpar(col = "black"), seed = 1L
+  )
+  pie_cls <- vapply(grid::makeContent(pie_g)$children, function(z) class(z)[1L], "")
+  expect_gte(sum(grepl("polygon", pie_cls)), 12L)
+
+  # Donut (r0 > 0) - both partial slices and a full-circle donut
+  donut_g <- sketch_wedge_grob(
+    0.5, 0.5, r = 0.4, r0 = 0.2,
+    start = c(pi / 2, -pi / 2), end = c(-pi / 2, -3 * pi / 2),
+    fill_style = "watercolor",
+    fill_gp = grid::gpar(col = c("tomato", "steelblue")),
+    outline_gp = grid::gpar(col = "black"), seed = 1L
+  )
+  donut_cls <- vapply(grid::makeContent(donut_g)$children, function(z) class(z)[1L], "")
+  expect_gte(sum(grepl("pathgrob|path", donut_cls)), 12L)
+
+  full_donut <- sketch_wedge_grob(
+    0.5, 0.5, r = 0.4, r0 = 0.2,
+    start = pi / 2, end = pi / 2 - 2 * pi,
+    fill_style = "watercolor",
+    fill_gp = grid::gpar(col = "seagreen"),
+    outline_gp = grid::gpar(col = "black"), seed = 1L
+  )
+  full_kids <- grid::makeContent(full_donut)$children
+  full_paths <- Filter(function(z) inherits(z, "pathgrob"), full_kids)
+  expect_length(full_paths, 6L)
+  expect_equal(length(unique(full_paths[[1L]]$id)), 2L)  # outer + inner hole ring
+
+  grid::popViewport()
+})
+
+test_that("geom_sketch_pie and geom_sketch_donut render with watercolor fill (P0-4)", {
+  grDevices::pdf(NULL); on.exit(grDevices::dev.off())
+  df <- data.frame(group = c("a", "b", "c"), amount = c(40, 35, 25))
+  p1 <- ggplot2::ggplot(df, ggplot2::aes(amount = amount, fill = group)) +
+    geom_sketch_pie(fill_style = "watercolor", seed = 1L)
+  p2 <- ggplot2::ggplot(df, ggplot2::aes(amount = amount, fill = group)) +
+    geom_sketch_donut(fill_style = "watercolor", seed = 1L)
+  expect_no_error(print(p1))
+  expect_no_error(print(p2))
+})
+
+# ---- P1-5: watercolor fills multiply user alpha -----------------------------
+
+test_that("watercolor fills respect user alpha across polygon, ellipse, band, wedge (P1-5)", {
+  grDevices::pdf(NULL); on.exit(grDevices::dev.off())
+  grid::pushViewport(grid::viewport(width = grid::unit(4, "in"),
+                                    height = grid::unit(4, "in")))
+
+  wash_alpha <- function(g, cls_pat = "polygon|path") {
+    kids <- Filter(function(z) grepl(cls_pat, class(z)[1L]),
+                   grid::makeContent(g)$children)
+    if (!length(kids)) return(numeric(0))
+    vapply(kids, function(k) {
+      grDevices::col2rgb(k$gp$fill, alpha = TRUE)[4L, 1L] / 255
+    }, numeric(1L))
+  }
+
+  col_full <- "tomato"
+  col_half <- scales::alpha("tomato", 0.4)
+  col_zero <- scales::alpha("tomato", 0)
+
+  # Polygon
+  p_full <- sketch_polygon_grob(c(0.2, 0.8, 0.8, 0.2), c(0.2, 0.2, 0.8, 0.8),
+                                fill_style = "watercolor",
+                                fill_gp = grid::gpar(col = col_full), seed = 1L)
+  p_half <- sketch_polygon_grob(c(0.2, 0.8, 0.8, 0.2), c(0.2, 0.2, 0.8, 0.8),
+                                fill_style = "watercolor",
+                                fill_gp = grid::gpar(col = col_half), seed = 1L)
+  p_zero <- sketch_polygon_grob(c(0.2, 0.8, 0.8, 0.2), c(0.2, 0.2, 0.8, 0.8),
+                                fill_style = "watercolor",
+                                fill_gp = grid::gpar(col = col_zero), seed = 1L)
+  expect_lt(mean(wash_alpha(p_half)), mean(wash_alpha(p_full)) * 0.6)
+  expect_length(wash_alpha(p_zero), 0L)
+
+  # Ellipse
+  e_full <- sketch_ellipse_grob(0.5, 0.5, 0.3, 0.3, fill_style = "watercolor",
+                                fill_gp = grid::gpar(col = col_full), seed = 1L)
+  e_half <- sketch_ellipse_grob(0.5, 0.5, 0.3, 0.3, fill_style = "watercolor",
+                                fill_gp = grid::gpar(col = col_half), seed = 1L)
+  e_zero <- sketch_ellipse_grob(0.5, 0.5, 0.3, 0.3, fill_style = "watercolor",
+                                fill_gp = grid::gpar(col = col_zero), seed = 1L)
+  expect_lt(mean(wash_alpha(e_half)), mean(wash_alpha(e_full)) * 0.6)
+  expect_length(wash_alpha(e_zero), 0L)
+
+  # Band
+  rings <- list(list(x = c(0.1, 0.9, 0.9, 0.1), y = c(0.1, 0.1, 0.9, 0.9)))
+  b_full <- sketch_band_grob(rings, fill_style = "watercolor",
+                             fill_col = col_full, seed = 1L)
+  b_half <- sketch_band_grob(rings, fill_style = "watercolor",
+                             fill_col = col_half, seed = 1L)
+  b_zero <- sketch_band_grob(rings, fill_style = "watercolor",
+                             fill_col = col_zero, seed = 1L)
+  expect_lt(mean(wash_alpha(b_half)), mean(wash_alpha(b_full)) * 0.6)
+  expect_length(wash_alpha(b_zero), 0L)
+
+  # Wedge
+  w_full <- sketch_wedge_grob(0.5, 0.5, r = 0.4, start = 0, end = pi,
+                              fill_style = "watercolor",
+                              fill_gp = grid::gpar(col = col_full), seed = 1L)
+  w_half <- sketch_wedge_grob(0.5, 0.5, r = 0.4, start = 0, end = pi,
+                              fill_style = "watercolor",
+                              fill_gp = grid::gpar(col = col_half), seed = 1L)
+  w_zero <- sketch_wedge_grob(0.5, 0.5, r = 0.4, start = 0, end = pi,
+                              fill_style = "watercolor",
+                              fill_gp = grid::gpar(col = col_zero), seed = 1L)
+  expect_lt(mean(wash_alpha(w_half)), mean(wash_alpha(w_full)) * 0.6)
+  expect_length(wash_alpha(w_zero), 0L)
+
+  grid::popViewport()
+})

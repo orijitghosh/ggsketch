@@ -226,3 +226,14 @@ test_that("the default draws exactly as before", {
   withr::local_options(ggsketch.tremor = sketch_tremor(drift = 1))
   expect_false(identical(svg(), plain))
 })
+
+test_that("tremor_strokes recycles scalar roughness and seed across shapes (P2-4)", {
+  strokes <- rough_ellipses(c(1, 2, 3), c(1, 1, 1), 0.4, 0.4,
+                            roughness = 1, n_passes = 2L, seed = 1L)
+  tr  <- sketch_tremor(drift = 1, fatigue = 0.5)
+  out <- expect_no_error(
+    tremor_strokes(strokes, tr, roughness = 1, seed = 7L, n_passes = 2L)
+  )
+  expect_true(all(is.finite(out$x)) && all(is.finite(out$y)))
+  expect_equal(length(unique(out$id)), 6L)
+})

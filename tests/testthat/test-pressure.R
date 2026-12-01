@@ -23,6 +23,12 @@ test_that("make_pressure_fn tolerates degenerate input", {
   # Duplicate vertices (zero-length segment) must not error.
   f <- make_pressure_fn(c(1, 1, 2), c(0, 0, 1), c(0, 0, 0))
   expect_silent(f(seq(0, 1, length.out = 5)))
+  # Single finite value among NAs must not crash stats::approxfun() (P0-9).
+  f1 <- expect_silent(make_pressure_fn(c(NA_real_, 0.6, NA_real_), 1:3, 1:3))
+  expect_equal(f1(c(0, 0.5, 1)), c(0.6, 0.6, 0.6))
+  # All-NA returns constant 1.
+  f0 <- expect_silent(make_pressure_fn(c(NA_real_, Inf), c(0, 1), c(0, 1)))
+  expect_equal(f0(c(0, 1)), c(1, 1))
 })
 
 test_that("compose_pressure multiplies profiles, NULL is identity", {

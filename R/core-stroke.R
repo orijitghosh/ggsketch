@@ -126,19 +126,32 @@ stroke_ribbon <- function(x, y,
   x <- as.double(x); y <- as.double(y)
   stopifnot(length(x) == length(y))
 
+  empty <- matrix(numeric(0), ncol = 2L, dimnames = list(NULL, c("x", "y")))
+  n0 <- length(x)
+  if (n0 == 0L) return(empty)
+
+  # Resolve per-vertex half-width before filtering vertices so per-vertex width
+  # stays aligned when non-finite or consecutive duplicate vertices are dropped.
+  hw_full <- as.double(width) / 2
+  if (length(hw_full) == 1L) hw_full <- rep(hw_full, n0)
+  else if (length(hw_full) != n0) hw_full <- rep_len(hw_full, n0)
+  hw_full[!is.finite(hw_full)] <- 0
+  hw_full <- pmax(0, hw_full)
+
+  # Drop non-finite coordinates cleanly.
+  fin <- is.finite(x) & is.finite(y)
+  if (!all(fin)) {
+    x <- x[fin]; y <- y[fin]; hw_full <- hw_full[fin]
+  }
+  if (length(x) == 0L) return(empty)
+
   # Drop consecutive duplicate vertices (zero-length segments break normals).
   if (length(x) >= 2L) {
     keep <- c(TRUE, (diff(x)^2 + diff(y)^2) > 1e-18)
-    x <- x[keep]; y <- y[keep]
+    x <- x[keep]; y <- y[keep]; hw_full <- hw_full[keep]
   }
   n <- length(x)
-
-  empty <- matrix(numeric(0), ncol = 2L, dimnames = list(NULL, c("x", "y")))
   if (n == 0L) return(empty)
-
-  hw_full <- as.double(width) / 2
-  if (length(hw_full) == 1L) hw_full <- rep(hw_full, n)
-  else if (length(hw_full) != n) hw_full <- rep_len(hw_full, n)
 
   # A lone vertex is a dot (round cap = circle; butt = nothing meaningful).
   if (n == 1L) {
@@ -189,7 +202,7 @@ stroke_ribbon <- function(x, y,
       sx <- ax + bx;    sy <- ay + by
       slen <- sqrt(sx^2 + sy^2)
       if (slen < 1e-9) {            # ~180 deg reversal: use incoming normal
-        mx[i] <- bx; my[i] <- by; miter[i] <- 1
+        mx[i] <- ax; my[i] <- ay; miter[i] <- 1
       } else {
         mxi <- sx / slen; myi <- sy / slen
         cosq <- mxi * bx + myi * by          # = cos(half turn angle)
@@ -257,8 +270,17 @@ spray_scatter <- function(x, y, spread = 0.04, density = 140, dot_r = 0.004,
   stopifnot(length(x) == length(y))
   empty <- matrix(numeric(0), ncol = 4L,
                   dimnames = list(NULL, c("x", "y", "r", "a")))
+  fin <- is.finite(x) & is.finite(y)
+  if (!all(fin)) {
+    x <- x[fin]; y <- y[fin]
+  }
   n <- length(x)
   if (n == 0L) return(empty)
+  if (!is.numeric(spread) || !is.finite(spread) || spread < 0 ||
+      !is.numeric(density) || !is.finite(density) || density <= 0 ||
+      !is.numeric(dot_r) || !is.finite(dot_r) || dot_r < 0) {
+    return(empty)
+  }
   seed <- resolve_seed(seed)
 
   # A lone vertex: a round puff centred on the point.

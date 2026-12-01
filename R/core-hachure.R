@@ -36,12 +36,16 @@ build_edge_table <- function(px, py) {
     if (abs(dy) < 1e-12) next  # skip horizontal edges
 
     kept <- kept + 1L
+    x_min <- min(x0, x1)
+    x_max <- max(x0, x1)
     if (y0 < y1) {
       rows[[kept]] <- list(y_min = y0, y_max = y1, x_at_ymin = x0,
-                           inv_slope = (x1 - x0) / dy)
+                           inv_slope = (x1 - x0) / dy,
+                           x_min = x_min, x_max = x_max)
     } else {
       rows[[kept]] <- list(y_min = y1, y_max = y0, x_at_ymin = x1,
-                           inv_slope = (x0 - x1) / (-dy))
+                           inv_slope = (x0 - x1) / (-dy),
+                           x_min = x_min, x_max = x_max)
     }
   }
 
@@ -52,6 +56,21 @@ build_edge_table <- function(px, py) {
   get <- do.call(rbind.data.frame, rows)
   ord <- order(get$y_min, get$x_at_ymin)
   get[ord, , drop = FALSE]
+}
+
+# ---- validation -------------------------------------------------------------
+
+#' Validate hachure_gap is a single finite positive number
+#' @noRd
+check_hachure_gap <- function(hachure_gap, call = rlang::caller_env()) {
+  if (!is.numeric(hachure_gap) || length(hachure_gap) != 1L ||
+      !is.finite(hachure_gap) || hachure_gap <= 0) {
+    cli::cli_abort(
+      "{.arg hachure_gap} must be a single finite positive number.",
+      call = call
+    )
+  }
+  invisible(as.double(hachure_gap))
 }
 
 # ---- scan-line fill ---------------------------------------------------------
@@ -74,6 +93,7 @@ hachure_fill <- function(px, py,
                           roughness     = 0,
                           bowing        = 0,
                           seed          = NULL) {
+  check_hachure_gap(hachure_gap)
   hachure_fill_multi(list(list(x = px, y = py)),
                      hachure_gap = hachure_gap, hachure_angle = hachure_angle,
                      roughness = roughness, bowing = bowing, seed = seed)
@@ -101,6 +121,7 @@ hachure_fill_multi <- function(rings,
                                 roughness     = 0,
                                 bowing        = 0,
                                 seed          = NULL) {
+  check_hachure_gap(hachure_gap)
   seed <- resolve_seed(seed)
   th   <- hachure_angle * pi / 180
 
@@ -134,6 +155,8 @@ hachure_fill_multi <- function(rings,
   aet_ymax      <- numeric(0)
   aet_x         <- numeric(0)
   aet_inv_slope <- numeric(0)
+  aet_xmin      <- numeric(0)
+  aet_xmax      <- numeric(0)
 
   get_ptr <- 1L  # next unprocessed row in edge table
   n_get   <- nrow(et)
@@ -150,6 +173,8 @@ hachure_fill_multi <- function(rings,
       aet_x         <- c(aet_x,         et$x_at_ymin[get_ptr] +
                          (y - et$y_min[get_ptr]) * et$inv_slope[get_ptr])
       aet_inv_slope <- c(aet_inv_slope, et$inv_slope[get_ptr])
+      aet_xmin      <- c(aet_xmin,      et$x_min[get_ptr])
+      aet_xmax      <- c(aet_xmax,      et$x_max[get_ptr])
       get_ptr       <- get_ptr + 1L
     }
 
@@ -158,19 +183,28 @@ hachure_fill_multi <- function(rings,
     aet_ymax      <- aet_ymax[keep]
     aet_x         <- aet_x[keep]
     aet_inv_slope <- aet_inv_slope[keep]
+    aet_xmin      <- aet_xmin[keep]
+    aet_xmax      <- aet_xmax[keep]
 
     if (length(aet_x) >= 2L) {
+      # Clamp each edge's interpolated x to its [x_min, x_max] span so a
+      # nearly-horizontal edge entered slightly early never overshoots outside
+      # the polygon.
+      x_scan <- pmin(pmax(aet_x, aet_xmin), aet_xmax)
       # Sort by current x
-      ord      <- order(aet_x)
-      aet_x    <- aet_x[ord]
-      aet_ymax <- aet_ymax[ord]
+      ord           <- order(x_scan)
+      x_scan        <- x_scan[ord]
+      aet_x         <- aet_x[ord]
+      aet_ymax      <- aet_ymax[ord]
       aet_inv_slope <- aet_inv_slope[ord]
+      aet_xmin      <- aet_xmin[ord]
+      aet_xmax      <- aet_xmax[ord]
 
       # Fill between consecutive x-pairs
       j <- 1L
-      while (j + 1L <= length(aet_x)) {
-        xl <- aet_x[j]
-        xr <- aet_x[j + 1L]
+      while (j + 1L <= length(x_scan)) {
+        xl <- x_scan[j]
+        xr <- x_scan[j + 1L]
         if (xr > xl + 1e-9) {
           # Rotate fill-line endpoints back by +th
           rback_l <- rotate_pts(xl, y, th)

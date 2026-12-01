@@ -126,3 +126,188 @@ test_that("geom_sketch_line handles NA values (T-GEOM-NA)", {
   expect_true(file.exists(tmp))
   expect_gt(file.size(tmp), 0)
 })
+
+# ---- P1-12: per-group gpar indexing in SketchPathGrob & SketchPolygonGrob ---
+
+test_that("SketchPathGrob and SketchPolygonGrob index gpar per group (P1-12)", {
+  grDevices::pdf(NULL); on.exit(grDevices::dev.off())
+  grid::pushViewport(grid::viewport(width = grid::unit(4, "in"),
+                                    height = grid::unit(4, "in")))
+
+  # Multi-group path: group 1 red, group 2 blue
+  gp_path <- sketch_path_grob(
+    x  = c(0.1, 0.4,  0.6, 0.9),
+    y  = c(0.2, 0.8,  0.2, 0.8),
+    id = c(1L, 1L, 2L, 2L),
+    n_passes = 1L,
+    gp = grid::gpar(col = c("red", "blue")),
+    seed = 1L
+  )
+  pkids <- grid::makeContent(gp_path)$children
+  pcols <- vapply(pkids, function(z) z$gp$col, character(1L))
+  expect_identical(unname(pcols), c("red", "blue"))
+
+  # Multi-group polygon: group 1 red fill / green outline, group 2 blue / purple
+  gp_poly <- sketch_polygon_grob(
+    x  = c(0.1, 0.4, 0.4, 0.1,  0.6, 0.9, 0.9, 0.6),
+    y  = c(0.1, 0.1, 0.4, 0.4,  0.6, 0.6, 0.9, 0.9),
+    id = rep(1:2, each = 4L),
+    n_passes   = 1L,
+    fill_style = "hachure",
+    hachure_gap = 0.4,
+    fill_gp    = grid::gpar(col = c("red", "blue")),
+    outline_gp = grid::gpar(col = c("green", "purple")),
+    seed = 1L
+  )
+  kids <- grid::makeContent(gp_poly)$children
+  cols <- vapply(kids, function(z) z$gp$col, character(1L))
+  expect_true(all(c("red", "blue", "green", "purple") %in% cols))
+
+  grid::popViewport()
+})
+
+# ---- P0-12: n_passes = 0L with solid fill across grobs ----------------------
+
+test_that("n_passes = 0L with solid fill renders cleanly without crashing (P0-12)", {
+  grDevices::pdf(NULL); on.exit(grDevices::dev.off())
+  grid::pushViewport(grid::viewport(width = grid::unit(4, "in"),
+                                    height = grid::unit(4, "in")))
+
+  g_poly <- sketch_polygon_grob(
+    c(0.2, 0.8, 0.8, 0.2), c(0.2, 0.2, 0.8, 0.8),
+    n_passes = 0L, fill_style = "solid",
+    fill_gp = grid::gpar(col = "gold"), seed = 1L
+  )
+  expect_true(any(vapply(grid::makeContent(g_poly)$children,
+                         inherits, logical(1L), "polygon")))
+
+  g_ell <- sketch_ellipse_grob(
+    0.5, 0.5, 0.3, 0.3, n_passes = 0L, fill_style = "solid",
+    fill_gp = grid::gpar(col = "gold"), seed = 1L
+  )
+  expect_true(any(vapply(grid::makeContent(g_ell)$children,
+                         inherits, logical(1L), "polygon")))
+
+  g_wedge <- sketch_wedge_grob(
+    0.5, 0.5, r = 0.4, start = 0, end = pi,
+    n_passes = 0L, fill_style = "solid",
+    fill_gp = grid::gpar(col = "gold"), seed = 1L
+  )
+  expect_true(any(vapply(grid::makeContent(g_wedge)$children,
+                         inherits, logical(1L), "polygon")))
+
+  g_call <- sketch_callout_grob(
+    0.3, 0.7, 0.8, 0.2, label = "hi", n_passes = 0L,
+    box_gp = grid::gpar(fill = "gold", col = "black"), seed = 1L
+  )
+  expect_true(any(vapply(grid::makeContent(g_call)$children,
+                         inherits, logical(1L), "polygon")))
+
+  g_note <- sketch_note_grob(
+    0.5, 0.5, label = "hi", n_passes = 0L, shadow = FALSE, tape = "none",
+    seed = 1L
+  )
+  expect_true(any(vapply(grid::makeContent(g_note)$children,
+                         inherits, logical(1L), "polygon")))
+
+  rings <- list(list(x = c(0.1, 0.9, 0.9, 0.1), y = c(0.1, 0.1, 0.9, 0.9)))
+  g_band <- sketch_band_grob(
+    rings, n_passes = 0L, fill_style = "solid", fill_col = "gold", seed = 1L
+  )
+  expect_true(any(vapply(grid::makeContent(g_band)$children,
+                         inherits, logical(1L), "pathgrob")))
+
+  g_dot <- sketch_dotplot_grob(
+    x = 0.5, stackpos = 1L, dia = 0.1, n_passes = 0L,
+    fill_gp = grid::gpar(col = "gold"), seed = 1L
+  )
+  expect_true(any(vapply(grid::makeContent(g_dot)$children,
+                         inherits, logical(1L), "polygon")))
+
+  grid::popViewport()
+})
+
+# ---- P0-9: NA/Inf guards across grobs ---------------------------------------
+
+test_that("grobs guard NA/Inf coordinates and parameters cleanly (P0-9)", {
+  grDevices::pdf(NULL); on.exit(grDevices::dev.off())
+  grid::pushViewport(grid::viewport(width = grid::unit(4, "in"),
+                                    height = grid::unit(4, "in")))
+
+  expect_no_error(grid::makeContent(
+    sketch_arrow_grob(c(0.1, NA), c(0.1, 0.2), c(0.5, 0.5), c(0.5, Inf),
+                      c(0.9, 0.9), c(0.9, 0.9), seed = 1L)
+  ))
+  expect_no_error(grid::makeContent(
+    sketch_callout_grob(NA_real_, 0.5, 0.8, 0.8, label = "x", seed = 1L)
+  ))
+  expect_no_error(grid::makeContent(
+    sketch_band_grob(list(list(x = c(0.1, Inf, 0.9, 0.9, 0.1),
+                               y = c(0.1, NaN, 0.1, 0.9, 0.9))),
+                     fill_col = "grey60", seed = 1L)
+  ))
+  expect_no_error(grid::makeContent(
+    sketch_dotplot_grob(x = c(0.3, NA, Inf), stackpos = c(1L, 1L, NA),
+                        dia = 0.1, fill_gp = grid::gpar(col = "navy"), seed = 1L)
+  ))
+  expect_no_error(grid::makeContent(
+    sketch_ellipse_grob(c(0.5, NA, Inf), c(0.5, 0.5, 0.5),
+                        c(0.2, Inf, 0.2), c(0.2, 0.2, NA),
+                        fill_style = "hachure", seed = 1L)
+  ))
+  # SketchNoteGrob scalar/finite validation on width, height, padding, angle
+  expect_length(grid::makeContent(sketch_note_grob(0.5, 0.5, "x", width = NA))$children, 0L)
+  expect_length(grid::makeContent(sketch_note_grob(0.5, 0.5, "x", height = Inf))$children, 0L)
+  expect_length(grid::makeContent(sketch_note_grob(0.5, 0.5, "x", padding = NA))$children, 0L)
+  expect_length(grid::makeContent(sketch_note_grob(0.5, 0.5, "x", angle = Inf))$children, 0L)
+  expect_length(grid::makeContent(sketch_note_grob(0.5, 0.5, "x", width = c(1, 2)))$children, 0L)
+
+  grid::popViewport()
+})
+
+# ---- P2-3: SketchCalloutGrob skips leader when target is inside box ---------
+
+test_that("SketchCalloutGrob skips leader/arrowhead when target lies inside box (P2-3)", {
+  grDevices::pdf(NULL); on.exit(grDevices::dev.off())
+  grid::pushViewport(grid::viewport(width = grid::unit(4, "in"),
+                                    height = grid::unit(4, "in")))
+
+  outside <- sketch_callout_grob(0.5, 0.5, 0.9, 0.9, label = "Target", seed = 1L)
+  inside  <- sketch_callout_grob(0.5, 0.5, 0.51, 0.51, label = "Target", seed = 1L)
+  no_lead <- sketch_callout_grob(0.5, 0.5, NA_real_, NA_real_, label = "Target", seed = 1L)
+
+  n_out <- length(grid::makeContent(outside)$children)
+  n_in  <- length(grid::makeContent(inside)$children)
+  n_no  <- length(grid::makeContent(no_lead)$children)
+
+  expect_gt(n_out, n_in)
+  expect_identical(n_in, n_no)
+
+  grid::popViewport()
+})
+
+test_that("arrowhead_grobs uses distinct per-stroke seeds while preserving stroke 1 (P2-3)", {
+  grDevices::pdf(NULL); on.exit(grDevices::dev.off())
+  grid::pushViewport(grid::viewport(width = grid::unit(4, "in"),
+                                    height = grid::unit(4, "in")))
+
+  # Mock arrowhead() returning two identical strokes to verify distinct seeds.
+  seg <- matrix(c(0, 1, 0, 0), ncol = 2L, dimnames = list(NULL, c("x", "y")))
+  fake_ah <- function(...) list(strokes = list(seg, seg), polygons = list(), dots = NULL)
+  grobs <- testthat::with_mocked_bindings(
+    arrowhead_grobs(0, 0, 0, 0.2, 0.4, "triangle_open",
+                    roughness = 1, n_passes = 1L, seed = 42L,
+                    gp = grid::gpar(col = "black")),
+    arrowhead = fake_ah
+  )
+  expect_length(grobs, 2L)
+  expect_false(identical(as.numeric(grobs[[1L]]$y), as.numeric(grobs[[2L]]$y)))
+  # Stroke 1 still uses seed_offset(42L, 200L) exactly.
+  ref1 <- roughen_polyline(seg[, "x"], seg[, "y"], roughness = 0.6,
+                           bowing = 0, n_passes = 1L,
+                           seed = seed_offset(42L, 200L))[[1L]]
+  expect_equal(as.numeric(grobs[[1L]]$x), unname(ref1[, "x"]))
+  expect_equal(as.numeric(grobs[[1L]]$y), unname(ref1[, "y"]))
+
+  grid::popViewport()
+})

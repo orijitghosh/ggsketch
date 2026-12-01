@@ -218,3 +218,27 @@ test_that("geometry snapshot — unit square hachure fill angle=0", {
   segs <- hachure_fill(px, py, hachure_gap = 0.25, hachure_angle = 0, seed = 42L)
   expect_snapshot_geometry(segs)
 })
+
+# ---- P0-11 & P1-6: hachure_gap validation and near-horizontal edge clamp ----
+
+test_that("hachure_fill and hachure_fill_multi reject invalid hachure_gap (P0-11)", {
+  px <- c(0, 1, 1, 0); py <- c(0, 0, 1, 1)
+  rings <- list(list(x = px, y = py))
+  bad_gaps <- list(0, -0.1, NA_real_, NaN, Inf, -Inf, "0.1", c(0.1, 0.2))
+  for (g in bad_gaps) {
+    expect_error(hachure_fill(px, py, hachure_gap = g), class = "rlang_error")
+    expect_error(hachure_fill_multi(rings, hachure_gap = g), class = "rlang_error")
+  }
+})
+
+test_that("nearly-horizontal edges never overshoot the polygon x-span (P1-6)", {
+  # Bottom edge starts at y = 0.2 + 5e-10 and rises by dy = 1.5e-9 to y = 0.2 + 2e-9:
+  # enters AET on the y = 0.2 scanline with huge inv_slope (~6.67e8).
+  px <- c(0, 1, 1, 0)
+  py <- c(0.2 + 5e-10, 0.2 + 2e-9, 1, 1)
+  segs <- hachure_fill(px, py, hachure_gap = 0.2, hachure_angle = 0,
+                       roughness = 0, seed = 1L)
+  expect_gt(length(segs), 0L)
+  all_x <- unlist(lapply(segs, function(m) m[, "x"]))
+  expect_true(all(all_x >= -1e-9 & all_x <= 1 + 1e-9))
+})
