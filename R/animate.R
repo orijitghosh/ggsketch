@@ -39,6 +39,54 @@ pick_png_device <- function(device = NULL) {
   }
 }
 
+# Validate animation timing arguments shared by animate_sketch() and
+# boil_gganimate().
+validate_anim_timing <- function(nframes, fps, call = rlang::caller_env()) {
+  if (!is.numeric(nframes) || length(nframes) != 1L ||
+      is.na(nframes) || !is.finite(nframes) ||
+      nframes < 2 || nframes > .Machine$integer.max) {
+    cli::cli_abort(
+      "{.arg nframes} must be a single finite number >= 2.",
+      call = call
+    )
+  }
+  if (!is.numeric(fps) || length(fps) != 1L ||
+      is.na(fps) || !is.finite(fps) || fps <= 0) {
+    cli::cli_abort(
+      "{.arg fps} must be a single finite number > 0.",
+      call = call
+    )
+  }
+  list(nframes = as.integer(nframes), fps = as.double(fps))
+}
+
+# Validate optional seed argument shared by animate_sketch() and
+# boil_gganimate(). Returns NULL or a finite double so downstream arithmetic
+# can avoid 32-bit integer overflow.
+validate_anim_seed <- function(seed, call = rlang::caller_env()) {
+  if (is.null(seed)) return(NULL)
+  if (!is.numeric(seed) || length(seed) != 1L ||
+      is.na(seed) || !is.finite(seed)) {
+    cli::cli_abort(
+      "{.arg seed} must be {.code NULL} or a single finite number.",
+      call = call
+    )
+  }
+  as.double(seed)
+}
+
+# Open a frame device, run `draw_fn()`, and guarantee the opened device is
+# closed even on error or user interrupt (never leaks open devices).
+render_frame_file <- function(open_dev, path, width, height, units, res,
+                              background, draw_fn) {
+  open_dev(path, width, height, units, res, background)
+  dev_id <- grDevices::dev.cur()
+  tryCatch(
+    draw_fn(),
+    finally = if (dev_id %in% grDevices::dev.list()) grDevices::dev.off(dev_id)
+  )
+}
+
 # Stitch frames into a GIF (gifski or magick), or return the frame paths.
 assemble_animation <- function(frames, file, fps, loop, renderer,
                                 width_px, height_px) {
@@ -50,7 +98,7 @@ assemble_animation <- function(frames, file, fps, loop, renderer,
     pick <- if (have_gifski) "gifski" else if (have_magick) "magick" else "none"
   }
   if (is.null(file) || pick == "none") {
-    if (!is.null(file) && pick == "none") {
+    if (!is.null(file) && renderer == "auto" && pick == "none") {
       cli::cli_warn(c(
         "Neither {.pkg gifski} nor {.pkg magick} is installed.",
         "i" = "Returning the {length(frames)} frame path{?s} instead of writing {.path {file}}."
@@ -115,7 +163,10 @@ assemble_animation <- function(frames, file, fps, loop, renderer,
 #'   graphics device (`units` one of `"in"`, `"cm"`, `"mm"`, `"px"`).
 #' @param background Frame background colour. Default `"white"`.
 #' @param device Graphics device: `"ragg"` (default when installed) or `"png"`.
-#' @param seed Base seed (`NULL` uses `getOption("ggsketch.seed", 1L)`).
+#' @param seed Optional integer seed shifting the animation's roughening
+#'   sequence (`NULL`, the default, keeps frame 1 identical to the static render;
+#'   `seed = 1L` also matches the static render, while other values shift all
+#'   resolved seeds deterministically for both `"boil"` and `"draw_on"`).
 #' @param renderer GIF backend: `"auto"` (default), `"gifski"`, `"magick"`, or
 #'   `"none"` (always return frame paths).
 #' @param loop Loop the GIF forever? Default `TRUE`.
@@ -160,8 +211,16 @@ animate_sketch <- function(plot,
   if (!is_ggplot(plot)) {
     cli::cli_abort("{.arg plot} must be a {.cls ggplot} object.")
   }
-  nframes <- max(2L, as.integer(nframes))
-  base    <- as.integer((seed %||% getOption("ggsketch.seed", 1L))[[1L]])
+  timing   <- validate_anim_timing(nframes, fps)
+  nframes  <- timing$nframes
+  fps      <- timing$fps
+  seed_val <- validate_anim_seed(seed)
+
+  # When seed is NULL, base_offset = 0L so frame 1 matches the static render.
+  # When seed is explicitly given, shift by (seed - 1) mod (2^31 - 1) via
+  # seed_offset() (double arithmetic, never overflows 32-bit int), so seed = 1L
+  # still matches the static render while distinct seeds give distinct sequences.
+  base_offset <- if (is.null(seed_val)) 0L else seed_offset(seed_val, -1)
 
   frame_dir <- tempfile("ggsketch_frames_")
   dir.create(frame_dir)
@@ -172,53 +231,142 @@ animate_sketch <- function(plot,
   open_dev <- pick_png_device(device)
 
   if (type == "boil") {
-    # Save and restore the jitter option (frame 1 == static render).
+    # Save and restore the jitter option (frame 1 == static render when seed is
+    # NULL or 1L).
     old_jit <- getOption("ggsketch.seed_jitter")
     on.exit(options(ggsketch.seed_jitter = old_jit), add = TRUE)
     # Frame cache: the build (stats, scales, layout) is seed-independent - only
     # the *draw* reads the jitter - so compute it once and re-table per frame
-    # instead of rebuilding the whole plot each time. Frame 1 is still identical
-    # to the static render.
+    # instead of rebuilding the whole plot each time.
     built <- ggplot2::ggplot_build(plot)
     for (f in seq_len(nframes)) {
-      # frame 1 -> jitter 0 (identical to the static render); later frames step
-      # every seed by a growing multiple of the stride.
-      options(ggsketch.seed_jitter = (f - 1L) * .boil_stride)
-      open_dev(frames[f], width, height, units, res, background)
-      tryCatch({
+      jit <- seed_offset(base_offset, as.double(f - 1L) * as.double(.boil_stride))
+      options(ggsketch.seed_jitter = jit)
+      render_frame_file(open_dev, frames[f], width, height, units, res,
+                        background, function() {
         grid::grid.newpage()
         grid::grid.draw(ggplot2::ggplot_gtable(built))
-      }, error = function(e) { grDevices::dev.off(); stop(e) })
-      grDevices::dev.off()
+      })
     }
     options(ggsketch.seed_jitter = old_jit)
   } else {
-    # draw_on: the wobble is fixed (built once); each frame reveals a growing
-    # fraction of the finished drawing behind a moving clip wipe.
-    grb    <- ggplot2::ggplotGrob(plot)
-    canvas <- grob_canvas(grb, background)
+    # draw_on: the wobble is fixed (built once on the frame device so physical
+    # paper ruling sees the exact frame dimensions); each frame reveals a
+    # growing fraction of the finished drawing.
+    if (!is.null(seed_val)) {
+      old_jit <- getOption("ggsketch.seed_jitter")
+      on.exit(options(ggsketch.seed_jitter = old_jit), add = TRUE)
+      options(ggsketch.seed_jitter = base_offset)
+    }
+    state <- new.env(parent = emptyenv())
+    state$grb    <- NULL
+    state$canvas <- background
     for (f in seq_len(nframes)) {
       reveal <- ease_fraction(f / nframes, easing)
-      open_dev(frames[f], width, height, units, res, background)
-      tryCatch(draw_reveal(grb, reveal, direction, canvas),
-               error = function(e) { grDevices::dev.off(); stop(e) })
-      grDevices::dev.off()
+      render_frame_file(open_dev, frames[f], width, height, units, res,
+                        background, function() {
+        if (is.null(state$grb)) {
+          state$grb    <- ggplot2::ggplotGrob(plot)
+          state$canvas <- grob_canvas(state$grb, background)
+        }
+        draw_reveal(state$grb, reveal, direction, state$canvas)
+      })
+    }
+    if (!is.null(seed_val)) {
+      options(ggsketch.seed_jitter = old_jit)
     }
   }
 
   width_px  <- if (units == "px") width  else round(width  * res / dev_per_inch(units))
   height_px <- if (units == "px") height else round(height * res / dev_per_inch(units))
 
-  assemble_animation(frames, file, fps, loop, renderer, width_px, height_px)
+  out <- assemble_animation(frames, file, fps, loop, renderer, width_px, height_px)
+  if (!is.null(file) && identical(out, file) && file.exists(file)) {
+    unlink(frame_dir, recursive = TRUE)
+  }
+  invisible(out)
+}
+
+# Recursively inspect a background grob (rectGrob, SketchPolygonGrob, or gTree
+# from element_sketch_rect() / element_sketch_paper()) for its fill colour.
+extract_grob_fill <- function(g) {
+  if (is.null(g) || !is.list(g)) return(NULL)
+  for (cand in list(g$gp$fill, g$fill_gp$col)) {
+    if (!is.null(cand) && length(cand) >= 1L && !is.na(cand[[1L]])) {
+      return(cand[[1L]])
+    }
+  }
+  if (inherits(g, "gTree") && length(g$children) > 0L) {
+    for (ch in g$children) {
+      f <- extract_grob_fill(ch)
+      if (!is.null(f)) return(f)
+    }
+  }
+  NULL
 }
 
 # Pull the plot's canvas (plot.background) colour out of a built ggplotGrob, so
 # the reveal mask matches the drawing's own ground rather than a guessed colour.
 grob_canvas <- function(grob, fallback) {
-  bg <- tryCatch(grob$grobs[[which(grob$layout$name == "background")[1L]]],
-                 error = function(e) NULL)
-  fill <- bg$gp$fill %||% NULL
+  bg <- tryCatch({
+    idx <- which(grob$layout$name == "background")
+    if (length(idx) == 0L) NULL else grob$grobs[[idx[1L]]]
+  }, error = function(e) NULL)
+  fill <- extract_grob_fill(bg)
   if (is.null(fill) || length(fill) != 1L || is.na(fill)) fallback else fill
+}
+
+# Test whether a colour is fully opaque (alpha == 255). Returns FALSE for NA,
+# NULL, "transparent", or translucent colours.
+is_opaque_colour <- function(col) {
+  if (is.null(col) || length(col) != 1L || is.na(col)) return(FALSE)
+  if (identical(tolower(col), "transparent")) return(FALSE)
+  rgba <- tryCatch(grDevices::col2rgb(col, alpha = TRUE), error = function(e) NULL)
+  if (is.null(rgba)) return(FALSE)
+  rgba["alpha", 1L] >= 255L
+}
+
+# Check whether the active graphics device supports alpha viewport masks
+# (R >= 4.1 on ragg, cairo png, pdf, etc.).
+device_supports_alpha_mask <- function() {
+  if (getRversion() < "4.1.0") return(FALSE)
+  caps <- tryCatch(grDevices::dev.capabilities(), error = function(e) NULL)
+  if (is.null(caps) || is.null(caps$masks)) return(FALSE)
+  isTRUE("alpha" %in% as.character(caps$masks)) || isTRUE(caps$masks)
+}
+
+# Build the alpha-mask grob for the revealed region of a draw_on frame.
+reveal_mask_grob <- function(reveal, direction) {
+  gp <- grid::gpar(fill = "black", col = NA)
+  if (direction == "radial") {
+    w_in    <- as.numeric(grid::convertWidth(grid::unit(1, "npc"), "inches"))
+    h_in    <- as.numeric(grid::convertHeight(grid::unit(1, "npc"), "inches"))
+    rmax_in <- 0.5 * sqrt(w_in^2 + h_in^2) * 1.02
+    rad_in  <- reveal * rmax_in
+    return(grid::circleGrob(
+      x = grid::unit(0.5, "npc"),
+      y = grid::unit(0.5, "npc"),
+      r = grid::unit(rad_in, "inches"),
+      gp = gp
+    ))
+  }
+  if (direction == "diag") {
+    k     <- 2 * reveal - 1
+    sq    <- matrix(c(0, 0, 1, 0, 1, 1, 0, 1), ncol = 2L, byrow = TRUE)
+    showp <- clip_halfplane(sq, a = 1, b = -1, c = k)
+    if (nrow(showp) < 3L) return(NULL)
+    return(grid::polygonGrob(showp[, 1L], showp[, 2L], gp = gp))
+  }
+  switch(direction,
+    lr = grid::rectGrob(x = 0, y = 0, width = reveal, height = 1,
+                        just = c("left", "bottom"), gp = gp),
+    rl = grid::rectGrob(x = 1, y = 0, width = reveal, height = 1,
+                        just = c("right", "bottom"), gp = gp),
+    bt = grid::rectGrob(x = 0, y = 0, width = 1, height = reveal,
+                        just = c("left", "bottom"), gp = gp),
+    tb = grid::rectGrob(x = 0, y = 1, width = 1, height = reveal,
+                        just = c("left", "top"), gp = gp)
+  )
 }
 
 # Map a linear frame fraction t in [0,1] through an easing curve, so a draw-on
@@ -266,30 +414,60 @@ clip_halfplane <- function(poly, a, b, c) {
   do.call(rbind, out)
 }
 
-# Draw `grob` revealing only `reveal` (0..1) of it. ggplot panels render with
-# `clip = "off"`, so an outer clip viewport does not hold; instead the whole grob
-# is drawn and the not-yet-revealed region is painted over with an opaque mask in
-# the plot's own canvas colour - a wipe that works regardless of panel clipping.
-# `direction` is a straight wipe (lr/rl/bt/tb), a diagonal wipe (diag), or a
-# circular iris opening from the centre (radial).
+# Draw `grob` revealing only `reveal` (0..1) of it. On devices supporting alpha
+# viewport masks (ragg, cairo png, pdf on R >= 4.1), masks the grob directly so
+# transparent/translucent grounds, textured papers, and ggplot2's clip = "off"
+# viewports all reveal cleanly across every wipe direction. Falls back to an
+# opaque overpaint mask on legacy devices without mask support.
 draw_reveal <- function(grob, reveal, direction, canvas) {
   reveal <- max(min(reveal, 1), 0)
   grid::grid.newpage()
+  if (reveal >= 1) {
+    grid::grid.draw(grob)
+    return(invisible())
+  }
+  opaque_canvas <- is_opaque_colour(canvas)
+  if (reveal <= 0) {
+    if (opaque_canvas) {
+      grid::grid.rect(gp = grid::gpar(fill = canvas, col = NA))
+    }
+    return(invisible())
+  }
+
+  if (device_supports_alpha_mask()) {
+    if (opaque_canvas) {
+      grid::grid.rect(gp = grid::gpar(fill = canvas, col = NA))
+    }
+    mask <- reveal_mask_grob(reveal, direction)
+    if (!is.null(mask)) {
+      grid::pushViewport(grid::viewport(mask = mask))
+      on.exit(grid::popViewport(), add = TRUE)
+      grid::grid.draw(grob)
+    }
+    return(invisible())
+  }
+
+  # Legacy fallback for devices without alpha-mask support.
   grid::grid.draw(grob)
-  if (reveal >= 1) return(invisible())
+  if (!opaque_canvas) return(invisible())
   hide    <- 1 - reveal
   mask_gp <- grid::gpar(fill = canvas, col = NA)
 
   if (direction == "radial") {
-    # Reveal an expanding disc from the centre: mask = canvas square with a
-    # circular hole (even-odd fill), so only inside the disc shows.
-    rmax <- sqrt(0.5) * 1.02            # centre-to-corner in npc (+ epsilon)
-    rad  <- reveal * rmax
-    th   <- seq(0, 2 * pi, length.out = 65L)
-    sq_x <- c(0, 1, 1, 0); sq_y <- c(0, 0, 1, 1)
-    ci_x <- 0.5 + rad * cos(th); ci_y <- 0.5 + rad * sin(th)
+    # True circular iris in device inches: canvas rect with a circular hole
+    # (even-odd fill), so non-square aspect ratios stay circular.
+    w_in    <- as.numeric(grid::convertWidth(grid::unit(1, "npc"), "inches"))
+    h_in    <- as.numeric(grid::convertHeight(grid::unit(1, "npc"), "inches"))
+    rmax_in <- 0.5 * sqrt(w_in^2 + h_in^2) * 1.02
+    rad_in  <- reveal * rmax_in
+    th      <- seq(0, 2 * pi, length.out = 65L)
+    sq_x    <- c(0, w_in, w_in, 0)
+    sq_y    <- c(0, 0, h_in, h_in)
+    ci_x    <- w_in / 2 + rad_in * cos(th)
+    ci_y    <- h_in / 2 + rad_in * sin(th)
     mask <- grid::pathGrob(
-      x = c(sq_x, ci_x), y = c(sq_y, ci_y),
+      x = grid::unit(c(sq_x, ci_x), "inches"),
+      y = grid::unit(c(sq_y, ci_y), "inches"),
       id = c(rep(1L, 4L), rep(2L, length(th))),
       rule = "evenodd", gp = mask_gp
     )
@@ -301,8 +479,8 @@ draw_reveal <- function(grob, reveal, direction, canvas) {
     # Wipe along the top-left -> bottom-right diagonal. Reveal where the diagonal
     # progress (x + (1 - y)) / 2 <= reveal, i.e. x - y <= 2*reveal - 1. Mask the
     # complementary half-plane.
-    k    <- 2 * reveal - 1
-    sq   <- matrix(c(0, 0, 1, 0, 1, 1, 0, 1), ncol = 2L, byrow = TRUE)
+    k     <- 2 * reveal - 1
+    sq    <- matrix(c(0, 0, 1, 0, 1, 1, 0, 1), ncol = 2L, byrow = TRUE)
     hidep <- clip_halfplane(sq, a = -1, b = 1, c = -k)   # keep -x + y <= -k
     if (nrow(hidep) >= 3L) {
       grid::grid.draw(grid::polygonGrob(hidep[, 1L], hidep[, 2L], gp = mask_gp))
@@ -311,8 +489,8 @@ draw_reveal <- function(grob, reveal, direction, canvas) {
   }
 
   rect <- switch(direction,
-    lr = grid::rectGrob(x = reveal, width = hide, just = "left",  gp = mask_gp),
-    rl = grid::rectGrob(x = 0,      width = hide, just = "left",  gp = mask_gp),
+    lr = grid::rectGrob(x = reveal, width = hide, just = "left",   gp = mask_gp),
+    rl = grid::rectGrob(x = 0,      width = hide, just = "left",   gp = mask_gp),
     bt = grid::rectGrob(y = 1,      height = hide, just = "top",   gp = mask_gp),
     tb = grid::rectGrob(y = 0,      height = hide, just = "bottom", gp = mask_gp)
   )

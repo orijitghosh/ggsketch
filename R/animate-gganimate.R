@@ -109,10 +109,20 @@ boil_gganimate <- function(animation,
       "i" = "Add a {.fn transition_*} (e.g. {.fn transition_states}) to your ggsketch plot."
     ))
   }
-  nframes   <- max(2L, as.integer(nframes))
-  detail    <- max(1L, as.integer(detail))
-  intensity <- max(0, intensity)
-  start     <- as.integer((seed %||% 0L)[[1L]])
+  timing    <- validate_anim_timing(nframes, fps)
+  nframes   <- timing$nframes
+  fps       <- timing$fps
+  if (!is.numeric(detail) || length(detail) != 1L ||
+      is.na(detail) || !is.finite(detail) || detail < 1) {
+    cli::cli_abort("{.arg detail} must be a single finite number >= 1.")
+  }
+  if (!is.numeric(intensity) || length(intensity) != 1L ||
+      is.na(intensity) || !is.finite(intensity) || intensity < 0) {
+    cli::cli_abort("{.arg intensity} must be a single finite number >= 0.")
+  }
+  detail    <- as.integer(detail)
+  intensity <- as.double(intensity)
+  start     <- validate_anim_seed(seed) %||% 0
 
   prerender   <- gganimate_internal("prerender")
   get_nframes <- gganimate_internal("get_nframes")
@@ -121,6 +131,45 @@ boil_gganimate <- function(animation,
   # Map our device names to gganimate's device strings.
   dev <- device %||% (if (requireNamespace("ragg", quietly = TRUE)) "ragg" else "png")
   dev <- switch(dev, ragg = "ragg_png", png = "png", dev)
+  dev_lower <- tolower(dev)
+
+  # gifski only encodes PNG files; guard non-PNG devices (e.g. "svglite") when
+  # an output file is requested so we route cleanly to magick or warn instead of
+  # letting gifski crash on .svg frames.
+  is_non_png <- !(dev_lower %in% c("ragg_png", "png", "current"))
+  if (is_non_png && !is.null(file) && renderer != "none") {
+    have_magick <- requireNamespace("magick", quietly = TRUE)
+    if (renderer == "auto") {
+      if (have_magick) {
+        cli::cli_inform(c(
+          "i" = "{.pkg gifski} only encodes PNG frames; using {.pkg magick} for {.val {dev}} frames."
+        ))
+        renderer <- "magick"
+      } else {
+        cli::cli_warn(c(
+          "{.pkg gifski} cannot encode {.val {dev}} frames and {.pkg magick} is not installed.",
+          "i" = "Returning the frame paths instead of writing {.path {file}}."
+        ))
+        renderer <- "none"
+        file     <- NULL
+      }
+    } else if (renderer == "gifski") {
+      if (have_magick) {
+        cli::cli_warn(c(
+          "{.pkg gifski} only encodes PNG frames and cannot encode {.val {dev}} frames.",
+          "i" = "Falling back to {.pkg magick} to write {.path {file}}."
+        ))
+        renderer <- "magick"
+      } else {
+        cli::cli_warn(c(
+          "{.pkg gifski} only encodes PNG frames and cannot encode {.val {dev}} frames.",
+          "i" = "Returning the frame paths instead of writing {.path {file}}."
+        ))
+        renderer <- "none"
+        file     <- NULL
+      }
+    }
+  }
 
   # Build the tweened scene, then resolve which frames to render.
   total  <- (nframes - 1L) * detail + 1L
@@ -131,6 +180,8 @@ boil_gganimate <- function(animation,
   # Wrap the scene's per-frame draw so each frame boils. The wrapper runs once
   # per rendered frame; a counter (not the frame index, which may be non-
   # contiguous) keys the jitter, so frame 1 is un-boiled and the run reproduces.
+  # Use double arithmetic modulo 2^31 - 1 so large seeds never overflow 32-bit
+  # integers into NA.
   scene <- built$scene
   orig  <- scene$plot_frame
   counter <- 0L
@@ -138,20 +189,51 @@ boil_gganimate <- function(animation,
   on.exit(options(ggsketch.seed_jitter = old_jit), add = TRUE)
   scene$plot_frame <- function(self, plot, i, ...) {
     counter <<- counter + 1L
-    options(ggsketch.seed_jitter =
-              as.integer((start + counter - 1L) * .boil_stride * intensity))
+    jit <- as.integer(
+      floor((as.double(start) + as.double(counter - 1L)) *
+              as.double(.boil_stride) * as.double(intensity)) %% 2147483647
+    )
+    options(ggsketch.seed_jitter = jit)
     orig(plot, i, ...)
   }
 
-  frame_vars <- draw_frames(
-    plot = built, frames = frame_ind, device = dev, ref_frame = 1L,
-    width = width, height = height, units = units, res = res,
-    background = background, bg = background
-  )
+  run_draw <- function() {
+    draw_frames(
+      plot = built, frames = frame_ind, device = dev, ref_frame = 1L,
+      width = width, height = height, units = units, res = res,
+      background = background, bg = background
+    )
+  }
+  frame_vars <- if (dev_lower == "current") {
+    withCallingHandlers(
+      run_draw(),
+      warning = function(w) {
+        if (grepl("argument is not a function", conditionMessage(w), fixed = TRUE)) {
+          invokeRestart("muffleWarning")
+        }
+      }
+    )
+  } else {
+    run_draw()
+  }
   options(ggsketch.seed_jitter = old_jit)
 
-  frames    <- frame_vars$frame_source
+  frames <- frame_vars$frame_source
+  if (is.null(frames) || length(frames) == 0L) {
+    if (!is.null(file) && renderer != "none") {
+      cli::cli_warn(c(
+        "{.arg device} = {.val {dev}} renders directly to the active device and produces no frame files.",
+        "i" = "Cannot write {.path {file}}; returning an empty character vector."
+      ))
+    }
+    return(invisible(character(0)))
+  }
+
   width_px  <- if (units == "px") width  else round(width  * res / dev_per_inch(units))
   height_px <- if (units == "px") height else round(height * res / dev_per_inch(units))
-  assemble_animation(frames, file, fps, loop, renderer, width_px, height_px)
+  out <- assemble_animation(frames, file, fps, loop, renderer, width_px, height_px)
+  if (!is.null(file) && identical(out, file) && file.exists(file)) {
+    unlink(unique(dirname(frames)), recursive = TRUE)
+  }
+  invisible(out)
 }

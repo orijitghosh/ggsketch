@@ -53,7 +53,10 @@ graphics device (\code{units} one of \code{"in"}, \code{"cm"}, \code{"mm"}, \cod
 
 \item{device}{Graphics device: \code{"ragg"} (default when installed) or \code{"png"}.}
 
-\item{seed}{Base seed (\code{NULL} uses \code{getOption("ggsketch.seed", 1L)}).}
+\item{seed}{Optional integer seed shifting the animation's roughening
+sequence (\code{NULL}, the default, keeps frame 1 identical to the static render;
+\code{seed = 1L} also matches the static render, while other values shift all
+resolved seeds deterministically for both \code{"boil"} and \code{"draw_on"}).}
 
 \item{renderer}{GIF backend: \code{"auto"} (default), \code{"gifski"}, \code{"magick"}, or
 \code{"none"} (always return frame paths).}
