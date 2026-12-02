@@ -215,11 +215,17 @@ GeomSketchSf <- ggplot2::ggproto(
   use_defaults = function(self, data, params = list(),
                           modifiers = ggplot2::aes(), default_aes = NULL,
                           ...) {
+    has_da <- "default_aes" %in% names(formals(ggplot2::Geom$use_defaults))
+    call_ud <- function(geom, d, da = default_aes) {
+      if (has_da) {
+        geom$use_defaults(d, params, modifiers, default_aes = da, ...)
+      } else {
+        geom$use_defaults(d, params, modifiers, ...)
+      }
+    }
     kind <- sf_kind(data$geometry)
     if (is.null(kind)) {
-      return(ggplot2::ggproto_parent(ggplot2::Geom, self)$use_defaults(
-        data, params, modifiers, default_aes = default_aes, ...
-      ))
+      return(call_ud(ggplot2::ggproto_parent(ggplot2::Geom, self), data))
     }
     geoms <- list(point = GeomSketchPoint, line = GeomSketchPath,
                   other = GeomSketchSfPolygon,
@@ -239,15 +245,20 @@ GeomSketchSf <- ggplot2::ggproto(
             coll_aes[[nm]] <- pt_aes[[nm]]
           }
         }
-        part <- ggplot2::ggproto_parent(ggplot2::Geom, self)$use_defaults(
-          data[rows, cols, drop = FALSE], params, modifiers,
-          default_aes = coll_aes, ...
-        )
+        if (has_da) {
+          part <- ggplot2::ggproto_parent(ggplot2::Geom, self)$use_defaults(
+            data[rows, cols, drop = FALSE], params, modifiers,
+            default_aes = coll_aes, ...
+          )
+        } else {
+          coll_geom <- ggplot2::ggproto(NULL, GeomSketchSfPolygon,
+                                        default_aes = coll_aes)
+          part <- coll_geom$use_defaults(
+            data[rows, cols, drop = FALSE], params, modifiers, ...
+          )
+        }
       } else {
-        part <- geoms[[k]]$use_defaults(
-          data[rows, cols, drop = FALSE], params, modifiers,
-          default_aes = default_aes, ...
-        )
+        part <- call_ud(geoms[[k]], data[rows, cols, drop = FALSE])
       }
       part$roughness <- NULL  # points follow the layer's roughness instead
       for (nm in names(part)) {

@@ -89,12 +89,21 @@ test_that("boil_gganimate guards svglite device when writing a GIF", {
 
   # file != NULL with renderer = "auto" routes cleanly to magick when installed
   skip_if_not_installed("magick")
+  muffle_librsvg <- function(expr) {
+    withCallingHandlers(expr, warning = function(w) {
+      if (grepl("librsvg", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    })
+  }
   gif1 <- tempfile(fileext = ".gif")
   on.exit(unlink(gif1), add = TRUE)
   expect_message(
-    out1 <- boil_gganimate(anim, nframes = 2L, fps = 10, device = "svglite",
-                           file = gif1, renderer = "auto",
-                           width = 2, height = 2, res = 60),
+    out1 <- muffle_librsvg(
+      boil_gganimate(anim, nframes = 2L, fps = 10, device = "svglite",
+                     file = gif1, renderer = "auto",
+                     width = 2, height = 2, res = 60)
+    ),
     "magick"
   )
   expect_identical(out1, gif1)
@@ -105,9 +114,11 @@ test_that("boil_gganimate guards svglite device when writing a GIF", {
   gif2 <- tempfile(fileext = ".gif")
   on.exit(unlink(gif2), add = TRUE)
   expect_warning(
-    out2 <- boil_gganimate(anim, nframes = 2L, fps = 10, device = "svglite",
-                           file = gif2, renderer = "gifski",
-                           width = 2, height = 2, res = 60),
+    out2 <- muffle_librsvg(
+      boil_gganimate(anim, nframes = 2L, fps = 10, device = "svglite",
+                     file = gif2, renderer = "gifski",
+                     width = 2, height = 2, res = 60)
+    ),
     "gifski"
   )
   expect_identical(out2, gif2)

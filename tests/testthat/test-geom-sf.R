@@ -258,13 +258,15 @@ test_that("mixed-geometry sf with character shape does not crash", {
 
 test_that("GeomSketchSf$use_defaults forwards default_aes and evaluates collection once", {
   skip_if_not_installed("sf")
-  # NULL geometry forwards default_aes cleanly
-  d_null <- GeomSketchSf$use_defaults(
-    data.frame(x = 1),
-    default_aes = ggplot2::aes(colour = "navy", fill = "gold")
-  )
-  expect_identical(d_null$colour, "navy")
-  expect_identical(d_null$fill, "gold")
+  # NULL geometry forwards default_aes cleanly on ggplot2 >= 4.0
+  if ("default_aes" %in% names(formals(ggplot2::Geom$use_defaults))) {
+    d_null <- GeomSketchSf$use_defaults(
+      data.frame(x = 1),
+      default_aes = ggplot2::aes(colour = "navy", fill = "gold")
+    )
+    expect_identical(d_null$colour, "navy")
+    expect_identical(d_null$fill, "gold")
+  }
 
   # GEOMETRYCOLLECTION evaluates modifiers once (not twice)
   ext <- rbind(c(0, 0), c(4, 0), c(4, 4), c(0, 4), c(0, 0))

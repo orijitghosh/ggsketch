@@ -74,6 +74,18 @@ test_that("rough frame is reproducible for a fixed seed", {
 test_that("merge_element preserves sketch class and attrs on plain overrides", {
   sl <- element_sketch_line(colour = "grey40", linewidth = 0.6,
                             roughness = 0.7, seed = 5L)
+  # Subclass overriding plain element works on both ggplot2 3.5 and 4.0+
+  m_sub <- ggplot2::merge_element(
+    element_sketch_line(colour = "blue", roughness = 0.7, seed = 5L),
+    ggplot2::element_line(colour = "grey40", linewidth = 0.6)
+  )
+  expect_s3_class(m_sub, "element_sketch_line")
+  expect_identical(m_sub$colour, "blue")
+  expect_identical(m_sub$linewidth, 0.6)
+
+  skip_if(utils::packageVersion("ggplot2") < "4.0.0",
+          "plain-over-subclass merge_element requires ggplot2 >= 4.0")
+
   m_line <- ggplot2::merge_element(ggplot2::element_line(colour = "blue"), sl)
   expect_s3_class(m_line, "element_sketch_line")
   expect_identical(m_line$colour, "blue")

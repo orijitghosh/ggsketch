@@ -31,11 +31,19 @@ pick_png_device <- function(device = NULL) {
                     res = res, background = background)
     })
   }
-  cairo_ok <- capabilities("cairo")
+  # On macOS, capabilities("cairo") can report TRUE even when XQuartz is absent
+  # (causing grDevices::png(type = "cairo") to fail to load cairo.so). Always
+  # use native quartz on Darwin, and cairo on Linux/Windows when available.
+  if (identical(Sys.info()[["sysname"]], "Darwin")) {
+    return(function(path, width, height, units, res, background) {
+      grDevices::png(path, width = width, height = height, units = units,
+                     res = res, bg = background, type = "quartz")
+    })
+  }
+  png_type <- if (isTRUE(capabilities("cairo"))) "cairo" else NULL
   function(path, width, height, units, res, background) {
     grDevices::png(path, width = width, height = height, units = units,
-                   res = res, bg = background,
-                   type = if (cairo_ok) "cairo" else NULL)
+                   res = res, bg = background, type = png_type)
   }
 }
 

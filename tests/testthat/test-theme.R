@@ -106,6 +106,8 @@ test_that("theme_sketch(rough_frame = TRUE, paper = ...) works for all papers", 
 })
 
 test_that("user + theme(...) overrides merge cleanly onto rough_frame and paper", {
+  skip_if(utils::packageVersion("ggplot2") < "4.0.0",
+          "plain-over-subclass theme merge requires ggplot2 >= 4.0")
   grDevices::pdf(NULL); on.exit(grDevices::dev.off())
 
   th1 <- theme_sketch(rough_frame = TRUE) +
