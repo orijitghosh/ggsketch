@@ -20,10 +20,11 @@
 
   A tour of every ggsketch geom with runnable examples, from bars and
   lines to histograms, violins, intervals, Q-Q plots, quantile fits,
-  reference lines, curves, and annotations — plus the 2.0 additions:
-  dumbbell, slope, beeswarm, ridgeline, streamgraph, waffle, treemap and
-  calendar charts, hand-drawn networks and sf maps, drawing media,
-  watercolour fills, textured paper, and hand-drawn coordinate frames.
+  reference lines, curves, icons and annotations — plus the 2.0
+  additions: dumbbell, slope, beeswarm, ridgeline, streamgraph, waffle,
+  treemap and calendar charts, hand-drawn networks and sf maps, drawing
+  media, watercolour fills, textured paper, and hand-drawn coordinate
+  frames.
 
 - [Getting started with
   ggsketch](https://orijitghosh.github.io/ggsketch/articles/ggsketch.md):
@@ -38,7 +39,7 @@
   sketches](https://orijitghosh.github.io/ggsketch/articles/interactive.md):
 
   Tooltips, hover highlighting and click actions on sketch bars, points,
-  lines, boxes, labels and maps with ggiraph.
+  lines, boxes, labels, icons, waffles and maps with ggiraph.
 
 - [Theming &
   fonts](https://orijitghosh.github.io/ggsketch/articles/theming.md):

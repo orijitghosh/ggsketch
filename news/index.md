@@ -4,27 +4,29 @@
 
 Interactive sketch plots with ggiraph, sf maps built the way
 [`geom_sf()`](https://ggplot2.tidyverse.org/reference/ggsf.html) is, R’s
-point shapes, and fixes to the defaults that most plots touch. Some
-fixes change how existing plots draw (see Bug fixes): hatched fills pick
-their default gap in inches and stay inside their outlines, and on
-ggplot2 \>= 4.0 dark themes draw unmapped marks in a light ink.
+point shapes, hand-drawn icons and pictogram waffles, and fixes to the
+defaults that most plots touch. Some fixes change how existing plots
+draw (see Bug fixes): hatched fills pick their default gap in inches and
+stay inside their outlines, and on ggplot2 \>= 4.0 dark themes draw
+unmapped marks in a light ink.
 
 - **Interactive sketch plots with ggiraph.** New interactive versions of
-  the point, col, bar, histogram, rect, tile, polygon, area, ribbon,
-  line, path, step, segment, boxplot, text and sf geoms
+  the point, circle, col, bar, chicklet, histogram, rect, tile, polygon,
+  area, density, ribbon, line, path, step, segment, smooth, boxplot,
+  violin, pie, donut, text, label, icon, waffle and sf geoms
   ([`geom_sketch_point_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md),
   [`geom_sketch_line_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
   and so on) take ggiraph’s `tooltip`, `data_id`, `onclick` and other
   interactive aesthetics. Render the plot with
   [`ggiraph::girafe()`](https://davidgohel.github.io/ggiraph/reference/girafe.html)
-  and every stroke of a bar, point, line, box, label or map feature
-  shows its tooltip and highlights with the rest of its shape on hover.
-  Each filled shape, point and box also gets an invisible area under its
-  strokes, so the tooltip shows anywhere inside a hatched bar or an
-  empty box, not only on its lines, and each line gets an invisible band
-  about an eighth of an inch wide, so a thin, wobbly stroke is easy to
-  hover. On any other device the layers draw exactly as the sketch geoms
-  do. ggiraph is a suggested package.
+  and every stroke of a bar, point, icon, line, box, label, slice or map
+  feature shows its tooltip and highlights with the rest of its shape on
+  hover. Each filled shape, point, icon, slice and box also gets an
+  invisible area under its strokes, so the tooltip shows anywhere inside
+  a hatched bar or an empty box, not only on its lines, and each line
+  gets an invisible band about an eighth of an inch wide, so a thin,
+  wobbly stroke is easy to hover. On any other device the layers draw
+  exactly as the sketch geoms do. ggiraph is a suggested package.
 - **[`geom_sketch_sf()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_sf.md)
   is a real sf layer.** It is now built the way
   [`geom_sf()`](https://ggplot2.tidyverse.org/reference/ggsf.html) is,
@@ -83,6 +85,75 @@ ggplot2 \>= 4.0 dark themes draw unmapped marks in a light ink.
   the open circle that was always drawn, so plots that don’t set a shape
   are unchanged, bit for bit; a plot that sets `shape = 19` (the old
   default value) now gets a filled circle.
+- **Hand-drawn icons.** New
+  [`geom_sketch_icon()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_icon.md)
+  draws an icon at each point: 29 of them, drawn for the package, in
+  four groups (people, nature and weather, transport, objects and marks)
+  plus a square and a circle;
+  [`sketch_icons()`](https://orijitghosh.github.io/ggsketch/reference/sketch_icons.md)
+  lists them. Icons are filled silhouettes in their `colour` by default;
+  `fill` paints them in another colour and `filled = FALSE` draws
+  outlines, and the `fill_style` argument hatches or washes them. Map a
+  variable to `icon` as you would to `shape`: values that are icon
+  names, such as `"car"` and `"bike"`, are drawn as those icons, and
+  other values get icons in turn from
+  [`scale_icon_discrete()`](https://orijitghosh.github.io/ggsketch/reference/scale_icon_discrete.md).
+  [`scale_icon_manual()`](https://orijitghosh.github.io/ggsketch/reference/scale_icon_discrete.md)
+  and
+  [`scale_icon_identity()`](https://orijitghosh.github.io/ggsketch/reference/scale_icon_discrete.md)
+  pick them by hand, legend keys draw the icons,
+  [`register_sketch_icon()`](https://orijitghosh.github.io/ggsketch/reference/register_sketch_icon.md)
+  /
+  [`unregister_sketch_icon()`](https://orijitghosh.github.io/ggsketch/reference/unregister_sketch_icon.md)
+  manage icons of your own, and
+  [`icon_from_svg_path()`](https://orijitghosh.github.io/ggsketch/reference/icon_from_svg_path.md)
+  converts an SVG path string (`M`/`L`/`H`/`V`/`C`/`S`/`Q`/`T`/`Z`)
+  directly into icon geometry.
+- **Drawing media on every stroke geom.** `medium` (pen, ink, fountain
+  pen, ballpoint, brush, pencil, charcoal, pastel, chalk, marker,
+  highlighter, crayon, spray) now extends beyond the four core path
+  geoms to
+  [`geom_sketch_smooth()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_smooth.md),
+  [`geom_sketch_curve()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_curve.md),
+  [`geom_sketch_abline()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_abline.md)
+  / `hline()` / `vline()`,
+  [`geom_sketch_arrow()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_arrow.md),
+  [`geom_sketch_slope()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_slope.md),
+  [`geom_sketch_bump()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_bump.md),
+  [`geom_sketch_edge()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_edge.md),
+  [`geom_sketch_density()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_density.md),
+  [`geom_sketch_ecdf()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_ecdf.md),
+  [`geom_sketch_function()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_function.md),
+  [`geom_sketch_qq_line()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_qq.md),
+  and
+  [`geom_sketch_quantile()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_quantile.md).
+- **Full fill-style parity on multi-ring shapes and watercolour on
+  pies.**
+  [`sketch_fill_multi()`](https://orijitghosh.github.io/ggsketch/reference/sketch_fill_multi.md)
+  now implements all ten stroked styles (`"zigzag"`, `"zigzag_line"`,
+  `"scribble"`, `"dots"`, and `"dashed"` in addition to `"hachure"`,
+  `"cross_hatch"`, `"stipple"`, `"pencil_shade"`, and `"solid"`),
+  respecting holes across
+  [`geom_sketch_icon()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_icon.md),
+  pictogram waffles,
+  [`geom_sketch_sf()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_sf.md),
+  and
+  [`geom_sketch_contour_filled()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_contour_filled.md).
+  [`geom_sketch_pie()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_pie.md)
+  and
+  [`geom_sketch_donut()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_pie.md)
+  ([`sketch_wedge_grob()`](https://orijitghosh.github.io/ggsketch/reference/sketch_wedge_grob.md))
+  now also render `fill_style = "watercolor"`.
+- **Pictogram waffles.** `geom_sketch_waffle(icon = "person")` draws
+  each cell as an icon instead of a square, painted in the cell’s `fill`
+  and outlined in `colour` (`colour = NA` leaves bare silhouettes); map
+  `icon` to give each category its own. Icon cells are solid by default
+  and take any `fill_style`, and legend keys draw the icon.
+  `partial = TRUE` draws exact shares rather than rounding to whole
+  cells: a cell two categories share is cut between them, so 46.5% of 20
+  cells fills nine and three tenths. A cut square is drawn as two
+  narrower ones, and a cut icon’s two parts are drawn from the same
+  strokes, so its outline stays whole.
 - **Much faster sketch points.**
   [`geom_sketch_point()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point.md)
   now roughens every point in one batch and draws them all as a single
@@ -125,7 +196,7 @@ ggplot2 \>= 4.0 dark themes draw unmapped marks in a light ink.
   long strokes wander gently off course and back while their ends stay
   put (drift), and each stroke starts steady and grows shakier over its
   first few inches (fatigue). The effect scales with `roughness` and is
-  seeded like the rest of the sketch. Fills, points and text are
+  seeded like the rest of the sketch. Fills, points, icons and text are
   unchanged, and with the option unset (the default) every plot draws
   exactly as before.
   [`roughen_polyline()`](https://orijitghosh.github.io/ggsketch/reference/roughen_polyline.md)
@@ -272,6 +343,61 @@ ggplot2 \>= 4.0 dark themes draw unmapped marks in a light ink.
   failed to build when one group had a single point and another had
   more. Now the lone point’s group simply gets no mark, as it already
   did when it was the only group.
+- **Waffle cells keep their category’s aesthetics.**
+  [`geom_sketch_waffle()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_waffle.md)
+  gave every cell the first row’s other aesthetics, so with
+  `aes(colour = category)` every cell was outlined in the first
+  category’s colour, and fixed defaults overrode mapped `aes(colour = )`
+  and `aes(roughness = )`. Each category’s cells now take that
+  category’s first row, mapped `colour` and `roughness` are honoured,
+  and `NA`/non-finite/negative weights and invalid `n_rows`/`cells` are
+  handled cleanly.
+- **Theme merging, paper grounds, and dark themes.**
+  `theme_sketch(rough_frame = TRUE, paper = )`,
+  `sketch_style(..., rough_frame = TRUE)`, and user `+ theme(...)`
+  overrides on sketch elements now merge cleanly on ggplot2 \>= 4.0 (via
+  S7/S3 `merge_element` methods) and preserve rough elements on ggplot2
+  3.5.
+  [`element_sketch_paper()`](https://orijitghosh.github.io/ggsketch/reference/element_sketch_paper.md)
+  now renders via a Layer-2 `makeContent()` grob (`SketchPaperGrob`) so
+  it measures the live panel viewport, never opens a spurious
+  `Rplots.pdf` during
+  [`ggplotGrob()`](https://ggplot2.tidyverse.org/reference/ggplotGrob.html),
+  and couples paper grain per panel without mutating global
+  `options(ggsketch.wash_grain)`. Dark themes and dark papers now style
+  facet strips and panel borders consistently, and light papers always
+  use their own ink even if `dark = TRUE` was passed.
+- **Sketch points draw per panel and keep clean outlines.**
+  `GeomSketchPoint` now draws in `draw_panel()` rather than
+  `draw_group()`, so discrete groups and per-point interactive layers
+  get distinct seeded wobble, stack in data order, and share one batch
+  and stroke-governor budget. Filled point shapes no longer close open
+  run-on outline strokes with a straight chord, and `NA` values in
+  `size`, `roughness`, or coordinates no longer error.
+- **Animation, stroke, filler, and coord hardening.**
+  [`animate_sketch()`](https://orijitghosh.github.io/ggsketch/reference/animate_sketch.md)
+  now honours its `seed` argument, uses alpha-masked viewport reveals
+  and physical circular irises for `type = "draw_on"`, closes frame
+  devices cleanly on interrupt, and removes temporary frame directories
+  after writing a GIF;
+  [`boil_gganimate()`](https://orijitghosh.github.io/ggsketch/reference/boil_gganimate.md)
+  avoids 32-bit integer overflow on large seeds.
+  [`hachure_fill()`](https://orijitghosh.github.io/ggsketch/reference/hachure_fill.md)
+  /
+  [`hachure_fill_multi()`](https://orijitghosh.github.io/ggsketch/reference/hachure_fill_multi.md)
+  validate `hachure_gap > 0` and clamp nearly-horizontal edge
+  intersections inside polygon bounds.
+  [`stroke_ribbon()`](https://orijitghosh.github.io/ggsketch/reference/stroke_ribbon.md)
+  keeps per-vertex widths aligned when deduplicating vertices and fixes
+  180-degree reversals. Watercolour washes now multiply the user’s
+  `alpha` rather than overwriting it and close rings seamlessly.
+  `CoordSketch*` roughens explicit child grid/tick elements even when
+  the parent element is
+  [`element_blank()`](https://ggplot2.tidyverse.org/reference/element.html),
+  [`element_sketch_rect()`](https://orijitghosh.github.io/ggsketch/reference/element_sketch_line.md)
+  preserves non-npc units, and
+  [`element_sketch_line()`](https://orijitghosh.github.io/ggsketch/reference/element_sketch_line.md)
+  honours `lineend`.
 
 ## ggsketch 2.0.0
 

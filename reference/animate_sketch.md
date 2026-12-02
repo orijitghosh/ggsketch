@@ -84,7 +84,11 @@ animate_sketch(
 
 - seed:
 
-  Base seed (`NULL` uses `getOption("ggsketch.seed", 1L)`).
+  Optional integer seed shifting the animation's roughening sequence
+  (`NULL`, the default, keeps frame 1 identical to the static render;
+  `seed = 1L` also matches the static render, while other values shift
+  all resolved seeds deterministically for both `"boil"` and
+  `"draw_on"`).
 
 - renderer:
 

@@ -41,6 +41,20 @@ see the NOTICE file in the package sources for attribution.
   [`sketch_tremor()`](https://orijitghosh.github.io/ggsketch/reference/sketch_tremor.md).
   Default `NULL`: none, so strokes draw as they always have.
 
+- `ggsketch.wash_grain`:
+
+  Paper-tooth grain factor in `[0, 1]` used to feather watercolour
+  washes and textured medium strokes. Default `NULL`: automatically
+  tracks the active panel viewport's
+  [`paper_grain()`](https://orijitghosh.github.io/ggsketch/reference/paper_grain.md)
+  (or `0` on a plain ground). Set to a number to override.
+
+- `ggsketch.wash_bleed`:
+
+  Logical; when `TRUE` (the default), overlapping watercolour washes
+  mingle pigment along their shared boundaries. Set to `FALSE` to
+  disable wet-on-wet bleed.
+
 ## See also
 
 Useful links:

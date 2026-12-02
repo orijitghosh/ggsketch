@@ -64,6 +64,7 @@
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/geom_sketch_gantt.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/geom_sketch_hex.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/geom_sketch_histogram.html</loc></url>
+<url><loc>https://orijitghosh.github.io/ggsketch/reference/geom_sketch_icon.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/geom_sketch_jitter.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/geom_sketch_line.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/geom_sketch_linerange.html</loc></url>
@@ -106,17 +107,20 @@
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/ggsketch_save.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/hachure_fill.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/hachure_fill_multi.html</loc></url>
+<url><loc>https://orijitghosh.github.io/ggsketch/reference/icon_from_svg_path.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/index.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/leader_path.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/paper_grain.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/paper_primitives.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/paper_spec.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/register_sketch_font.html</loc></url>
+<url><loc>https://orijitghosh.github.io/ggsketch/reference/register_sketch_icon.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/repel_layout.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/rough_arc.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/rough_bezier.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/rough_ellipse.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/roughen_polyline.html</loc></url>
+<url><loc>https://orijitghosh.github.io/ggsketch/reference/scale_icon_discrete.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/scale_medium_discrete.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/scale_pressure_continuous.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/scale_roughness_continuous.html</loc></url>
@@ -133,6 +137,7 @@
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/sketch_fill_multi.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/sketch_font.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/sketch_graph.html</loc></url>
+<url><loc>https://orijitghosh.github.io/ggsketch/reference/sketch_icons.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/sketch_media.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/sketch_note_grob.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/sketch_palette.html</loc></url>
@@ -152,6 +157,7 @@
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/stroke_ribbon.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/theme_sketch.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/treemap_layout.html</loc></url>
+<url><loc>https://orijitghosh.github.io/ggsketch/reference/unregister_sketch_icon.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/wash_bleed.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/watercolor_wash.html</loc></url>
 <url><loc>https://orijitghosh.github.io/ggsketch/reference/watercolor_wash_multi.html</loc></url>

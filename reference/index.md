@@ -80,7 +80,8 @@ over time.
 - [`geom_sketch_histogram()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_histogram.md)
   [`geom_sketch_freqpoly()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_histogram.md)
   : Sketchy histogram and frequency polygon
-- [`geom_sketch_density()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_density.md)
+- [`GeomSketchDensity`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_density.md)
+  [`geom_sketch_density()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_density.md)
   : Sketchy density geom
 - [`StatSketchDensityRidges`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_ridgeline.md)
   [`GeomSketchRidgeline`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_ridgeline.md)
@@ -229,6 +230,35 @@ Square, nested and radial part-to-whole charts.
 - [`geom_sketch_sunburst()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_sunburst.md)
   : Sketchy sunburst (hierarchy) chart
 
+## Icons & pictograms
+
+Hand-drawn icons - people, nature and weather, transport, objects and
+marks - drawn at points, mapped by name or by scale, and extended with
+your own. `geom_sketch_waffle(icon = )` draws pictogram waffles.
+
+- [`geom_sketch_icon()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_icon.md)
+  : Sketchy icons
+
+- [`sketch_icons()`](https://orijitghosh.github.io/ggsketch/reference/sketch_icons.md)
+  : Icons for sketch plots
+
+- [`register_sketch_icon()`](https://orijitghosh.github.io/ggsketch/reference/register_sketch_icon.md)
+  : Add your own icon
+
+- [`unregister_sketch_icon()`](https://orijitghosh.github.io/ggsketch/reference/unregister_sketch_icon.md)
+  : Remove custom icons
+
+- [`icon_from_svg_path()`](https://orijitghosh.github.io/ggsketch/reference/icon_from_svg_path.md)
+  : Parse an SVG path string into icon shapes
+
+- [`scale_icon_discrete()`](https://orijitghosh.github.io/ggsketch/reference/scale_icon_discrete.md)
+  [`scale_icon_manual()`](https://orijitghosh.github.io/ggsketch/reference/scale_icon_discrete.md)
+  [`scale_icon_identity()`](https://orijitghosh.github.io/ggsketch/reference/scale_icon_discrete.md)
+  [`scale_icon_continuous()`](https://orijitghosh.github.io/ggsketch/reference/scale_icon_discrete.md)
+  :
+
+  Scales for the `icon` aesthetic
+
 ## Calendar & time
 
 Hand-drawn heatmaps over the calendar and whiteboard project plans.
@@ -264,8 +294,11 @@ force-directed layout (no graph dependency required).
 
 ## Maps
 
-Hand-drawn simple-features (sf) maps - roughened polygon, line and point
-geometry in one call (plots in planar coordinates).
+Hand-drawn simple-features (sf) maps built on
+[`stat_sf()`](https://ggplot2.tidyverse.org/reference/ggsf.html) and
+[`coord_sketch_sf()`](https://orijitghosh.github.io/ggsketch/reference/coord_sketch_sf.md) -
+projected polygon, line and point geometry with optional hand-drawn
+graticules.
 
 - [`GeomSketchSfPolygon`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_sf.md)
   [`GeomSketchSf`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_sf.md)
@@ -330,8 +363,9 @@ adds the boil on top of a gganimate data transition.
 ## Interactive
 
 Tooltips, hover highlighting and click actions with ggiraph for bars,
-points, lines, areas, boxplots, labels and maps: draw the layers, then
-render the plot with
+chicklets, points, circles, lines, smooths, areas, densities, violins,
+boxplots, pies, donuts, labels, icons, waffles and maps: draw the
+layers, then render the plot with
 [`ggiraph::girafe()`](https://davidgohel.github.io/ggiraph/reference/girafe.html).
 
 - [`geom_sketch_point_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
@@ -350,6 +384,16 @@ render the plot with
   [`geom_sketch_segment_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
   [`geom_sketch_boxplot_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
   [`geom_sketch_text_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
+  [`geom_sketch_icon_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
+  [`geom_sketch_waffle_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
+  [`geom_sketch_label_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
+  [`geom_sketch_violin_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
+  [`geom_sketch_density_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
+  [`geom_sketch_pie_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
+  [`geom_sketch_donut_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
+  [`geom_sketch_chicklet_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
+  [`geom_sketch_smooth_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
+  [`geom_sketch_circle_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
   : Interactive sketch geoms for ggiraph
 
 ## Text, annotations, theme & fonts
@@ -499,6 +543,7 @@ The sketchy `draw_key` functions wired into every geom.
 - [`draw_key_sketch_path()`](https://orijitghosh.github.io/ggsketch/reference/draw_key_sketch.md)
   [`draw_key_sketch_medium()`](https://orijitghosh.github.io/ggsketch/reference/draw_key_sketch.md)
   [`draw_key_sketch_point()`](https://orijitghosh.github.io/ggsketch/reference/draw_key_sketch.md)
+  [`draw_key_sketch_icon()`](https://orijitghosh.github.io/ggsketch/reference/draw_key_sketch.md)
   [`draw_key_sketch_polygon()`](https://orijitghosh.github.io/ggsketch/reference/draw_key_sketch.md)
   : Sketchy legend keys
 

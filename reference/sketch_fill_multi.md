@@ -3,11 +3,13 @@
 The band counterpart of
 [`sketch_fill()`](https://orijitghosh.github.io/ggsketch/reference/sketch_fill.md):
 fills a region described by several rings (outer pieces and holes) with
-one shared scan-line so holes are excluded. Supports the line-based
-styles `"hachure"` and `"cross_hatch"`; `"solid"` returns `NULL`
-(painted by an even-odd polygon fill in the grob). Any other style
-degrades to `"hachure"`, since the scribble/dots/dashed styles are
-defined per single ring.
+one shared scan-line so holes are excluded. Supports every stroked fill
+style (`"hachure"`, `"cross_hatch"`, `"zigzag"`, `"zigzag_line"`,
+`"scribble"`, `"dots"`, `"dashed"`, `"stipple"`, and `"pencil_shade"`);
+`"solid"` returns `NULL` (painted by an even-odd polygon fill in the
+grob) and `"watercolor"` returns an empty list (painted by
+[`watercolor_wash_multi()`](https://orijitghosh.github.io/ggsketch/reference/watercolor_wash_multi.md)
+in the grob).
 
 ## Usage
 

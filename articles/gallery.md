@@ -383,6 +383,99 @@ Use [`I()`](https://rdrr.io/r/base/AsIs.html) to pass raw roughness
 through unscaled, or `scale_roughness_continuous(range = ...)` to widen
 the band.
 
+### Icons
+
+[`geom_sketch_icon()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_icon.md)
+draws a hand-drawn icon at each point.
+[`sketch_icons()`](https://orijitghosh.github.io/ggsketch/reference/sketch_icons.md)
+lists the set: people, nature and weather, transport, objects and marks,
+and two plain shapes.
+
+``` r
+
+ic <- data.frame(icon = sketch_icons())
+ic$x <- (seq_len(nrow(ic)) - 1) %% 6
+ic$y <- -((seq_len(nrow(ic)) - 1) %/% 6)
+ggplot(ic, aes(x, y)) +
+  geom_sketch_icon(aes(icon = I(icon)), size = 11, colour = "#2C3E50",
+                   seed = 1L) +
+  geom_sketch_text(aes(label = icon), nudge_y = -0.42, size = 4) +
+  scale_y_continuous(expand = expansion(add = 0.55)) +
+  labs(title = "sketch_icons()", x = NULL, y = NULL) +
+  theme_sketch() +
+  theme(axis.text = element_blank())
+```
+
+![](gallery_files/figure-html/icons-all-1.png)
+
+Map a variable to `icon` as you would to `shape`. Values that are icon
+names are drawn as those icons, and the legend draws them too:
+
+``` r
+
+trips <- data.frame(
+  mode = c("bike", "bus", "car", "plane", "boat"),
+  km   = c(9, 18, 42, 610, 120),
+  co2  = c(0, 1.8, 7.6, 150, 22)
+)
+ggplot(trips, aes(km, co2, icon = mode, colour = mode)) +
+  geom_sketch_icon(size = 10, seed = 1L) +
+  scale_x_log10(expand = expansion(mult = 0.12)) +
+  scale_y_continuous(expand = expansion(mult = 0.12)) +
+  scale_colour_brewer(palette = "Dark2") +
+  labs(title = "aes(icon = mode)", x = "trip (km)", y = "kg CO2") +
+  theme_sketch()
+```
+
+![](gallery_files/figure-html/icons-mapped-1.png)
+
+Other values get icons in turn from
+[`scale_icon_discrete()`](https://orijitghosh.github.io/ggsketch/reference/scale_icon_discrete.md);
+pass it `icons` to choose them, or pair them up with
+[`scale_icon_manual()`](https://orijitghosh.github.io/ggsketch/reference/scale_icon_discrete.md).
+`fill` paints the inside in another colour, `fill_style` hatches it, and
+`filled = FALSE` leaves the outline:
+
+``` r
+
+st <- data.frame(x = rep(1:3, 2), y = rep(1:2, each = 3),
+                 icon = c("heart", "star", "house", "cup", "bulb", "leaf"))
+ggplot(st, aes(x, y, icon = I(icon))) +
+  geom_sketch_icon(data = st[st$y == 2, ], size = 16, colour = "#2C3E50",
+                   fill = "#F5B041", fill_style = "hachure", seed = 1L) +
+  geom_sketch_icon(data = st[st$y == 1, ], size = 16, colour = "#2C3E50",
+                   filled = FALSE, seed = 1L) +
+  scale_x_continuous(expand = expansion(add = 0.6)) +
+  scale_y_continuous(expand = expansion(add = 0.6)) +
+  labs(title = "fill_style = \"hachure\" and filled = FALSE",
+       x = NULL, y = NULL) +
+  theme_sketch() +
+  theme(axis.text = element_blank())
+```
+
+![](gallery_files/figure-html/icons-styles-1.png)
+
+[`register_sketch_icon()`](https://orijitghosh.github.io/ggsketch/reference/register_sketch_icon.md)
+adds an icon of your own from its coordinates: closed `fill` shapes (one
+inside another cuts a hole) and open `line` strokes.
+
+``` r
+
+register_sketch_icon(
+  "kite",
+  fill = data.frame(x = c(0, 0.6, 0, -0.6), y = c(1, 0.2, -0.6, 0.2)),
+  line = data.frame(x = c(0, 0.15, -0.15, 0), y = c(-0.6, -0.8, -1, -1.2))
+)
+set.seed(4)
+kites <- data.frame(x = runif(12), y = runif(12), a = runif(12, -30, 30))
+ggplot(kites, aes(x, y, angle = a)) +
+  geom_sketch_icon(icon = "kite", size = 12, colour = "#C0392B", seed = 1L) +
+  labs(title = "register_sketch_icon(\"kite\")", x = NULL, y = NULL) +
+  theme_sketch()
+```
+
+![](gallery_files/figure-html/icons-custom-1.png)
+
 ### Jitter and count
 
 [`geom_sketch_jitter()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_jitter.md)
@@ -1432,6 +1525,43 @@ ggplot(waf, aes(fill = grp, weight = spend)) +
 ```
 
 ![](gallery_files/figure-html/waffle-1.png)
+
+With `icon`, the cells are icons: a pictogram. `partial = TRUE` draws
+exact shares instead of rounding to whole cells, so a cell two
+categories share is cut between them – here 46.5% of 20 people is nine
+people and three tenths of the tenth.
+
+``` r
+
+votes <- data.frame(answer = c("Yes", "No", "Unsure"),
+                    n = c(46.5, 38.2, 15.3))
+ggplot(votes, aes(fill = answer, weight = n)) +
+  geom_sketch_waffle(icon = "person", partial = TRUE, cells = 20,
+                     n_rows = 4, seed = 1L) +
+  scale_fill_sketch() +
+  coord_equal() +
+  labs(title = "geom_sketch_waffle(icon = \"person\", partial = TRUE)") +
+  theme_void()
+```
+
+![](gallery_files/figure-html/waffle-pictogram-1.png)
+
+Map `icon` to give each category its own, and set `colour = NA` for bare
+silhouettes.
+
+``` r
+
+ggplot(votes, aes(fill = answer, weight = n, icon = answer)) +
+  geom_sketch_waffle(cells = 20, n_rows = 4, colour = NA, seed = 1L) +
+  scale_fill_sketch() +
+  scale_icon_manual(values = c(Yes = "check", No = "cross",
+                               Unsure = "face")) +
+  coord_equal() +
+  labs(title = "geom_sketch_waffle(aes(icon = answer))") +
+  theme_void()
+```
+
+![](gallery_files/figure-html/waffle-icons-1.png)
 
 [`geom_sketch_treemap()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_treemap.md)
 lays out nested rectangles by `area` (a squarified treemap) and can

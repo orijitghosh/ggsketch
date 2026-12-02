@@ -3,27 +3,39 @@
 These sketch geoms have interactive versions for the
 [ggiraph](https://davidgohel.github.io/ggiraph/) package:
 
-- points:
-  [`geom_sketch_point_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
-- bars:
+- points and circles:
+  [`geom_sketch_point_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md),
+  [`geom_sketch_circle_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
+- bars and chicklets:
   [`geom_sketch_col_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md),
   [`geom_sketch_bar_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md),
+  [`geom_sketch_chicklet_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md),
   [`geom_sketch_histogram_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
 - rectangles and tiles:
   [`geom_sketch_rect_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md),
   [`geom_sketch_tile_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
-- shapes and areas:
+- shapes, areas and densities:
   [`geom_sketch_polygon_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md),
   [`geom_sketch_area_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md),
+  [`geom_sketch_density_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md),
   [`geom_sketch_ribbon_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
-- lines:
+- lines and smooths:
   [`geom_sketch_line_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md),
   [`geom_sketch_path_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md),
   [`geom_sketch_step_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md),
-  [`geom_sketch_segment_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
-- boxes and labels:
+  [`geom_sketch_segment_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md),
+  [`geom_sketch_smooth_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
+- distributions and part-to-whole:
   [`geom_sketch_boxplot_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md),
-  [`geom_sketch_text_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
+  [`geom_sketch_violin_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md),
+  [`geom_sketch_pie_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md),
+  [`geom_sketch_donut_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
+- labels:
+  [`geom_sketch_text_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md),
+  [`geom_sketch_label_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
+- icons and waffles:
+  [`geom_sketch_icon_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md),
+  [`geom_sketch_waffle_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
 - maps:
   [`geom_sketch_sf_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
 
@@ -176,6 +188,33 @@ plain one, as it may here. To keep the hand in the browser, the font has
 to reach it too: for example, a web font under the family name the layer
 draws with, added through `girafe()`’s `dependencies` argument.
 
+## Icons and waffles
+
+Each icon of
+[`geom_sketch_icon_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
+takes its own tooltip, and each cell of
+[`geom_sketch_waffle_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
+takes its category’s. An invisible box under each icon reaches the
+tooltip anywhere around it, between a figure’s legs too, and with
+`partial = TRUE` the two parts of a cut icon are hovered apart.
+
+``` r
+
+votes <- data.frame(answer = c("Yes", "No", "Unsure"),
+                    share = c(46.5, 38.2, 15.3))
+
+p <- ggplot(votes, aes(fill = answer, weight = share)) +
+  geom_sketch_waffle_interactive(
+    aes(tooltip = paste0(answer, ": ", share, "%"), data_id = answer),
+    icon = "person", partial = TRUE, cells = 20, n_rows = 4
+  ) +
+  scale_fill_sketch(name = NULL) +
+  coord_equal() +
+  theme_void()
+
+girafe(ggobj = p, width_svg = 6, height_svg = 3.2)
+```
+
 ## Maps
 
 [`geom_sketch_sf_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
@@ -207,7 +246,8 @@ species plot above. The invisible areas under shapes and the bands along
 lines keep their fill hidden whatever colour the style gives them. To
 style the kinds of element apart, build the CSS with `girafe_css()`:
 sketch strokes are its `line` elements, and solid and watercolour fills
-are its `area` elements.
+are its `area` elements. Icons are drawn as paths, so `area` styles
+their outlines and their paint alike.
 
 ``` r
 

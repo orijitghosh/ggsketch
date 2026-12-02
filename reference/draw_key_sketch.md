@@ -14,6 +14,8 @@ draw_key_sketch_medium(data, params, size)
 
 draw_key_sketch_point(data, params, size)
 
+draw_key_sketch_icon(data, params, size)
+
 draw_key_sketch_polygon(data, params, size)
 ```
 

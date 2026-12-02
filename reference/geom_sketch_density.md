@@ -3,14 +3,16 @@
 Draws a kernel density estimate as a hand-drawn filled area - the sketch
 analogue of
 [`ggplot2::geom_density()`](https://ggplot2.tidyverse.org/reference/geom_density.html).
-Drawing is delegated to
-[GeomSketchArea](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_ribbon.md);
+Drawing is delegated to `GeomSketchDensity` (a thin subclass of
+[GeomSketchArea](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_ribbon.md));
 the kernel density is computed by
 [`ggplot2::stat_density()`](https://ggplot2.tidyverse.org/reference/geom_density.html).
 
 ## Usage
 
 ``` r
+GeomSketchDensity
+
 geom_sketch_density(
   mapping = NULL,
   data = NULL,
@@ -26,6 +28,7 @@ geom_sketch_density(
   hachure_gap = NULL,
   fill_weight = 0.5,
   outline.type = "full",
+  medium = NULL,
   na.rm = FALSE,
   show.legend = NA,
   inherit.aes = TRUE
@@ -101,6 +104,15 @@ geom_sketch_density(
   [`ggplot2::geom_density()`](https://ggplot2.tidyverse.org/reference/geom_density.html);
   ignored (the rough outline always traces the full band).
 
+- medium:
+
+  Drawing medium for the density curve outline: one of
+  [`sketch_media()`](https://orijitghosh.github.io/ggsketch/reference/sketch_media.md).
+  `NULL` (default) uses `"pen"`, matching
+  [GeomSketchArea](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_ribbon.md);
+  any other medium draws the upper density curve through the
+  variable-width stroke engine while preserving the polygon fill.
+
 - na.rm:
 
   Remove missing values silently? Default `FALSE`.
@@ -137,6 +149,7 @@ Other sketch-geoms:
 [`GeomSketchEngrave`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_engrave.md),
 [`GeomSketchGantt`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_gantt.md),
 [`GeomSketchHex`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_hex.md),
+[`GeomSketchIcon`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_icon.md),
 [`GeomSketchLine`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_line.md),
 [`GeomSketchLinerange`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_linerange.md),
 [`GeomSketchLollipop`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_lollipop.md),

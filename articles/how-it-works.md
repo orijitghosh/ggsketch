@@ -20,7 +20,9 @@ paper textures
 ([`paper_primitives()`](https://orijitghosh.github.io/ggsketch/reference/paper_primitives.md)),
 and a squarified treemap layout
 ([`treemap_layout()`](https://orijitghosh.github.io/ggsketch/reference/treemap_layout.md));
-2.1 adds the hand-drawn glyphs behind the 26 point shapes.
+2.1 adds the hand-drawn glyphs behind the 26 point shapes and the icons
+of
+[`geom_sketch_icon()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_icon.md).
 
 You can call them directly:
 

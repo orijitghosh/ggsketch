@@ -126,7 +126,8 @@ ground](reference/figures/README-watercolor.png)
 | Family | Geoms |
 |----|----|
 | Lines & points | [`geom_sketch_line()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_line.md), [`geom_sketch_path()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_path.md), [`geom_sketch_point()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point.md) (all 26 point shapes, solid or hatched) |
-| Bars & tiles | [`geom_sketch_col()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_col.md), [`geom_sketch_bar()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_col.md), [`geom_sketch_rect()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_rect.md), [`geom_sketch_tile()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_rect.md), [`geom_sketch_lollipop()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_lollipop.md) |
+| Icons | [`geom_sketch_icon()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_icon.md) (29 hand-drawn icons, mapped by name like `shape`), [`scale_icon_discrete()`](https://orijitghosh.github.io/ggsketch/reference/scale_icon_discrete.md) / [`scale_icon_manual()`](https://orijitghosh.github.io/ggsketch/reference/scale_icon_discrete.md), [`register_sketch_icon()`](https://orijitghosh.github.io/ggsketch/reference/register_sketch_icon.md) / [`unregister_sketch_icon()`](https://orijitghosh.github.io/ggsketch/reference/unregister_sketch_icon.md) / [`icon_from_svg_path()`](https://orijitghosh.github.io/ggsketch/reference/icon_from_svg_path.md) (icons of your own), pictogram waffles with `geom_sketch_waffle(icon = )` |
+| Bars & tiles | [`geom_sketch_col()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_col.md), [`geom_sketch_bar()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_col.md), [`geom_sketch_chicklet()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_chicklet.md), [`geom_sketch_rect()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_rect.md), [`geom_sketch_tile()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_rect.md), [`geom_sketch_lollipop()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_lollipop.md) |
 | Areas & curves | [`geom_sketch_polygon()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_polygon.md), [`geom_sketch_ribbon()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_ribbon.md), [`geom_sketch_area()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_ribbon.md), [`geom_sketch_density()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_density.md), [`geom_sketch_smooth()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_smooth.md) |
 | Distributions | [`geom_sketch_histogram()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_histogram.md), [`geom_sketch_violin()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_violin.md), [`geom_sketch_boxplot()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_boxplot.md), [`geom_sketch_beeswarm()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_beeswarm.md), [`geom_sketch_ridgeline()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_ridgeline.md), [`geom_sketch_dotplot()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_dotplot.md), [`geom_sketch_ecdf()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_ecdf.md) |
 | Comparisons & change | [`geom_sketch_dumbbell()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_dumbbell.md), [`geom_sketch_slope()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_slope.md), [`geom_sketch_bump()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_bump.md), [`geom_sketch_waterfall()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_waterfall.md), [`geom_sketch_funnel()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_funnel.md), [`geom_sketch_pyramid()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_pyramid.md) |
@@ -134,8 +135,8 @@ ground](reference/figures/README-watercolor.png)
 | Engraving & tone | [`geom_sketch_engrave()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_engrave.md) (shade an `x`/`y`/`z` surface by hatch-line density), [`geom_sketch_shade()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_engrave.md) (`aes(tone = …)` value → density), [`scale_engrave()`](https://orijitghosh.github.io/ggsketch/reference/scale_tone_continuous.md) |
 | Charts & diagrams | [`geom_sketch_pie()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_pie.md), [`geom_sketch_waffle()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_waffle.md), [`geom_sketch_treemap()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_treemap.md), [`geom_sketch_sunburst()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_sunburst.md), [`geom_sketch_radar()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_radar.md), [`geom_sketch_chord()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_chord.md), [`geom_sketch_arc_diagram()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_arc_diagram.md), [`geom_sketch_alluvial()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_alluvial.md), [`geom_sketch_parallel()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_parallel.md), [`geom_sketch_mosaic()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_mosaic.md), [`geom_sketch_marimekko()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_marimekko.md), [`geom_sketch_rose()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_rose.md), [`geom_sketch_calendar()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_calendar.md), [`geom_sketch_gantt()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_gantt.md), [`geom_sketch_dendrogram()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_dendrogram.md) |
 | Networks & maps | [`geom_sketch_edge()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_edge.md) / [`sketch_graph()`](https://orijitghosh.github.io/ggsketch/reference/sketch_graph.md) (force-directed layout, no graph dep), [`geom_sketch_sf()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_sf.md) (hand-drawn simple-features maps) |
-| Motion | [`animate_sketch()`](https://orijitghosh.github.io/ggsketch/reference/animate_sketch.md) (boiling-line shimmer or draw-on reveal → GIF) |
-| Interactive | [`geom_sketch_point_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md), [`geom_sketch_col_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md) / [`geom_sketch_bar_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md) / [`geom_sketch_histogram_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md), [`geom_sketch_rect_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md) / [`geom_sketch_tile_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md), [`geom_sketch_polygon_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md) / [`geom_sketch_area_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md) / [`geom_sketch_ribbon_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md), [`geom_sketch_line_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md) / [`geom_sketch_path_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md) / [`geom_sketch_step_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md) / [`geom_sketch_segment_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md), [`geom_sketch_boxplot_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md), [`geom_sketch_text_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md), [`geom_sketch_sf_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md) (tooltips and hover highlighting in [`ggiraph::girafe()`](https://davidgohel.github.io/ggiraph/reference/girafe.html)) |
+| Motion | [`animate_sketch()`](https://orijitghosh.github.io/ggsketch/reference/animate_sketch.md) (boiling-line shimmer or draw-on reveal → GIF), [`boil_gganimate()`](https://orijitghosh.github.io/ggsketch/reference/boil_gganimate.md) (boiling lines on gganimate data transitions) |
+| Interactive | [`geom_sketch_point_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md), [`geom_sketch_circle_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md), [`geom_sketch_col_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md) / [`geom_sketch_bar_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md) / [`geom_sketch_chicklet_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md) / [`geom_sketch_histogram_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md), [`geom_sketch_rect_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md) / [`geom_sketch_tile_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md), [`geom_sketch_polygon_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md) / [`geom_sketch_area_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md) / [`geom_sketch_density_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md) / [`geom_sketch_ribbon_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md), [`geom_sketch_line_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md) / [`geom_sketch_path_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md) / [`geom_sketch_step_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md) / [`geom_sketch_segment_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md) / [`geom_sketch_smooth_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md), [`geom_sketch_boxplot_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md) / [`geom_sketch_violin_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md), [`geom_sketch_pie_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md) / [`geom_sketch_donut_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md), [`geom_sketch_text_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md) / [`geom_sketch_label_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md), [`geom_sketch_icon_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md) / [`geom_sketch_waffle_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md), [`geom_sketch_sf_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md) (tooltips and hover highlighting in [`ggiraph::girafe()`](https://davidgohel.github.io/ggiraph/reference/girafe.html)) |
 | Helpers & annotation | [`annotate_sketch()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch.md), [`geom_sketch_bracket()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_bracket.md) (significance brackets), [`annotate_sketch_arrow()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_arrow.md) / [`annotate_sketch_callout()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_callout.md) (content-aware pointers), [`annotate_sketch_note()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_note.md) / [`annotate_sketch_tape()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_note.md) (sticky notes and tape), [`annotate_sketch_highlight()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_highlight.md) / [`annotate_sketch_underline()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_highlight.md) (marker emphasis), [`geom_sketch_text_repel()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_text_repel.md) (non-overlapping labels), [`theme_sketch()`](https://orijitghosh.github.io/ggsketch/reference/theme_sketch.md), [`sketch_style()`](https://orijitghosh.github.io/ggsketch/reference/sketch_style.md) (one-call style presets), [`ggsketch_save()`](https://orijitghosh.github.io/ggsketch/reference/ggsketch_save.md) |
 | Frame & scales | [`element_sketch_line()`](https://orijitghosh.github.io/ggsketch/reference/element_sketch_line.md), [`element_sketch_rect()`](https://orijitghosh.github.io/ggsketch/reference/element_sketch_line.md) (via `theme_sketch(rough_frame = TRUE)`), [`coord_sketch()`](https://orijitghosh.github.io/ggsketch/reference/coord_sketch.md) / [`coord_sketch_polar()`](https://orijitghosh.github.io/ggsketch/reference/coord_sketch_polar.md) / [`coord_sketch_sf()`](https://orijitghosh.github.io/ggsketch/reference/coord_sketch_sf.md), [`scale_colour_sketch()`](https://orijitghosh.github.io/ggsketch/reference/scale_sketch.md), [`scale_fill_sketch()`](https://orijitghosh.github.io/ggsketch/reference/scale_sketch.md), [`scale_medium_discrete()`](https://orijitghosh.github.io/ggsketch/reference/scale_medium_discrete.md) (mappable drawing media), [`sketch_tremor()`](https://orijitghosh.github.io/ggsketch/reference/sketch_tremor.md) (opt-in drift and fatigue in the drawing hand), [`register_sketch_font()`](https://orijitghosh.github.io/ggsketch/reference/register_sketch_font.md) / [`sketch_font()`](https://orijitghosh.github.io/ggsketch/reference/sketch_font.md) (the handwriting face in use) |
 
@@ -266,7 +267,8 @@ over time.
 - [`geom_sketch_histogram()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_histogram.md)
   [`geom_sketch_freqpoly()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_histogram.md)
   : Sketchy histogram and frequency polygon
-- [`geom_sketch_density()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_density.md)
+- [`GeomSketchDensity`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_density.md)
+  [`geom_sketch_density()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_density.md)
   : Sketchy density geom
 - [`StatSketchDensityRidges`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_ridgeline.md)
   [`GeomSketchRidgeline`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_ridgeline.md)
@@ -415,6 +417,35 @@ Square, nested and radial part-to-whole charts.
 - [`geom_sketch_sunburst()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_sunburst.md)
   : Sketchy sunburst (hierarchy) chart
 
+## Icons & pictograms
+
+Hand-drawn icons - people, nature and weather, transport, objects and
+marks - drawn at points, mapped by name or by scale, and extended with
+your own. `geom_sketch_waffle(icon = )` draws pictogram waffles.
+
+- [`geom_sketch_icon()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_icon.md)
+  : Sketchy icons
+
+- [`sketch_icons()`](https://orijitghosh.github.io/ggsketch/reference/sketch_icons.md)
+  : Icons for sketch plots
+
+- [`register_sketch_icon()`](https://orijitghosh.github.io/ggsketch/reference/register_sketch_icon.md)
+  : Add your own icon
+
+- [`unregister_sketch_icon()`](https://orijitghosh.github.io/ggsketch/reference/unregister_sketch_icon.md)
+  : Remove custom icons
+
+- [`icon_from_svg_path()`](https://orijitghosh.github.io/ggsketch/reference/icon_from_svg_path.md)
+  : Parse an SVG path string into icon shapes
+
+- [`scale_icon_discrete()`](https://orijitghosh.github.io/ggsketch/reference/scale_icon_discrete.md)
+  [`scale_icon_manual()`](https://orijitghosh.github.io/ggsketch/reference/scale_icon_discrete.md)
+  [`scale_icon_identity()`](https://orijitghosh.github.io/ggsketch/reference/scale_icon_discrete.md)
+  [`scale_icon_continuous()`](https://orijitghosh.github.io/ggsketch/reference/scale_icon_discrete.md)
+  :
+
+  Scales for the `icon` aesthetic
+
 ## Calendar & time
 
 Hand-drawn heatmaps over the calendar and whiteboard project plans.
@@ -450,8 +481,11 @@ force-directed layout (no graph dependency required).
 
 ## Maps
 
-Hand-drawn simple-features (sf) maps - roughened polygon, line and point
-geometry in one call (plots in planar coordinates).
+Hand-drawn simple-features (sf) maps built on
+[`stat_sf()`](https://ggplot2.tidyverse.org/reference/ggsf.html) and
+[`coord_sketch_sf()`](https://orijitghosh.github.io/ggsketch/reference/coord_sketch_sf.md) -
+projected polygon, line and point geometry with optional hand-drawn
+graticules.
 
 - [`GeomSketchSfPolygon`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_sf.md)
   [`GeomSketchSf`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_sf.md)
@@ -516,8 +550,9 @@ adds the boil on top of a gganimate data transition.
 ## Interactive
 
 Tooltips, hover highlighting and click actions with ggiraph for bars,
-points, lines, areas, boxplots, labels and maps: draw the layers, then
-render the plot with
+chicklets, points, circles, lines, smooths, areas, densities, violins,
+boxplots, pies, donuts, labels, icons, waffles and maps: draw the
+layers, then render the plot with
 [`ggiraph::girafe()`](https://davidgohel.github.io/ggiraph/reference/girafe.html).
 
 - [`geom_sketch_point_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
@@ -536,6 +571,16 @@ render the plot with
   [`geom_sketch_segment_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
   [`geom_sketch_boxplot_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
   [`geom_sketch_text_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
+  [`geom_sketch_icon_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
+  [`geom_sketch_waffle_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
+  [`geom_sketch_label_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
+  [`geom_sketch_violin_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
+  [`geom_sketch_density_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
+  [`geom_sketch_pie_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
+  [`geom_sketch_donut_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
+  [`geom_sketch_chicklet_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
+  [`geom_sketch_smooth_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
+  [`geom_sketch_circle_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md)
   : Interactive sketch geoms for ggiraph
 
 ## Text, annotations, theme & fonts
@@ -685,6 +730,7 @@ The sketchy `draw_key` functions wired into every geom.
 - [`draw_key_sketch_path()`](https://orijitghosh.github.io/ggsketch/reference/draw_key_sketch.md)
   [`draw_key_sketch_medium()`](https://orijitghosh.github.io/ggsketch/reference/draw_key_sketch.md)
   [`draw_key_sketch_point()`](https://orijitghosh.github.io/ggsketch/reference/draw_key_sketch.md)
+  [`draw_key_sketch_icon()`](https://orijitghosh.github.io/ggsketch/reference/draw_key_sketch.md)
   [`draw_key_sketch_polygon()`](https://orijitghosh.github.io/ggsketch/reference/draw_key_sketch.md)
   : Sketchy legend keys
 
@@ -824,10 +870,11 @@ The number-to-number routines that produce the hand-drawn coordinates.
 
   A tour of every ggsketch geom with runnable examples, from bars and
   lines to histograms, violins, intervals, Q-Q plots, quantile fits,
-  reference lines, curves, and annotations — plus the 2.0 additions:
-  dumbbell, slope, beeswarm, ridgeline, streamgraph, waffle, treemap and
-  calendar charts, hand-drawn networks and sf maps, drawing media,
-  watercolour fills, textured paper, and hand-drawn coordinate frames.
+  reference lines, curves, icons and annotations — plus the 2.0
+  additions: dumbbell, slope, beeswarm, ridgeline, streamgraph, waffle,
+  treemap and calendar charts, hand-drawn networks and sf maps, drawing
+  media, watercolour fills, textured paper, and hand-drawn coordinate
+  frames.
 
 - [Getting started with
   ggsketch](https://orijitghosh.github.io/ggsketch/articles/ggsketch.md):
@@ -842,7 +889,7 @@ The number-to-number routines that produce the hand-drawn coordinates.
   sketches](https://orijitghosh.github.io/ggsketch/articles/interactive.md):
 
   Tooltips, hover highlighting and click actions on sketch bars, points,
-  lines, boxes, labels and maps with ggiraph.
+  lines, boxes, labels, icons, waffles and maps with ggiraph.
 
 - [Theming &
   fonts](https://orijitghosh.github.io/ggsketch/articles/theming.md):

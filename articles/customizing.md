@@ -1,8 +1,10 @@
 # Controlling the sketch
 
 Every sketch geom shares four parameters that shape the hand-drawn look:
-`roughness`, `bowing`, `n_passes`, and `seed`. They are layer parameters
-(not aesthetics), so you pass them to the `geom_sketch_*()` call.
+`roughness`, `bowing`, `n_passes`, and `seed`. Pass them to the
+`geom_sketch_*()` call (`roughness` can also be mapped as an aesthetic
+with
+[`scale_roughness_continuous()`](https://orijitghosh.github.io/ggsketch/reference/scale_roughness_continuous.md)).
 
 ## `roughness`
 
@@ -86,18 +88,33 @@ for (n in c(1, 2, 4)) {
 
 ![](customizing_files/figure-html/passes-1.png)![](customizing_files/figure-html/passes-2.png)![](customizing_files/figure-html/passes-3.png)
 
-## `medium` (line geoms)
+## `medium` (stroke geoms)
 
-The line family —
+The line and stroke family —
 [`geom_sketch_line()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_line.md),
 [`geom_sketch_path()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_path.md),
 [`geom_sketch_segment()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_segment.md),
-[`geom_sketch_step()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_segment.md)
+[`geom_sketch_step()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_segment.md),
+[`geom_sketch_smooth()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_smooth.md),
+[`geom_sketch_curve()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_curve.md),
+[`geom_sketch_abline()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_abline.md)
+/ `hline()` / `vline()`,
+[`geom_sketch_arrow()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_arrow.md),
+[`geom_sketch_slope()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_slope.md),
+[`geom_sketch_bump()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_bump.md),
+[`geom_sketch_edge()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_edge.md),
+[`geom_sketch_density()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_density.md),
+[`geom_sketch_freqpoly()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_histogram.md),
+[`geom_sketch_ecdf()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_ecdf.md),
+[`geom_sketch_function()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_function.md),
+[`geom_sketch_quantile()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_quantile.md),
+and
+[`geom_sketch_qq_line()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_qq.md)
 — also takes a `medium`, which sets *how* the stroke is laid down: a
 tapering pencil, a wet ink line, a crisp fountain pen, a thin ballpoint,
 a broad brush, charcoal, soft pastel, dusty chalk (best on
-`paper = "chalkboard"`), marker, a translucent highlighter band, or
-crayon.
+`paper = "chalkboard"`), marker, a translucent highlighter band, crayon,
+or airbrush spray.
 [`sketch_media()`](https://orijitghosh.github.io/ggsketch/reference/sketch_media.md)
 lists them.
 
@@ -165,8 +182,8 @@ middle wanders too, by a little more than `roughness` alone moves it.
 Fatigue builds over a stroke’s first four inches, so long outlines
 finish shakier than short ones. Both scale with `roughness` (a
 `roughness = 0` layer stays clean) and are seeded, so a figure redraws
-the same way. Fills, points and text are left as they are. The option is
-unset by default, and then nothing changes; restore it with
+the same way. Fills, points, icons and text are left as they are. The
+option is unset by default, and then nothing changes; restore it with
 `options(old)` as above, or scope it with
 `withr::with_options(list(ggsketch.tremor = sketch_tremor(drift = 1)), print(p))`.
 

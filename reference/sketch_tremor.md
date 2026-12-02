@@ -45,9 +45,9 @@ callout boxes, and the hand-drawn frame of
 [`element_sketch_line()`](https://orijitghosh.github.io/ggsketch/reference/element_sketch_line.md)
 and
 [`coord_sketch()`](https://orijitghosh.github.io/ggsketch/reference/coord_sketch.md).
-Fills, points and text are left as they are. Its size scales with each
-stroke's `roughness`, so `roughness = 0` stays clean, and it is seeded
-from each stroke's own seed.
+Fills, points, icons and text are left as they are. Its size scales with
+each stroke's `roughness`, so `roughness = 0` stays clean, and it is
+seeded from each stroke's own seed.
 
 A plot takes the tremor in force when it is printed or saved and keeps
 it: resizing its window, or knitr saving a figure after its chunk has

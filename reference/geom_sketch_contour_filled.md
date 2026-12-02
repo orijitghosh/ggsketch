@@ -28,7 +28,7 @@ geom_sketch_contour_filled(
   seed = NULL,
   fill_style = "solid",
   hachure_angle = 45,
-  hachure_gap = 0.04,
+  hachure_gap = NULL,
   fill_weight = 0.5,
   na.rm = FALSE,
   show.legend = NA,
@@ -47,7 +47,7 @@ geom_sketch_density_2d_filled(
   seed = NULL,
   fill_style = "solid",
   hachure_angle = 45,
-  hachure_gap = 0.04,
+  hachure_gap = NULL,
   fill_weight = 0.5,
   na.rm = FALSE,
   show.legend = NA,
@@ -66,7 +66,7 @@ geom_sketch_density2d_filled(
   seed = NULL,
   fill_style = "solid",
   hachure_angle = 45,
-  hachure_gap = 0.04,
+  hachure_gap = NULL,
   fill_weight = 0.5,
   na.rm = FALSE,
   show.legend = NA,
@@ -131,8 +131,9 @@ geom_sketch_density2d_filled(
 
 - fill_style:
 
-  Band fill: `"solid"` (default), `"hachure"`, or `"cross_hatch"`. Other
-  styles degrade to `"hachure"`.
+  Band fill: `"solid"` (default), `"hachure"`, `"cross_hatch"`,
+  `"zigzag"`, `"zigzag_line"`, `"scribble"`, `"dots"`, `"dashed"`,
+  `"stipple"`, `"pencil_shade"`, or `"watercolor"`.
 
 - hachure_angle:
 
@@ -140,7 +141,8 @@ geom_sketch_density2d_filled(
 
 - hachure_gap:
 
-  Fill line gap in device inches. Default 0.04.
+  Fill line gap in device inches. Default `NULL` (picked at draw time
+  from each band's drawn size).
 
 - fill_weight:
 
@@ -180,6 +182,7 @@ Other sketch-geoms:
 [`GeomSketchChicklet`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_chicklet.md),
 [`GeomSketchCol`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_col.md),
 [`GeomSketchCurve`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_curve.md),
+[`GeomSketchDensity`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_density.md),
 [`GeomSketchDotplot`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_dotplot.md),
 [`GeomSketchDumbbell`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_dumbbell.md),
 [`GeomSketchEdge`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_edge.md),
@@ -187,6 +190,7 @@ Other sketch-geoms:
 [`GeomSketchEngrave`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_engrave.md),
 [`GeomSketchGantt`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_gantt.md),
 [`GeomSketchHex`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_hex.md),
+[`GeomSketchIcon`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_icon.md),
 [`GeomSketchLine`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_line.md),
 [`GeomSketchLinerange`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_linerange.md),
 [`GeomSketchLollipop`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_lollipop.md),
@@ -230,7 +234,6 @@ Other sketch-geoms:
 [`geom_sketch_contour()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_contour.md),
 [`geom_sketch_count()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_count.md),
 [`geom_sketch_dendrogram()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_dendrogram.md),
-[`geom_sketch_density()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_density.md),
 [`geom_sketch_density2d()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_density2d.md),
 [`geom_sketch_ecdf()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_ecdf.md),
 [`geom_sketch_function()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_function.md),

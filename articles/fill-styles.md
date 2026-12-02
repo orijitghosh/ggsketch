@@ -60,8 +60,11 @@ strokes it lays down several translucent, slightly bled and scaled
 copies of the shape, plus fine granulation specks — a painted wash
 rather than a drawn hatch. It honours holes (so it works on
 [`geom_sketch_contour_filled()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_contour_filled.md)
-bands and donut slices) and applies to every polygon-, ribbon-,
-ellipse-, and band-filled geom.
+bands,
+[`geom_sketch_sf()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_sf.md)
+polygons, icons, and pie / donut slices), scales with the layer’s
+`alpha`, and applies to every polygon-, ribbon-, ellipse-, wedge-, and
+band-filled geom.
 
 ``` r
 

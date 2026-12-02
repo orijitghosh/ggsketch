@@ -95,8 +95,8 @@ ggplot(bars, aes(x, y)) +
 ![](ggsketch_files/figure-html/fill-one-1.png)
 
 The available styles are `"hachure"`, `"cross_hatch"`, `"zigzag"`,
-`"zigzag_line"`, `"scribble"`, `"dots"`, `"dashed"`, and `"solid"` —
-plus a painted `"watercolor"` wash.
+`"zigzag_line"`, `"scribble"`, `"dots"`, `"dashed"`, `"stipple"`,
+`"pencil_shade"`, and `"solid"` — plus a painted `"watercolor"` wash.
 
 ## Composing like any ggplot2 layer
 
@@ -130,11 +130,11 @@ ggplot(mtcars, aes(wt, mpg)) +
 
 ggsketch covers far more than bars and lines: distribution geoms
 (violin, ridgeline, beeswarm, boxplot), part-to-whole charts (pie,
-waffle, treemap), streamgraphs, calendar heatmaps, an engraving /
-tonal-shading family, and a content-aware annotation toolkit (arrows,
-callouts, sticky notes, brackets, hull marks). The drawing look extends
-too — pencil / ink / brush / charcoal **media**, **watercolour** fills,
-textured **paper** grounds, hand-drawn **coords**, and an opt-in
+waffle, treemap), streamgraphs, calendar heatmaps, hand-drawn icons, an
+engraving / tonal-shading family, and a content-aware annotation toolkit
+(arrows, callouts, sticky notes, brackets, hull marks). The drawing look
+extends too — pencil / ink / brush / charcoal **media**, **watercolour**
+fills, textured **paper** grounds, hand-drawn **coords**, and an opt-in
 **tremor** that makes long strokes drift and tire. Bars, points, lines,
 areas, boxplots, labels and maps also come in interactive versions for
 ggiraph, with tooltips and hover highlighting. The gallery shows every
