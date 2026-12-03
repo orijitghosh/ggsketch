@@ -94,11 +94,15 @@ for (n in c(1, 2, 4)) {
 
 The line and stroke family — `geom_sketch_line()`, `geom_sketch_path()`,
 `geom_sketch_segment()`, `geom_sketch_step()`, `geom_sketch_smooth()`,
-`geom_sketch_curve()`, `geom_sketch_abline()` / `hline()` / `vline()`,
-`geom_sketch_arrow()`, `geom_sketch_slope()`, `geom_sketch_bump()`,
-`geom_sketch_edge()`, `geom_sketch_density()`, `geom_sketch_freqpoly()`,
-`geom_sketch_ecdf()`, `geom_sketch_function()`, `geom_sketch_quantile()`, and
-`geom_sketch_qq_line()` — also takes a `medium`, which sets
+`geom_sketch_curve()`, `geom_sketch_spoke()`, `geom_sketch_rug()`,
+`geom_sketch_abline()` / `hline()` / `vline()`, `geom_sketch_arrow()`,
+`geom_sketch_connector()`, `geom_sketch_bracket()`, `geom_sketch_lollipop()`,
+`geom_sketch_dumbbell()`, `geom_sketch_linerange()` / `errorbar()` /
+`pointrange()`, `geom_sketch_contour()` / `density2d()`, `geom_sketch_slope()`,
+`geom_sketch_bump()`, `geom_sketch_edge()`, `geom_sketch_density()`,
+`geom_sketch_freqpoly()`, `geom_sketch_ecdf()`, `geom_sketch_function()`,
+`geom_sketch_quantile()`, and `geom_sketch_qq_line()` — also takes a `medium`,
+which sets
 *how* the stroke is laid down: a tapering pencil, a wet ink line, a crisp
 fountain pen, a thin ballpoint, a broad brush, charcoal, soft pastel, dusty
 chalk (best on `paper = "chalkboard"`), marker, a translucent highlighter

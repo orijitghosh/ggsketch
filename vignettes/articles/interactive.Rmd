@@ -246,3 +246,56 @@ girafe(
 
 Outside `girafe()`, on the screen or in a PNG, PDF or SVG file, the interactive
 geoms draw exactly as their sketch geoms do, so one plot serves both.
+
+## Converting existing `ggiraph` plots with `sketchify()`
+
+Already built an interactive plot with ggiraph's `geom_*_interactive()` layers?
+`sketchify()` recognizes them automatically and swaps them to their
+`geom_sketch_*_interactive()` counterparts while preserving every `tooltip`,
+`data_id`, and `onclick` mapping:
+
+```{r sketchify-interactive}
+p_int <- ggplot(mtcars, aes(wt, mpg, colour = factor(cyl))) +
+  geom_point_interactive(
+    aes(tooltip = paste0(rownames(mtcars), " (", mpg, " mpg)"),
+        data_id = factor(cyl)),
+    size = 3
+  ) +
+  geom_smooth_interactive(
+    aes(tooltip = paste("Cylinders:", factor(cyl)), data_id = factor(cyl)),
+    method = "lm", formula = y ~ x, se = FALSE
+  ) +
+  labs(title = "ggiraph plot converted with sketchify()", colour = "Cyl")
+
+girafe(
+  ggobj = sketchify(p_int, paper = "notebook", seed = 12L),
+  width_svg = 6.5, height_svg = 4,
+  options = list(
+    opts_hover(css = "stroke:#c0392b;"),
+    opts_hover_inv(css = "opacity:0.25;")
+  )
+)
+```
+
+## Donuts and violins
+
+The 2.1 interactive set also covers donuts, pies, violins, densities,
+histograms, chicklets, circles, and framed labels:
+
+```{r donut-interactive}
+budget <- data.frame(
+  part  = c("Research", "Design", "Engineering", "Ops"),
+  share = c(28, 19, 38, 15)
+)
+
+p_donut <- ggplot(budget, aes(amount = share, fill = part)) +
+  geom_sketch_donut_interactive(
+    aes(tooltip = paste0(part, ": ", share, "%"), data_id = part),
+    fill_style = "cross_hatch", seed = 4L
+  ) +
+  scale_fill_sketch(name = NULL) +
+  coord_fixed() +
+  theme_void()
+
+girafe(ggobj = p_donut, width_svg = 5.5, height_svg = 3.5)
+```
