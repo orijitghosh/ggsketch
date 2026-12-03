@@ -1006,6 +1006,19 @@ test_that("sketchify() preserves non-complete theme() tweaks but replaces comple
   sk_bw <- expect_no_warning(sketchify(p_bw, paper = "notebook", seed = 1L))
   expect_s3_class(sk_bw$theme$panel.background, "element_sketch_paper")
   expect_no_warning(render_silent(sk_bw))
+
+  # ggplot2 3.5 compatibility: unclassed list `plot$theme` coerces to a valid theme
+  raw_list <- list(
+    legend.position = "none",
+    axis.text.x = ggplot2::element_text(angle = 45)
+  )
+  coerced <- as_ggplot_theme(raw_list)
+  expect_true(inherits(coerced, "theme"))
+  merged <- (ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg, colour = factor(cyl))) +
+               geom_sketch_point(seed = 1L) +
+               theme_sketch()) + coerced
+  expect_identical(merged$theme$legend.position, "none")
+  expect_identical(merged$theme$axis.text.x$angle, 45)
 })
 
 test_that("clone_layer() copies only own bindings and does not flatten inherited Layer methods", {
@@ -1059,10 +1072,13 @@ test_that("sketchify() leaves every horizontal layer unchanged", {
     GeomSmooth = ggplot2::ggplot(mtcars, ggplot2::aes(mpg, wt)) +
       ggplot2::geom_smooth(method = "lm", formula = y ~ x, orientation = "y"),
     GeomLine = ggplot2::ggplot(d_y, ggplot2::aes(x, y)) +
-      ggplot2::geom_line(orientation = "y"),
-    GeomStep = ggplot2::ggplot(d_y, ggplot2::aes(x, y)) +
-      ggplot2::geom_step(orientation = "y")
+      ggplot2::geom_line(orientation = "y")
   )
+  # geom_step() gained `orientation` in ggplot2 4.0.0
+  if (utils::packageVersion("ggplot2") >= "4.0.0") {
+    horizontal$GeomStep <- ggplot2::ggplot(d_y, ggplot2::aes(x, y)) +
+      ggplot2::geom_step(orientation = "y")
+  }
   for (cls in names(horizontal)) {
     sk <- expect_no_warning(sketchify(horizontal[[cls]], seed = 1L))
     expect_identical(class(sk$layers[[1L]]$geom)[1L], cls)

@@ -427,6 +427,19 @@ sketchify_theme_layout <- function(th) {
   do.call(ggplot2::theme, out)
 }
 
+# Coerce a plot$theme (which in ggplot2 3.5 can be a plain unclassed list after
+# `+ theme(...)`) into a proper `theme` object suitable for `+`.
+#' @noRd
+as_ggplot_theme <- function(th) {
+  if (inherits(th, "theme")) return(th)
+  args <- as.list(th)
+  nms  <- names(args)
+  if (is.null(nms)) return(NULL)
+  args <- args[nzchar(nms)]
+  if (length(args) == 0L) return(NULL)
+  do.call(ggplot2::theme, args)
+}
+
 # Base font size of a complete source theme, or NULL when it has none.
 #' @noRd
 sketchify_theme_base_size <- function(th) {
@@ -670,19 +683,15 @@ sketchify <- function(plot,
 
   # Lazy cached build for horizontal-orientation fallback detection (at most
   # once per sketchify() call, and only when a candidate layer needs it). The
-  # build runs on a copy with cloned layers, because ggplot_build() stores
-  # computed_* fields on each layer, and keeps the caller's random seed, because
-  # stats and positions such as jitter draw random numbers.
+  # build runs on a deep-serialized copy so ggplot_build() cannot mutate nested
+  # ggproto/R6 objects (layers, positions, scales) or JIT-compile closures on
+  # the caller's plot (including on ggplot2 3.5), and preserves `.Random.seed`.
   built_done  <- FALSE
   built_cache <- NULL
   get_built <- function() {
     if (!built_done) {
       built_done  <<- TRUE
-      probe <- plot
-      if (!is.null(probe$scales) && is.function(probe$scales$clone)) {
-        probe$scales <- probe$scales$clone()
-      }
-      probe$layers <- lapply(plot$layers, clone_layer)
+      probe <- unserialize(serialize(plot, NULL))
       built_cache <<- withr::with_preserve_seed(suppressMessages(suppressWarnings(
         tryCatch(ggplot2::ggplot_build(probe), error = function(e) NULL)
       )))
@@ -740,7 +749,8 @@ sketchify <- function(plot,
   # sketch theme, keeping only its layout settings.
   if (theme_applied && length(orig_theme) > 0L) {
     if (!orig_complete) {
-      out <- out + orig_theme
+      th_obj <- as_ggplot_theme(orig_theme)
+      if (!is.null(th_obj)) out <- out + th_obj
     } else {
       layout <- sketchify_theme_layout(orig_theme)
       if (!is.null(layout)) out <- out + layout
