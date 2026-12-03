@@ -683,15 +683,19 @@ sketchify <- function(plot,
 
   # Lazy cached build for horizontal-orientation fallback detection (at most
   # once per sketchify() call, and only when a candidate layer needs it). The
-  # build runs on a deep-serialized copy so ggplot_build() cannot mutate nested
-  # ggproto/R6 objects (layers, positions, scales) or JIT-compile closures on
-  # the caller's plot (including on ggplot2 3.5), and preserves `.Random.seed`.
+  # build runs on a copy with cloned scales and layers, because ggplot_build()
+  # trains scales and stores computed_* fields on each layer, and preserves the
+  # caller's `.Random.seed`.
   built_done  <- FALSE
   built_cache <- NULL
   get_built <- function() {
     if (!built_done) {
       built_done  <<- TRUE
-      probe <- unserialize(serialize(plot, NULL))
+      probe <- plot
+      if (!is.null(probe$scales) && is.function(probe$scales$clone)) {
+        probe$scales <- probe$scales$clone()
+      }
+      probe$layers <- lapply(plot$layers, clone_layer)
       built_cache <<- withr::with_preserve_seed(suppressMessages(suppressWarnings(
         tryCatch(ggplot2::ggplot_build(probe), error = function(e) NULL)
       )))

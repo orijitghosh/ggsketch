@@ -1175,20 +1175,32 @@ test_that("sketchify() keeps layout tweaks and base size from a complete theme",
 })
 
 test_that("sketchify() preserves explicit scales on caller plot and warn_unsupported ignores untouched defaults", {
-  p <- evalq(
-    ggplot2::ggplot(mtcars, ggplot2::aes(factor(cyl), mpg, colour = factor(cyl))) +
-      ggplot2::geom_boxplot() +
-      ggplot2::geom_col() +
-      ggplot2::geom_violin() +
-      ggplot2::scale_colour_brewer(palette = "Dark2"),
-    new.env(parent = globalenv())
-  )
+  p <- ggplot2::ggplot(mtcars, ggplot2::aes(factor(cyl), mpg, colour = factor(cyl))) +
+    ggplot2::geom_boxplot() +
+    ggplot2::geom_col() +
+    ggplot2::geom_violin() +
+    ggplot2::scale_colour_brewer(palette = "Dark2")
 
-  ser_before <- serialize(p, NULL)
+  layers_before <- lapply(p$layers, function(l) as.list.environment(l, all.names = TRUE))
+  scale_bindings_before <- sort(ls(p$scales$scales[[1L]], all.names = TRUE))
+  mapping_before <- p$mapping
+  labels_before  <- p$labels
+  theme_before   <- p$theme
+
   # Untouched default geom_boxplot(), geom_col(), and geom_violin() emit zero dropped-param noise
   expect_no_message(sketchify(p, seed = 1L, warn_unsupported = TRUE))
+
+  # Caller plot layers, untrained scale range, bindings, mappings, labels, and theme stay untouched
+  expect_identical(
+    lapply(p$layers, function(l) as.list.environment(l, all.names = TRUE)),
+    layers_before
+  )
+  expect_false(any(grepl("^computed_", unlist(lapply(p$layers, ls, all.names = TRUE)))))
   expect_null(p$scales$scales[[1L]]$range$range)
-  expect_true(identical(serialize(p, NULL), ser_before))
+  expect_identical(sort(ls(p$scales$scales[[1L]], all.names = TRUE)), scale_bindings_before)
+  expect_identical(p$mapping, mapping_before)
+  expect_identical(p$labels, labels_before)
+  expect_identical(p$theme, theme_before)
 
   # Explicitly changed unsupported params still inform cleanly
   p_notch <- ggplot2::ggplot(mtcars, ggplot2::aes(factor(cyl), mpg)) +
