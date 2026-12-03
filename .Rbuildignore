@@ -13,3 +13,4 @@
 ^pkgdown$
 ^CRAN-SUBMISSION$
 ^\.Rproj\.user$
+^man/figures/README-.*\.png$
