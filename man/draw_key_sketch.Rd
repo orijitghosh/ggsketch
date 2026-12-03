@@ -7,6 +7,7 @@
 \alias{draw_key_sketch_point}
 \alias{draw_key_sketch_icon}
 \alias{draw_key_sketch_polygon}
+\alias{draw_key_sketch_boxplot}
 \title{Sketchy legend keys}
 \usage{
 draw_key_sketch_path(data, params, size)
@@ -18,6 +19,8 @@ draw_key_sketch_point(data, params, size)
 draw_key_sketch_icon(data, params, size)
 
 draw_key_sketch_polygon(data, params, size)
+
+draw_key_sketch_boxplot(data, params, size)
 }
 \arguments{
 \item{data}{A single-row data frame of the key's aesthetics.}

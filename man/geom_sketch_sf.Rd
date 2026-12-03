@@ -16,7 +16,7 @@ geom_sketch_sf(
   stat = "sf",
   position = "identity",
   ...,
-  fill_style = "hachure",
+  fill_style = NULL,
   roughness = 1,
   bowing = 1,
   n_passes = 2L,
@@ -44,8 +44,10 @@ of each polygon's smaller drawn extent, clamped to [0.04, 0.15] inches),
 \code{fill_weight}, \code{fill_roughness} and \code{fill_seed} (see
 \code{\link[=geom_sketch_polygon]{geom_sketch_polygon()}}).}
 
-\item{fill_style}{Fill style for polygons; see \code{\link[=geom_sketch_polygon]{geom_sketch_polygon()}}.
-Default \code{"hachure"}.}
+\item{fill_style}{Fill style for polygon features: one of
+\code{\link[=sketch_fill_styles]{sketch_fill_styles()}} (including \code{"watercolor"}). \code{NULL} (default) uses
+\code{default_aes} (\code{"hachure"}), or map it per feature with
+\code{aes(fill_style = )} and \code{\link[=scale_fill_style_discrete]{scale_fill_style_discrete()}}.}
 
 \item{roughness, bowing, n_passes, seed}{Sketch parameters; see
 \code{\link[=geom_sketch_path]{geom_sketch_path()}}. Points are roughened at half \code{roughness}.}
@@ -116,9 +118,11 @@ Other sketch-geoms:
 \code{\link{GeomSketchArrow}},
 \code{\link{GeomSketchBoxplot}},
 \code{\link{GeomSketchBracket}},
+\code{\link{GeomSketchBubble}},
 \code{\link{GeomSketchCallout}},
 \code{\link{GeomSketchChicklet}},
 \code{\link{GeomSketchCol}},
+\code{\link{GeomSketchConnector}},
 \code{\link{GeomSketchContourFilled}},
 \code{\link{GeomSketchCurve}},
 \code{\link{GeomSketchDensity}},
@@ -161,7 +165,9 @@ Other sketch-geoms:
 \code{\link{StatSketchWaterfall}},
 \code{\link[=annotate_sketch]{annotate_sketch()}},
 \code{\link[=annotate_sketch_arrow]{annotate_sketch_arrow()}},
+\code{\link[=annotate_sketch_bubble]{annotate_sketch_bubble()}},
 \code{\link[=annotate_sketch_callout]{annotate_sketch_callout()}},
+\code{\link[=annotate_sketch_connector]{annotate_sketch_connector()}},
 \code{\link[=annotate_sketch_highlight]{annotate_sketch_highlight()}},
 \code{\link[=annotate_sketch_note]{annotate_sketch_note()}},
 \code{\link[=geom_sketch_alluvial]{geom_sketch_alluvial()}},

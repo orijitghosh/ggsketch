@@ -46,6 +46,7 @@ p + sketch_style("chalkboard")
 }
 \seealso{
 Other sketch-style:
-\code{\link[=sketch_styles]{sketch_styles()}}
+\code{\link[=sketch_styles]{sketch_styles()}},
+\code{\link[=sketchify]{sketchify()}}
 }
 \concept{sketch-style}

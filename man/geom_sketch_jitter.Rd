@@ -23,7 +23,7 @@ geom_sketch_jitter(
 }
 \arguments{
 \item{mapping}{Set of aesthetic mappings. Supports \code{x}, \code{y}, \code{colour},
-\code{fill}, \code{shape}, \code{size}, \code{stroke}, \code{alpha}, and \code{roughness}.}
+\code{fill}, \code{fill_style}, \code{shape}, \code{size}, \code{stroke}, \code{alpha}, and \code{roughness}.}
 
 \item{data}{Data to display.}
 
@@ -72,9 +72,11 @@ Other sketch-geoms:
 \code{\link{GeomSketchArrow}},
 \code{\link{GeomSketchBoxplot}},
 \code{\link{GeomSketchBracket}},
+\code{\link{GeomSketchBubble}},
 \code{\link{GeomSketchCallout}},
 \code{\link{GeomSketchChicklet}},
 \code{\link{GeomSketchCol}},
+\code{\link{GeomSketchConnector}},
 \code{\link{GeomSketchContourFilled}},
 \code{\link{GeomSketchCurve}},
 \code{\link{GeomSketchDensity}},
@@ -118,7 +120,9 @@ Other sketch-geoms:
 \code{\link{StatSketchWaterfall}},
 \code{\link[=annotate_sketch]{annotate_sketch()}},
 \code{\link[=annotate_sketch_arrow]{annotate_sketch_arrow()}},
+\code{\link[=annotate_sketch_bubble]{annotate_sketch_bubble()}},
 \code{\link[=annotate_sketch_callout]{annotate_sketch_callout()}},
+\code{\link[=annotate_sketch_connector]{annotate_sketch_connector()}},
 \code{\link[=annotate_sketch_highlight]{annotate_sketch_highlight()}},
 \code{\link[=annotate_sketch_note]{annotate_sketch_note()}},
 \code{\link[=geom_sketch_alluvial]{geom_sketch_alluvial()}},

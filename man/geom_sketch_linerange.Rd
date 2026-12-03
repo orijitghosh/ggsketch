@@ -77,7 +77,7 @@ geom_sketch_crossbar(
   bowing = 1,
   n_passes = 2L,
   seed = NULL,
-  fill_style = "solid",
+  fill_style = NULL,
   hachure_angle = 45,
   hachure_gap = NULL,
   fill_weight = 0.5,
@@ -95,7 +95,9 @@ layer arguments.}
 \code{geom_sketch_pointrange()} takes the fill settings of
 \code{\link[=geom_sketch_point]{geom_sketch_point()}} (\code{fill_style}, \code{hachure_angle}, \code{hachure_gap},
 \code{fill_weight}, \code{fill_roughness} and \code{fill_seed}) for its filled shapes
-21-25.}
+21-25 (with \code{fill_style} defaulting to \code{"solid"}, mappable via
+\code{aes(fill_style = )} with \code{\link[=scale_fill_style_discrete]{scale_fill_style_discrete()}}, and refusing
+\code{"watercolor"}).}
 
 \item{roughness, bowing, n_passes, seed}{Sketch parameters.}
 
@@ -103,9 +105,14 @@ layer arguments.}
 
 \item{width}{For \code{errorbar}/\code{crossbar}, the cap/box width in data units.}
 
-\item{fill_style, hachure_angle, hachure_gap, fill_weight}{Fill parameters for
-the \code{crossbar} box (\code{hachure_gap} in device inches; \code{NULL} = 15\% of the
-box's smaller drawn side, clamped to [0.04, 0.15] inches).}
+\item{fill_style}{Fill style for the \code{crossbar} box: one of
+\code{\link[=sketch_fill_styles]{sketch_fill_styles()}} (including \code{"watercolor"}). \code{NULL} (default) uses
+\code{default_aes} (\code{"solid"}), or map it per bar with \code{aes(fill_style = )} and
+\code{\link[=scale_fill_style_discrete]{scale_fill_style_discrete()}}.}
+
+\item{hachure_angle, hachure_gap, fill_weight}{Fill parameters for the
+\code{crossbar} box (\code{hachure_gap} in device inches; \code{NULL} = 15\% of the box's
+smaller drawn side, clamped to [0.04, 0.15] inches).}
 }
 \value{
 A \code{ggplot2} layer object.
@@ -132,9 +139,11 @@ Other sketch-geoms:
 \code{\link{GeomSketchArrow}},
 \code{\link{GeomSketchBoxplot}},
 \code{\link{GeomSketchBracket}},
+\code{\link{GeomSketchBubble}},
 \code{\link{GeomSketchCallout}},
 \code{\link{GeomSketchChicklet}},
 \code{\link{GeomSketchCol}},
+\code{\link{GeomSketchConnector}},
 \code{\link{GeomSketchContourFilled}},
 \code{\link{GeomSketchCurve}},
 \code{\link{GeomSketchDensity}},
@@ -177,7 +186,9 @@ Other sketch-geoms:
 \code{\link{StatSketchWaterfall}},
 \code{\link[=annotate_sketch]{annotate_sketch()}},
 \code{\link[=annotate_sketch_arrow]{annotate_sketch_arrow()}},
+\code{\link[=annotate_sketch_bubble]{annotate_sketch_bubble()}},
 \code{\link[=annotate_sketch_callout]{annotate_sketch_callout()}},
+\code{\link[=annotate_sketch_connector]{annotate_sketch_connector()}},
 \code{\link[=annotate_sketch_highlight]{annotate_sketch_highlight()}},
 \code{\link[=annotate_sketch_note]{annotate_sketch_note()}},
 \code{\link[=geom_sketch_alluvial]{geom_sketch_alluvial()}},

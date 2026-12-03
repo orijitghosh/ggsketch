@@ -2,13 +2,13 @@
 % Please edit documentation in R/animate.R
 \name{animate_sketch}
 \alias{animate_sketch}
-\title{Animate a sketch plot by "boiling" its lines}
+\title{Animate a sketch plot by boiling, wiping, or drawing strokes}
 \usage{
 animate_sketch(
   plot,
   nframes = 12L,
   fps = 10,
-  type = c("boil", "draw_on"),
+  type = c("boil", "draw_on", "draw_strokes"),
   direction = c("lr", "rl", "bt", "tb", "diag", "radial"),
   easing = c("linear", "ease_in", "ease_out", "ease_in_out"),
   file = NULL,
@@ -31,17 +31,21 @@ animate_sketch(
 \item{fps}{Frames per second in the output GIF. Default 10.}
 
 \item{type}{Motion type: \code{"boil"} (re-seed the wobble each frame so the whole
-drawing shimmers) or \code{"draw_on"} (progressively reveal the finished drawing
-behind a moving wipe, as if a hand were drawing it).}
+drawing shimmers), \code{"draw_on"} (progressively reveal the finished drawing
+behind a moving wipe), or \code{"draw_strokes"} (progressively draw each sketch
+stroke along its arc length).}
 
 \item{direction}{For \code{type = "draw_on"}, how the drawing is revealed: a
 straight wipe \code{"lr"} (left-to-right, default), \code{"rl"}, \code{"bt"}
 (bottom-to-top) or \code{"tb"}; a diagonal wipe \code{"diag"} (top-left to
-bottom-right); or \code{"radial"} (a circular iris opening from the centre).}
+bottom-right); or \code{"radial"} (a circular iris opening from the centre).
+Ignored (with a warning if supplied) when \code{type} is \code{"boil"} or
+\code{"draw_strokes"}.}
 
-\item{easing}{For \code{type = "draw_on"}, the pacing of the reveal across frames:
-\code{"linear"} (constant speed, default), \code{"ease_in"} (start slow), \code{"ease_out"}
-(end slow), or \code{"ease_in_out"} (slow at both ends).}
+\item{easing}{For \code{type = "draw_on"} and \code{type = "draw_strokes"}, the pacing
+of the reveal across frames: \code{"linear"} (constant speed, default),
+\code{"ease_in"} (start slow), \code{"ease_out"} (end slow), or \code{"ease_in_out"}
+(slow at both ends).}
 
 \item{file}{Output GIF path. If \code{NULL} (default), no GIF is written and the
 frame paths are returned invisibly.}
@@ -54,9 +58,10 @@ graphics device (\code{units} one of \code{"in"}, \code{"cm"}, \code{"mm"}, \cod
 \item{device}{Graphics device: \code{"ragg"} (default when installed) or \code{"png"}.}
 
 \item{seed}{Optional integer seed shifting the animation's roughening
-sequence (\code{NULL}, the default, keeps frame 1 identical to the static render;
-\code{seed = 1L} also matches the static render, while other values shift all
-resolved seeds deterministically for both \code{"boil"} and \code{"draw_on"}).}
+sequence (\code{NULL}, the default, keeps the reference frame identical to the
+static render; \code{seed = 1L} also matches the static render, while other
+values shift all resolved seeds deterministically for \code{"boil"},
+\code{"draw_on"}, and \code{"draw_strokes"}).}
 
 \item{renderer}{GIF backend: \code{"auto"} (default), \code{"gifski"}, \code{"magick"}, or
 \code{"none"} (always return frame paths).}
@@ -68,14 +73,25 @@ Invisibly, the GIF path (when written) or a character vector of frame
 image paths.
 }
 \description{
-Renders a ggplot built with ggsketch geoms \code{nframes} times, shifting every
-roughening seed by a per-frame amount, so the whole drawing shimmers and
-re-draws itself like a hand-animated cel (the "boiling line" effect). Because
-the shift is added to \emph{every} resolved seed -- whether a layer set its own
-\code{seed} or inherited the global one -- a plot boils without any change to its
-code. Frame 1 reproduces the static plot exactly.
+Renders a ggplot built with ggsketch geoms \code{nframes} times with one of three
+motion styles:
 }
 \details{
+\itemize{
+\item \code{"boil"}: shifts every roughening seed by a per-frame amount so the whole
+drawing shimmers and re-draws itself like a hand-animated cel (the classic
+"boiling line" effect). Because the shift is added to \emph{every} resolved seed
+-- whether a layer set its own \code{seed} or inherited the global one -- a plot
+boils without any change to its code. Frame 1 reproduces the static plot
+exactly.
+\item \code{"draw_on"}: progressively reveals the finished drawing behind a moving
+wipe (\code{"lr"}, \code{"rl"}, \code{"bt"}, \code{"tb"}, \code{"diag"}, or \code{"radial"}).
+\item \code{"draw_strokes"}: draws each sketch stroke along its arc length,
+sketching outlines before hatching fills while keeping paper grounds and
+transparent backgrounds intact from frame 1. Frame \code{nframes} reproduces the
+static render exactly.
+}
+
 Frames are stitched into a GIF when \pkg{gifski} or \pkg{magick} is installed
 (neither is a hard dependency); otherwise the frame image paths are returned
 so you can assemble them yourself. Everything is reproducible: the same \code{seed}

@@ -66,8 +66,10 @@ Default \code{FALSE} rounds them to whole cells.}
 aesthetic mapping or the default \code{"grey35"}; set \code{NA} for outline-free
 cells.}
 
-\item{fill_style}{Cell fill style; see \code{\link[=geom_sketch_rect]{geom_sketch_rect()}}. \code{NULL} (default)
-hatches squares (\code{"hachure"}) and paints icons (\code{"solid"}).}
+\item{fill_style}{Cell fill style: one of \code{\link[=sketch_fill_styles]{sketch_fill_styles()}} (including
+\code{"watercolor"}). \code{NULL} (default) hatches squares (\code{"hachure"}) and paints
+icons (\code{"solid"}), or map it per category with \code{aes(fill_style = )} and
+\code{\link[=scale_fill_style_discrete]{scale_fill_style_discrete()}}.}
 
 \item{roughness, bowing, n_passes, seed}{Sketch parameters. \code{roughness} is a
 mappable aesthetic (default \code{1} when unmapped).}
@@ -132,9 +134,11 @@ Other sketch-geoms:
 \code{\link{GeomSketchArrow}},
 \code{\link{GeomSketchBoxplot}},
 \code{\link{GeomSketchBracket}},
+\code{\link{GeomSketchBubble}},
 \code{\link{GeomSketchCallout}},
 \code{\link{GeomSketchChicklet}},
 \code{\link{GeomSketchCol}},
+\code{\link{GeomSketchConnector}},
 \code{\link{GeomSketchContourFilled}},
 \code{\link{GeomSketchCurve}},
 \code{\link{GeomSketchDensity}},
@@ -177,7 +181,9 @@ Other sketch-geoms:
 \code{\link{StatSketchWaterfall}},
 \code{\link[=annotate_sketch]{annotate_sketch()}},
 \code{\link[=annotate_sketch_arrow]{annotate_sketch_arrow()}},
+\code{\link[=annotate_sketch_bubble]{annotate_sketch_bubble()}},
 \code{\link[=annotate_sketch_callout]{annotate_sketch_callout()}},
+\code{\link[=annotate_sketch_connector]{annotate_sketch_connector()}},
 \code{\link[=annotate_sketch_highlight]{annotate_sketch_highlight()}},
 \code{\link[=annotate_sketch_note]{annotate_sketch_note()}},
 \code{\link[=geom_sketch_alluvial]{geom_sketch_alluvial()}},

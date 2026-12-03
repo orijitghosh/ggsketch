@@ -23,7 +23,7 @@ geom_sketch_waterfall(
   connectors = TRUE,
   connector_colour = "grey40",
   colour = "grey25",
-  fill_style = "hachure",
+  fill_style = NULL,
   roughness = 1,
   bowing = 1,
   n_passes = 2L,
@@ -59,8 +59,9 @@ any to \code{NULL} to map \code{fill} yourself.}
 
 \item{colour}{Bar outline colour. Default \code{"grey25"}.}
 
-\item{fill_style}{Bar fill style; see \code{\link[=geom_sketch_rect]{geom_sketch_rect()}}. Default
-\code{"hachure"}.}
+\item{fill_style}{Bar fill style: one of \code{\link[=sketch_fill_styles]{sketch_fill_styles()}} (including
+\code{"watercolor"}). \code{NULL} (default) uses \code{default_aes} (\code{"hachure"}), or map
+it per bar with \code{aes(fill_style = )} and \code{\link[=scale_fill_style_discrete]{scale_fill_style_discrete()}}.}
 
 \item{roughness, bowing, n_passes, seed}{Sketch parameters.}
 
@@ -106,9 +107,11 @@ Other sketch-geoms:
 \code{\link{GeomSketchArrow}},
 \code{\link{GeomSketchBoxplot}},
 \code{\link{GeomSketchBracket}},
+\code{\link{GeomSketchBubble}},
 \code{\link{GeomSketchCallout}},
 \code{\link{GeomSketchChicklet}},
 \code{\link{GeomSketchCol}},
+\code{\link{GeomSketchConnector}},
 \code{\link{GeomSketchContourFilled}},
 \code{\link{GeomSketchCurve}},
 \code{\link{GeomSketchDensity}},
@@ -151,7 +154,9 @@ Other sketch-geoms:
 \code{\link{StatSketchWaffle}},
 \code{\link[=annotate_sketch]{annotate_sketch()}},
 \code{\link[=annotate_sketch_arrow]{annotate_sketch_arrow()}},
+\code{\link[=annotate_sketch_bubble]{annotate_sketch_bubble()}},
 \code{\link[=annotate_sketch_callout]{annotate_sketch_callout()}},
+\code{\link[=annotate_sketch_connector]{annotate_sketch_connector()}},
 \code{\link[=annotate_sketch_highlight]{annotate_sketch_highlight()}},
 \code{\link[=annotate_sketch_note]{annotate_sketch_note()}},
 \code{\link[=geom_sketch_alluvial]{geom_sketch_alluvial()}},

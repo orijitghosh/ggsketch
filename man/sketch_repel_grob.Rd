@@ -65,7 +65,9 @@ boxes (the \code{\link[=geom_sketch_label_repel]{geom_sketch_label_repel()}} loo
 Other grob-layer:
 \code{\link[=sketch_arrow_grob]{sketch_arrow_grob()}},
 \code{\link[=sketch_band_grob]{sketch_band_grob()}},
+\code{\link[=sketch_bubble_grob]{sketch_bubble_grob()}},
 \code{\link[=sketch_callout_grob]{sketch_callout_grob()}},
+\code{\link[=sketch_connector_grob]{sketch_connector_grob()}},
 \code{\link[=sketch_dotplot_grob]{sketch_dotplot_grob()}},
 \code{\link[=sketch_ellipse_grob]{sketch_ellipse_grob()}},
 \code{\link[=sketch_engrave_grob]{sketch_engrave_grob()}},

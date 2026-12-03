@@ -17,7 +17,7 @@ geom_sketch_boxplot(
   bowing = 1,
   n_passes = 2L,
   seed = NULL,
-  fill_style = "solid",
+  fill_style = NULL,
   hachure_angle = 45,
   hachure_gap = NULL,
   fill_weight = 0.5,
@@ -48,10 +48,11 @@ apart from the outline's (see \code{\link[=geom_sketch_polygon]{geom_sketch_poly
 
 \item{seed}{Integer seed. \code{NULL} uses \code{getOption("ggsketch.seed", 1L)}.}
 
-\item{fill_style}{Box fill style. Default \code{"solid"}. The box is outline-only
-until you give it a \code{fill} (the default \code{fill} is \code{NA}); set \code{fill} for a
-solid box, or use e.g. \code{fill_style = "hachure"} with a \code{fill} for shaded
-boxes.}
+\item{fill_style}{Box fill style: one of \code{\link[=sketch_fill_styles]{sketch_fill_styles()}} (including
+\code{"watercolor"}). \code{NULL} (default) falls back to \code{default_aes} (\code{"solid"}),
+or map it per group with \code{aes(fill_style = )} and
+\code{\link[=scale_fill_style_discrete]{scale_fill_style_discrete()}}. The box is outline-only until you give it a
+\code{fill} (the default \code{fill} is \code{NA}).}
 
 \item{hachure_angle, hachure_gap, fill_weight}{Fill parameters (\code{hachure_gap}
 in device inches; \code{NULL} = 15\% of the box's smaller drawn side, clamped
@@ -85,9 +86,11 @@ Other sketch-geoms:
 \code{\link{GeomSketchAbline}},
 \code{\link{GeomSketchArrow}},
 \code{\link{GeomSketchBracket}},
+\code{\link{GeomSketchBubble}},
 \code{\link{GeomSketchCallout}},
 \code{\link{GeomSketchChicklet}},
 \code{\link{GeomSketchCol}},
+\code{\link{GeomSketchConnector}},
 \code{\link{GeomSketchContourFilled}},
 \code{\link{GeomSketchCurve}},
 \code{\link{GeomSketchDensity}},
@@ -131,7 +134,9 @@ Other sketch-geoms:
 \code{\link{StatSketchWaterfall}},
 \code{\link[=annotate_sketch]{annotate_sketch()}},
 \code{\link[=annotate_sketch_arrow]{annotate_sketch_arrow()}},
+\code{\link[=annotate_sketch_bubble]{annotate_sketch_bubble()}},
 \code{\link[=annotate_sketch_callout]{annotate_sketch_callout()}},
+\code{\link[=annotate_sketch_connector]{annotate_sketch_connector()}},
 \code{\link[=annotate_sketch_highlight]{annotate_sketch_highlight()}},
 \code{\link[=annotate_sketch_note]{annotate_sketch_note()}},
 \code{\link[=geom_sketch_alluvial]{geom_sketch_alluvial()}},

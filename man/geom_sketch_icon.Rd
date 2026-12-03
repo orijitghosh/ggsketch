@@ -15,7 +15,7 @@ geom_sketch_icon(
   roughness = NULL,
   n_passes = 2L,
   seed = NULL,
-  fill_style = "solid",
+  fill_style = NULL,
   hachure_angle = 45,
   hachure_gap = NULL,
   fill_weight = 0.5,
@@ -28,8 +28,8 @@ geom_sketch_icon(
 }
 \arguments{
 \item{mapping}{Set of aesthetic mappings. Supports \code{x}, \code{y}, \code{icon},
-\code{colour}, \code{fill}, \code{alpha}, \code{size} (the icon's box, in millimetres),
-\code{stroke} (the outline's width), \code{angle} and \code{roughness}.}
+\code{colour}, \code{fill}, \code{fill_style}, \code{alpha}, \code{size} (the icon's box, in
+millimetres), \code{stroke} (the outline's width), \code{angle} and \code{roughness}.}
 
 \item{data}{Data to display.}
 
@@ -50,10 +50,10 @@ Default 2.}
 \item{seed}{Integer seed for reproducibility. \code{NULL} uses
 \code{getOption("ggsketch.seed", 1L)}.}
 
-\item{fill_style}{How the inside is drawn: \code{"solid"} (default) paints it;
-\code{"hachure"}, \code{"cross_hatch"}, \code{"zigzag"}, \code{"dots"} and the other styles of
-\code{\link[=geom_sketch_polygon]{geom_sketch_polygon()}} hatch it, which reads best on larger icons, and
-\code{"watercolor"} washes it.}
+\item{fill_style}{How the inside is drawn: one of \code{\link[=sketch_fill_styles]{sketch_fill_styles()}}
+(including \code{"watercolor"}). \code{NULL} (default) uses \code{default_aes} (\code{"solid"}),
+or map it per icon with \code{aes(fill_style = )} and
+\code{\link[=scale_fill_style_discrete]{scale_fill_style_discrete()}}. Hatched styles read best on larger icons.}
 
 \item{hachure_angle, hachure_gap, fill_weight, fill_roughness, fill_seed}{Fill
 settings for the hatched styles, as in \code{\link[=geom_sketch_polygon]{geom_sketch_polygon()}}.
@@ -115,9 +115,11 @@ Other sketch-geoms:
 \code{\link{GeomSketchArrow}},
 \code{\link{GeomSketchBoxplot}},
 \code{\link{GeomSketchBracket}},
+\code{\link{GeomSketchBubble}},
 \code{\link{GeomSketchCallout}},
 \code{\link{GeomSketchChicklet}},
 \code{\link{GeomSketchCol}},
+\code{\link{GeomSketchConnector}},
 \code{\link{GeomSketchContourFilled}},
 \code{\link{GeomSketchCurve}},
 \code{\link{GeomSketchDensity}},
@@ -160,7 +162,9 @@ Other sketch-geoms:
 \code{\link{StatSketchWaterfall}},
 \code{\link[=annotate_sketch]{annotate_sketch()}},
 \code{\link[=annotate_sketch_arrow]{annotate_sketch_arrow()}},
+\code{\link[=annotate_sketch_bubble]{annotate_sketch_bubble()}},
 \code{\link[=annotate_sketch_callout]{annotate_sketch_callout()}},
+\code{\link[=annotate_sketch_connector]{annotate_sketch_connector()}},
 \code{\link[=annotate_sketch_highlight]{annotate_sketch_highlight()}},
 \code{\link[=annotate_sketch_note]{annotate_sketch_note()}},
 \code{\link[=geom_sketch_alluvial]{geom_sketch_alluvial()}},

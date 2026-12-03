@@ -2,7 +2,7 @@
 
 <!-- badges: start -->
 
-[![CRAN status](https://www.r-pkg.org/badges/version/ggsketch)](https://CRAN.R-project.org/package=ggsketch) [![CRAN downloads](https://cranlogs.r-pkg.org/badges/grand-total/ggsketch)](https://cran.r-project.org/package=ggsketch) [![R-CMD-check](https://github.com/orijitghosh/ggsketch/actions/workflows/check.yaml/badge.svg)](https://github.com/orijitghosh/ggsketch/actions/workflows/check.yaml) [![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://opensource.org/licenses/MIT) [![pkgdown site](https://img.shields.io/badge/docs-pkgdown-blue.svg)](https://orijitghosh.github.io/ggsketch/)
+[![CRAN status](https://www.r-pkg.org/badges/version/ggsketch)](https://CRAN.R-project.org/package=ggsketch) [![CRAN downloads](https://cranlogs.r-pkg.org/badges/grand-total/ggsketch)](https://cran.r-project.org/package=ggsketch) [![R-CMD-check](https://github.com/orijitghosh/ggsketch/actions/workflows/check.yaml/badge.svg)](https://github.com/orijitghosh/ggsketch/actions/workflows/check.yaml) [![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://opensource.org/licenses/MIT) [![pkgdown site](https://img.shields.io/badge/docs-pkgdown-blue.svg)](https://orijitghosh.github.io/ggsketch/)
 
 <!-- badges: end -->
 
@@ -10,7 +10,7 @@
 
 <p align="center">
 
-<img src="man/figures/README-hero.png" alt="Sketchy hachure-filled violin plots of highway mpg by vehicle class, with a handwriting-font title" width="90%"/>
+<img src="https://raw.githubusercontent.com/orijitghosh/ggsketch/main/man/figures/README-hero.png" alt="Sketchy hachure-filled violin plots of highway mpg by vehicle class, with a handwriting-font title" width="90%"/>
 
 </p>
 
@@ -68,7 +68,7 @@ Discrete fills map straight through `aes(fill = …)`, and any geom accepts a st
 
 <p align="center">
 
-<img src="man/figures/README-mapped-fill.png" alt="Hand-drawn bar chart with bars coloured by a discrete fill scale" width="48%"/> <img src="man/figures/README-histogram.png" alt="Sketchy histogram of Old Faithful eruption times" width="48%"/>
+<img src="https://raw.githubusercontent.com/orijitghosh/ggsketch/main/man/figures/README-mapped-fill.png" alt="Hand-drawn bar chart with bars coloured by a discrete fill scale" width="48%"/> <img src="https://raw.githubusercontent.com/orijitghosh/ggsketch/main/man/figures/README-histogram.png" alt="Sketchy histogram of Old Faithful eruption times" width="48%"/>
 
 </p>
 
@@ -76,7 +76,7 @@ Points, a marginal rug, and a hand-drawn linear fit compose like any other layer
 
 <p align="center">
 
-<img src="man/figures/README-rug.png" alt="Sketchy scatter of weight vs mpg with a marginal rug and a roughened linear fit" width="48%"/> <img src="man/figures/README-brackets.png" alt="Sketchy boxplots by drivetrain annotated with hand-drawn significance brackets" width="48%"/>
+<img src="https://raw.githubusercontent.com/orijitghosh/ggsketch/main/man/figures/README-rug.png" alt="Sketchy scatter of weight vs mpg with a marginal rug and a roughened linear fit" width="48%"/> <img src="https://raw.githubusercontent.com/orijitghosh/ggsketch/main/man/figures/README-brackets.png" alt="Sketchy boxplots by drivetrain annotated with hand-drawn significance brackets" width="48%"/>
 
 </p>
 
@@ -84,7 +84,7 @@ Every fill style works on every filled geom - here `fill_style = "hachure"` boxp
 
 <p align="center">
 
-<img src="man/figures/README-boxplot.png" alt="Hachure-filled sketch boxplots of highway mpg by vehicle class" width="100%"/>
+<img src="https://raw.githubusercontent.com/orijitghosh/ggsketch/main/man/figures/README-boxplot.png" alt="Hachure-filled sketch boxplots of highway mpg by vehicle class" width="100%"/>
 
 </p>
 
@@ -92,7 +92,7 @@ The 2.0 line adds whole chart families that compose with `+` — here a hierarch
 
 <p align="center">
 
-<img src="man/figures/README-sunburst.png" alt="Hand-drawn sunburst chart of headcount nested by region, department and team" width="48%"/> <img src="man/figures/README-chord.png" alt="Hand-drawn chord diagram of trade flows between continents" width="48%"/>
+<img src="https://raw.githubusercontent.com/orijitghosh/ggsketch/main/man/figures/README-sunburst.png" alt="Hand-drawn sunburst chart of headcount nested by region, department and team" width="48%"/> <img src="https://raw.githubusercontent.com/orijitghosh/ggsketch/main/man/figures/README-chord.png" alt="Hand-drawn chord diagram of trade flows between continents" width="48%"/>
 
 </p>
 
@@ -100,7 +100,7 @@ It also simulates the *medium*, not just the line. The `"watercolor"` fill paint
 
 <p align="center">
 
-<img src="man/figures/README-watercolor.png" alt="Overlapping translucent watercolour petals that blend into new colours where they meet, feathered against an aged-paper ground" width="60%"/>
+<img src="https://raw.githubusercontent.com/orijitghosh/ggsketch/main/man/figures/README-watercolor.png" alt="Overlapping translucent watercolour petals that blend into new colours where they meet, feathered against an aged-paper ground" width="60%"/>
 
 </p>
 
@@ -118,10 +118,10 @@ It also simulates the *medium*, not just the line. The `"watercolor"` fill paint
 | Engraving & tone | `geom_sketch_engrave()` (shade an `x`/`y`/`z` surface by hatch-line density), `geom_sketch_shade()` (`aes(tone = …)` value → density), `scale_engrave()` |
 | Charts & diagrams | `geom_sketch_pie()`, `geom_sketch_waffle()`, `geom_sketch_treemap()`, `geom_sketch_sunburst()`, `geom_sketch_radar()`, `geom_sketch_chord()`, `geom_sketch_arc_diagram()`, `geom_sketch_alluvial()`, `geom_sketch_parallel()`, `geom_sketch_mosaic()`, `geom_sketch_marimekko()`, `geom_sketch_rose()`, `geom_sketch_calendar()`, `geom_sketch_gantt()`, `geom_sketch_dendrogram()` |
 | Networks & maps | `geom_sketch_edge()` / `sketch_graph()` (force-directed layout, no graph dep), `geom_sketch_sf()` (hand-drawn simple-features maps) |
-| Motion | `animate_sketch()` (boiling-line shimmer or draw-on reveal → GIF), `boil_gganimate()` (boiling lines on gganimate data transitions) |
+| Motion | `animate_sketch()` (boiling-line shimmer, draw-on wipe, or stroke-by-stroke `type = "draw_strokes"` → GIF), `boil_gganimate()` (boiling lines on gganimate data transitions) |
 | Interactive | `geom_sketch_point_interactive()`, `geom_sketch_circle_interactive()`, `geom_sketch_col_interactive()` / `geom_sketch_bar_interactive()` / `geom_sketch_chicklet_interactive()` / `geom_sketch_histogram_interactive()`, `geom_sketch_rect_interactive()` / `geom_sketch_tile_interactive()`, `geom_sketch_polygon_interactive()` / `geom_sketch_area_interactive()` / `geom_sketch_density_interactive()` / `geom_sketch_ribbon_interactive()`, `geom_sketch_line_interactive()` / `geom_sketch_path_interactive()` / `geom_sketch_step_interactive()` / `geom_sketch_segment_interactive()` / `geom_sketch_smooth_interactive()`, `geom_sketch_boxplot_interactive()` / `geom_sketch_violin_interactive()`, `geom_sketch_pie_interactive()` / `geom_sketch_donut_interactive()`, `geom_sketch_text_interactive()` / `geom_sketch_label_interactive()`, `geom_sketch_icon_interactive()` / `geom_sketch_waffle_interactive()`, `geom_sketch_sf_interactive()` (tooltips and hover highlighting in `ggiraph::girafe()`) |
-| Helpers & annotation | `annotate_sketch()`, `geom_sketch_bracket()` (significance brackets), `annotate_sketch_arrow()` / `annotate_sketch_callout()` (content-aware pointers), `annotate_sketch_note()` / `annotate_sketch_tape()` (sticky notes and tape), `annotate_sketch_highlight()` / `annotate_sketch_underline()` (marker emphasis), `geom_sketch_text_repel()` (non-overlapping labels), `theme_sketch()`, `sketch_style()` (one-call style presets), `ggsketch_save()` |
-| Frame & scales | `element_sketch_line()`, `element_sketch_rect()` (via `theme_sketch(rough_frame = TRUE)`), `coord_sketch()` / `coord_sketch_polar()` / `coord_sketch_sf()`, `scale_colour_sketch()`, `scale_fill_sketch()`, `scale_medium_discrete()` (mappable drawing media), `sketch_tremor()` (opt-in drift and fatigue in the drawing hand), `register_sketch_font()` / `sketch_font()` (the handwriting face in use) |
+| Helpers & annotation | `sketchify()` (convert any existing `ggplot` in one call), `annotate_sketch()`, `geom_sketch_bracket()` (significance brackets), `annotate_sketch_arrow()` / `annotate_sketch_callout()` (content-aware pointers), `annotate_sketch_bubble()` (speech/thought/shout bubbles), `annotate_sketch_connector()` (box-to-box flowchart arrows), `annotate_sketch_note()` / `annotate_sketch_tape()` (sticky notes and tape), `annotate_sketch_highlight()` / `annotate_sketch_underline()` (marker emphasis), `geom_sketch_text_repel()` (non-overlapping labels), `theme_sketch()`, `sketch_style()` (one-call style presets), `ggsketch_save()` |
+| Frame & scales | `element_sketch_line()`, `element_sketch_rect()` (via `theme_sketch(rough_frame = TRUE)`), `coord_sketch()` / `coord_sketch_polar()` / `coord_sketch_sf()`, `scale_colour_sketch()`, `scale_fill_sketch()`, `scale_fill_style_discrete()` (mappable fill patterns), `scale_medium_discrete()` (mappable drawing media), `sketch_tremor()` (opt-in drift and fatigue in the drawing hand), `register_sketch_font()` / `sketch_font()` (the handwriting face in use) |
 
 ### Shared sketch parameters
 

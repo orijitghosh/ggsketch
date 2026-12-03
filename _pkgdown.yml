@@ -175,7 +175,8 @@ reference:
   - title: Motion
     desc: >
       Animate a sketch plot - re-seed its wobble each frame for the hand-drawn
-      "boiling line" effect, or progressively reveal it with a draw-on wipe.
+      "boiling line" effect, progressively reveal it with a draw-on wipe, or
+      draw it stroke-by-stroke along arc length (`type = "draw_strokes"`).
       `boil_gganimate()` adds the boil on top of a gganimate data transition.
     contents:
       - animate_sketch
@@ -201,6 +202,10 @@ reference:
       - annotate_sketch_arrow
       - geom_sketch_callout
       - annotate_sketch_callout
+      - geom_sketch_bubble
+      - annotate_sketch_bubble
+      - geom_sketch_connector
+      - annotate_sketch_connector
       - annotate_sketch_highlight
       - geom_sketch_note
       - annotate_sketch_note
@@ -229,11 +234,14 @@ reference:
       - sketch_papers
       - paper_grain
       - element_sketch_paper
-  - title: Style presets
+  - title: Style presets & conversion
     desc: >
-      One-call looks — paper, palette and default ink bundled per style
-      (notebook, chalkboard, blueprint, field notes, graphite, whiteboard).
+      One-call looks — convert any existing ggplot into a hand-drawn sketch
+      with `sketchify()`, or bundle a paper, palette and default ink with
+      `sketch_style()` (notebook, chalkboard, blueprint, field notes, graphite,
+      whiteboard).
     contents:
+      - sketchify
       - sketch_style
       - sketch_styles
   - title: Sketch frame & colour scales
@@ -246,6 +254,8 @@ reference:
       - coord_sketch_polar
       - coord_sketch_sf
       - scale_sketch
+      - scale_fill_style_discrete
+      - sketch_fill_styles
       - scale_roughness_continuous
       - scale_pressure_continuous
       - sketch_palette
@@ -264,6 +274,8 @@ reference:
       - sketch_wedge_grob
       - sketch_arrow_grob
       - sketch_callout_grob
+      - sketch_bubble_grob
+      - sketch_connector_grob
       - sketch_note_grob
       - sketch_tape_grob
       - sketch_repel_grob
@@ -289,6 +301,9 @@ reference:
       - sketch_arrowheads
       - arrowhead
       - leader_path
+      - bubble_outline
+      - connector_path
+      - reveal_strokes
       - repel_layout
       - spray_scatter
       - watercolor_wash

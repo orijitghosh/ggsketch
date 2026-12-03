@@ -23,7 +23,7 @@ geom_sketch_pie(
   bowing = 0.4,
   n_passes = 2L,
   seed = NULL,
-  fill_style = "solid",
+  fill_style = NULL,
   hachure_angle = 45,
   hachure_gap = NULL,
   fill_weight = 0.5,
@@ -68,9 +68,10 @@ radial edges stay straight-ish).}
 
 \item{seed}{Integer seed. \code{NULL} uses \code{getOption("ggsketch.seed", 1L)}.}
 
-\item{fill_style}{\code{"solid"} (default) paints each slice in its \code{fill} colour
-with a rough edge; any other style (\code{"hachure"}, \code{"cross_hatch"},
-\code{"zigzag"}, \code{"scribble"}, \code{"dots"}, \code{"dashed"}, \code{"stipple"}, \code{"pencil_shade"}) hatches it instead.}
+\item{fill_style}{Slice fill style: one of \code{\link[=sketch_fill_styles]{sketch_fill_styles()}} (including
+\code{"watercolor"}). \code{NULL} (default) uses \code{default_aes} (\code{"solid"}, painting
+each slice with a rough edge), or map it per slice with
+\code{aes(fill_style = )} and \code{\link[=scale_fill_style_discrete]{scale_fill_style_discrete()}}.}
 
 \item{hachure_angle}{Fill line angle in degrees. Default 45.}
 
@@ -122,9 +123,11 @@ Other sketch-geoms:
 \code{\link{GeomSketchArrow}},
 \code{\link{GeomSketchBoxplot}},
 \code{\link{GeomSketchBracket}},
+\code{\link{GeomSketchBubble}},
 \code{\link{GeomSketchCallout}},
 \code{\link{GeomSketchChicklet}},
 \code{\link{GeomSketchCol}},
+\code{\link{GeomSketchConnector}},
 \code{\link{GeomSketchContourFilled}},
 \code{\link{GeomSketchCurve}},
 \code{\link{GeomSketchDensity}},
@@ -167,7 +170,9 @@ Other sketch-geoms:
 \code{\link{StatSketchWaterfall}},
 \code{\link[=annotate_sketch]{annotate_sketch()}},
 \code{\link[=annotate_sketch_arrow]{annotate_sketch_arrow()}},
+\code{\link[=annotate_sketch_bubble]{annotate_sketch_bubble()}},
 \code{\link[=annotate_sketch_callout]{annotate_sketch_callout()}},
+\code{\link[=annotate_sketch_connector]{annotate_sketch_connector()}},
 \code{\link[=annotate_sketch_highlight]{annotate_sketch_highlight()}},
 \code{\link[=annotate_sketch_note]{annotate_sketch_note()}},
 \code{\link[=geom_sketch_alluvial]{geom_sketch_alluvial()}},

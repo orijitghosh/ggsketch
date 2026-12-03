@@ -1,3 +1,56 @@
+# ggsketch (development version)
+
+* **Convert any existing ggplot in one call with `sketchify()`.** `sketchify(p)`
+  walks an existing `ggplot` object, clones its layers without mutating `p`,
+  and swaps standard `ggplot2` geoms (bars, points, lines, smooths, areas,
+  densities, boxplots, violins, polygons, tiles, reference lines, `sf` maps,
+  text/labels, and interactive `ggiraph` layers) to their native `ggsketch`
+  counterparts while preserving `aes()`, stats, positions, scales, facets, and
+  unknown custom layers. Optional `style`, `rough_frame`, `paper`, and
+  `coord = TRUE` convert the theme and coordinates (`coord_sketch()`,
+  `coord_sketch_polar()`, `coord_sketch_sf()`) at the same time. Horizontal
+  layers (`orientation = "y"`, such as horizontal bars, boxplots, error bars
+  and point ranges) and geoms without a sketch counterpart stay as they are
+  (`warn_unsupported = TRUE` lists them). Theme tweaks carry over, including
+  the legend position, axis-label angles and base size of a complete theme
+  such as `theme_minimal() + theme(legend.position = "none")`.
+* **Mappable `aes(fill_style = )` aesthetic and scales.** `fill_style` can now
+  be mapped to a discrete variable across filled geoms (`geom_sketch_col()`,
+  `geom_sketch_bar()`, `geom_sketch_histogram()`, `geom_sketch_rect()`,
+  `geom_sketch_tile()`, `geom_sketch_polygon()`, `geom_sketch_area()`,
+  `geom_sketch_ribbon()`, `geom_sketch_density()`, `geom_sketch_boxplot()`,
+  `geom_sketch_violin()`, `geom_sketch_ridgeline()`, `geom_sketch_pie()`,
+  `geom_sketch_waffle()`, `geom_sketch_circle()`, `geom_sketch_sf()`,
+  `geom_sketch_contour_filled()`, `geom_sketch_point()`, `geom_sketch_icon()`,
+  and more) for colourblind-safe and monochrome-print hatched figures. New
+  `scale_fill_style_discrete()`, `scale_fill_style_manual()`,
+  `scale_fill_style_identity()`, and `sketch_fill_styles()` map levels and draw
+  per-style legend keys automatically.
+* **True stroke-by-stroke `animate_sketch()` reveal.** New
+  `animate_sketch(p, type = "draw_strokes")` progressively draws strokes along
+  their arc length inside `makeContent()` via the new Layer-1 helper
+  `reveal_strokes()`. Filled shapes sketch their outlines first and shade in
+  afterward, keeping textured paper grounds and transparent backgrounds intact
+  from frame 1.
+* **Panel-level watercolour `wash_bleed()`.** Overlapping watercolour shapes in
+  standard `ggplot2` layers (`geom_sketch_polygon()`, `geom_sketch_area()`,
+  `geom_sketch_ribbon()`, `geom_sketch_density()`, `geom_sketch_violin()`,
+  `geom_sketch_col()`, `geom_sketch_rect()`, `geom_sketch_tile()`,
+  `geom_sketch_ridgeline()`, and `geom_sketch_circle()` / `_ellipse()`) are now
+  batched per panel so wet-on-wet pigment blending triggers automatically
+  wherever shapes overlap (toggle with `options(ggsketch.wash_bleed = FALSE)`,
+  or tune the dense-panel pair cap via `options(ggsketch.max_bleed_pairs = 200L)`).
+* **Speech/thought bubbles and auto-anchored box connectors.** New
+  `geom_sketch_bubble()` / `annotate_sketch_bubble()` draw hand-drawn speech
+  bubbles (`kind = "speech"`), scalloped thought clouds (`"thought"`), and
+  comic starbursts (`"shout"`), backed by Layer-1 `bubble_outline()` and
+  Layer-2 `sketch_bubble_grob()`. New `geom_sketch_connector()` /
+  `annotate_sketch_connector()` draw Excalidraw-style box-to-box connectors
+  (`route = "orthogonal"`, `"elbow"`, `"curved"`, `"straight"`) that exit and
+  enter box borders cleanly with arrowheads (`arrow_head`), drawing media, and
+  optional midpoint labels, backed by `connector_path()` and
+  `sketch_connector_grob()`.
+
 # ggsketch 2.1.0
 
 Interactive sketch plots with ggiraph, sf maps built the way `geom_sf()` is,

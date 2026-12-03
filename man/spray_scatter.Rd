@@ -35,6 +35,8 @@ deterministic apart from the seeded RNG (ADR-0004).
 \seealso{
 Other sketch-core:
 \code{\link[=arrowhead]{arrowhead()}},
+\code{\link[=bubble_outline]{bubble_outline()}},
+\code{\link[=connector_path]{connector_path()}},
 \code{\link[=curve_fill]{curve_fill()}},
 \code{\link[=engrave_fill]{engrave_fill()}},
 \code{\link[=engrave_ladder]{engrave_ladder()}},
@@ -42,6 +44,7 @@ Other sketch-core:
 \code{\link[=hachure_fill_multi]{hachure_fill_multi()}},
 \code{\link[=leader_path]{leader_path()}},
 \code{\link[=repel_layout]{repel_layout()}},
+\code{\link[=reveal_strokes]{reveal_strokes()}},
 \code{\link[=rough_arc]{rough_arc()}},
 \code{\link[=rough_bezier]{rough_bezier()}},
 \code{\link[=rough_ellipse]{rough_ellipse()}},

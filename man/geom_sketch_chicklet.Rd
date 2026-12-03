@@ -17,7 +17,7 @@ geom_sketch_chicklet(
   bowing = 1,
   n_passes = 2L,
   seed = NULL,
-  fill_style = "solid",
+  fill_style = NULL,
   hachure_angle = 45,
   hachure_gap = NULL,
   fill_weight = 0.5,
@@ -53,8 +53,9 @@ aesthetic (default 1): pass a constant, or map it per bar with
 
 \item{seed}{Integer seed. \code{NULL} uses \code{getOption("ggsketch.seed", 1L)}.}
 
-\item{fill_style}{Fill style; see \code{\link[=geom_sketch_col]{geom_sketch_col()}}. Default \code{"solid"} for
-the flat chicklet look; pass \code{"hachure"} etc. for a sketchier fill.}
+\item{fill_style}{Fill style; see \code{\link[=geom_sketch_col]{geom_sketch_col()}}. A mappable aesthetic:
+\code{NULL} (default) uses the geom default (\code{"solid"}) for the flat chicklet
+look; pass \code{"hachure"}, \code{"watercolor"}, etc. or map \code{aes(fill_style = )}.}
 
 \item{hachure_angle}{Fill line angle in degrees. Default 45.}
 
@@ -105,8 +106,10 @@ Other sketch-geoms:
 \code{\link{GeomSketchArrow}},
 \code{\link{GeomSketchBoxplot}},
 \code{\link{GeomSketchBracket}},
+\code{\link{GeomSketchBubble}},
 \code{\link{GeomSketchCallout}},
 \code{\link{GeomSketchCol}},
+\code{\link{GeomSketchConnector}},
 \code{\link{GeomSketchContourFilled}},
 \code{\link{GeomSketchCurve}},
 \code{\link{GeomSketchDensity}},
@@ -150,7 +153,9 @@ Other sketch-geoms:
 \code{\link{StatSketchWaterfall}},
 \code{\link[=annotate_sketch]{annotate_sketch()}},
 \code{\link[=annotate_sketch_arrow]{annotate_sketch_arrow()}},
+\code{\link[=annotate_sketch_bubble]{annotate_sketch_bubble()}},
 \code{\link[=annotate_sketch_callout]{annotate_sketch_callout()}},
+\code{\link[=annotate_sketch_connector]{annotate_sketch_connector()}},
 \code{\link[=annotate_sketch_highlight]{annotate_sketch_highlight()}},
 \code{\link[=annotate_sketch_note]{annotate_sketch_note()}},
 \code{\link[=geom_sketch_alluvial]{geom_sketch_alluvial()}},

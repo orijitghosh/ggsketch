@@ -63,7 +63,9 @@ an inch-to-npc affine at draw time.
 Other grob-layer:
 \code{\link[=sketch_arrow_grob]{sketch_arrow_grob()}},
 \code{\link[=sketch_band_grob]{sketch_band_grob()}},
+\code{\link[=sketch_bubble_grob]{sketch_bubble_grob()}},
 \code{\link[=sketch_callout_grob]{sketch_callout_grob()}},
+\code{\link[=sketch_connector_grob]{sketch_connector_grob()}},
 \code{\link[=sketch_dotplot_grob]{sketch_dotplot_grob()}},
 \code{\link[=sketch_ellipse_grob]{sketch_ellipse_grob()}},
 \code{\link[=sketch_note_grob]{sketch_note_grob()}},

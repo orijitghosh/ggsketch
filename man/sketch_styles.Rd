@@ -17,6 +17,7 @@ sketch_styles()
 }
 \seealso{
 Other sketch-style:
-\code{\link[=sketch_style]{sketch_style()}}
+\code{\link[=sketch_style]{sketch_style()}},
+\code{\link[=sketchify]{sketchify()}}
 }
 \concept{sketch-style}
