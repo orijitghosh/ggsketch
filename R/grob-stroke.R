@@ -82,6 +82,7 @@ makeContent.SketchStrokeGrob <- function(x) {
 
   children <- vector("list", length(groups) * max(1L, x$n_passes))
   ci <- 0L
+  rev_t <- current_reveal()
 
   for (g in seq_along(groups)) {
     idx <- groups[[g]]
@@ -96,6 +97,7 @@ makeContent.SketchStrokeGrob <- function(x) {
 
     # A single point: draw the stroke's round cap as a dot.
     if (length(gx) < 2L) {
+      if (!is.null(rev_t) && rev_t <= 0) next
       rib <- stroke_ribbon(gx, gy, width = x$width, cap = "round",
                            seed = seed_offset(x$seed, g * 37L))
       if (nrow(rib) > 0L) {
@@ -114,6 +116,11 @@ makeContent.SketchStrokeGrob <- function(x) {
 
     for (p in seq_along(passes)) {
       pass <- passes[[p]]
+      if (!is.null(rev_t)) {
+        rev_p <- reveal_strokes(list(pass), rev_t)
+        if (length(rev_p) == 0L) next
+        pass <- rev_p[[1L]]
+      }
       rib  <- stroke_ribbon(
         pass[, "x"], pass[, "y"],
         width = x$width, taper = x$taper, taper_frac = x$taper_frac,
@@ -198,6 +205,7 @@ makeContent.SketchSprayGrob <- function(x) {
 
   children <- vector("list", length(groups) * n_passes)
   ci <- 0L
+  rev_t <- current_reveal()
 
   for (g in seq_along(groups)) {
     idx <- groups[[g]]
@@ -229,11 +237,22 @@ makeContent.SketchSprayGrob <- function(x) {
     }
 
     for (p in seq_along(passes)) {
-      sx <- passes[[p]][, "x"]; sy <- passes[[p]][, "y"]
+      pass_p <- passes[[p]]
+      if (!is.null(rev_t) && length(gx) >= 2L) {
+        rev_p <- reveal_strokes(list(pass_p), rev_t)
+        if (length(rev_p) == 0L) next
+        pass_p <- rev_p[[1L]]
+      }
+      sx <- pass_p[, "x"]; sy <- pass_p[, "y"]
       dots <- spray_scatter(
         sx, sy, spread = x$spread, density = x$density, dot_r = x$dot_r,
         seed = seed_offset(x$seed, g * 37L + (p - 1L) * 13L)
       )
+      if (!is.null(rev_t) && length(gx) < 2L) {
+        keep_n <- as.integer(floor(rev_t * nrow(dots)))
+        if (keep_n <= 0L) next
+        dots <- dots[seq_len(keep_n), , drop = FALSE]
+      }
       if (nrow(dots) == 0L) next
 
       dot_a    <- pmin(1, pmax(0, col_a * dots[, "a"]))

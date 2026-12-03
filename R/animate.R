@@ -138,14 +138,23 @@ assemble_animation <- function(frames, file, fps, loop, renderer,
   invisible(file)
 }
 
-#' Animate a sketch plot by "boiling" its lines
+#' Animate a sketch plot by boiling, wiping, or drawing strokes
 #'
-#' Renders a ggplot built with ggsketch geoms `nframes` times, shifting every
-#' roughening seed by a per-frame amount, so the whole drawing shimmers and
-#' re-draws itself like a hand-animated cel (the "boiling line" effect). Because
-#' the shift is added to *every* resolved seed -- whether a layer set its own
-#' `seed` or inherited the global one -- a plot boils without any change to its
-#' code. Frame 1 reproduces the static plot exactly.
+#' Renders a ggplot built with ggsketch geoms `nframes` times with one of three
+#' motion styles:
+#'
+#' * `"boil"`: shifts every roughening seed by a per-frame amount so the whole
+#'   drawing shimmers and re-draws itself like a hand-animated cel (the classic
+#'   "boiling line" effect). Because the shift is added to *every* resolved seed
+#'   -- whether a layer set its own `seed` or inherited the global one -- a plot
+#'   boils without any change to its code. Frame 1 reproduces the static plot
+#'   exactly.
+#' * `"draw_on"`: progressively reveals the finished drawing behind a moving
+#'   wipe (`"lr"`, `"rl"`, `"bt"`, `"tb"`, `"diag"`, or `"radial"`).
+#' * `"draw_strokes"`: draws each sketch stroke along its arc length,
+#'   sketching outlines before hatching fills while keeping paper grounds and
+#'   transparent backgrounds intact from frame 1. Frame `nframes` reproduces the
+#'   static render exactly.
 #'
 #' Frames are stitched into a GIF when \pkg{gifski} or \pkg{magick} is installed
 #' (neither is a hard dependency); otherwise the frame image paths are returned
@@ -156,15 +165,19 @@ assemble_animation <- function(frames, file, fps, loop, renderer,
 #' @param nframes Number of frames. Default 12.
 #' @param fps Frames per second in the output GIF. Default 10.
 #' @param type Motion type: `"boil"` (re-seed the wobble each frame so the whole
-#'   drawing shimmers) or `"draw_on"` (progressively reveal the finished drawing
-#'   behind a moving wipe, as if a hand were drawing it).
+#'   drawing shimmers), `"draw_on"` (progressively reveal the finished drawing
+#'   behind a moving wipe), or `"draw_strokes"` (progressively draw each sketch
+#'   stroke along its arc length).
 #' @param direction For `type = "draw_on"`, how the drawing is revealed: a
 #'   straight wipe `"lr"` (left-to-right, default), `"rl"`, `"bt"`
 #'   (bottom-to-top) or `"tb"`; a diagonal wipe `"diag"` (top-left to
 #'   bottom-right); or `"radial"` (a circular iris opening from the centre).
-#' @param easing For `type = "draw_on"`, the pacing of the reveal across frames:
-#'   `"linear"` (constant speed, default), `"ease_in"` (start slow), `"ease_out"`
-#'   (end slow), or `"ease_in_out"` (slow at both ends).
+#'   Ignored (with a warning if supplied) when `type` is `"boil"` or
+#'   `"draw_strokes"`.
+#' @param easing For `type = "draw_on"` and `type = "draw_strokes"`, the pacing
+#'   of the reveal across frames: `"linear"` (constant speed, default),
+#'   `"ease_in"` (start slow), `"ease_out"` (end slow), or `"ease_in_out"`
+#'   (slow at both ends).
 #' @param file Output GIF path. If `NULL` (default), no GIF is written and the
 #'   frame paths are returned invisibly.
 #' @param width,height,units,res Frame size and resolution, passed to the
@@ -172,9 +185,10 @@ assemble_animation <- function(frames, file, fps, loop, renderer,
 #' @param background Frame background colour. Default `"white"`.
 #' @param device Graphics device: `"ragg"` (default when installed) or `"png"`.
 #' @param seed Optional integer seed shifting the animation's roughening
-#'   sequence (`NULL`, the default, keeps frame 1 identical to the static render;
-#'   `seed = 1L` also matches the static render, while other values shift all
-#'   resolved seeds deterministically for both `"boil"` and `"draw_on"`).
+#'   sequence (`NULL`, the default, keeps the reference frame identical to the
+#'   static render; `seed = 1L` also matches the static render, while other
+#'   values shift all resolved seeds deterministically for `"boil"`,
+#'   `"draw_on"`, and `"draw_strokes"`).
 #' @param renderer GIF backend: `"auto"` (default), `"gifski"`, `"magick"`, or
 #'   `"none"` (always return frame paths).
 #' @param loop Loop the GIF forever? Default `TRUE`.
@@ -193,7 +207,7 @@ assemble_animation <- function(frames, file, fps, loop, renderer,
 animate_sketch <- function(plot,
                            nframes    = 12L,
                            fps        = 10,
-                           type       = c("boil", "draw_on"),
+                           type       = c("boil", "draw_on", "draw_strokes"),
                            direction  = c("lr", "rl", "bt", "tb", "diag",
                                           "radial"),
                            easing     = c("linear", "ease_in", "ease_out",
@@ -208,10 +222,14 @@ animate_sketch <- function(plot,
                            seed       = NULL,
                            renderer   = c("auto", "gifski", "magick", "none"),
                            loop       = TRUE) {
-  type      <- match.arg(type)
-  direction <- match.arg(direction)
-  easing    <- match.arg(easing)
-  renderer  <- match.arg(renderer)
+  dir_supplied <- !missing(direction)
+  type         <- match.arg(type)
+  direction    <- match.arg(direction)
+  easing       <- match.arg(easing)
+  renderer     <- match.arg(renderer)
+  if (dir_supplied && type %in% c("boil", "draw_strokes")) {
+    cli::cli_warn('{.arg direction} is ignored when {.code type = "{type}"}.')
+  }
   is_ggplot <- tryCatch(
     getExportedValue("ggplot2", "is_ggplot"),  # ggplot2 >= 3.5.2
     error = function(e) ggplot2::is.ggplot      # older releases
@@ -257,6 +275,33 @@ animate_sketch <- function(plot,
       })
     }
     options(ggsketch.seed_jitter = old_jit)
+  } else if (type == "draw_strokes") {
+    # draw_strokes: progressively reveal strokes along their arc length via the
+    # ggsketch.reveal option. Frame cache builds stats/scales/layout once and
+    # re-tables per frame; frame nframes has reveal = 1 (bit-for-bit static
+    # render) while paper grounds and transparent backgrounds stay intact from
+    # frame 1.
+    old_rev <- getOption("ggsketch.reveal")
+    on.exit(options(ggsketch.reveal = old_rev), add = TRUE)
+    old_jit <- getOption("ggsketch.seed_jitter")
+    if (!is.null(seed_val)) {
+      on.exit(options(ggsketch.seed_jitter = old_jit), add = TRUE)
+      options(ggsketch.seed_jitter = base_offset)
+    }
+    built <- ggplot2::ggplot_build(plot)
+    for (f in seq_len(nframes)) {
+      reveal <- ease_fraction(f / nframes, easing)
+      options(ggsketch.reveal = reveal)
+      render_frame_file(open_dev, frames[f], width, height, units, res,
+                        background, function() {
+        grid::grid.newpage()
+        grid::grid.draw(ggplot2::ggplot_gtable(built))
+      })
+    }
+    options(ggsketch.reveal = old_rev)
+    if (!is.null(seed_val)) {
+      options(ggsketch.seed_jitter = old_jit)
+    }
   } else {
     # draw_on: the wobble is fixed (built once on the frame device so physical
     # paper ruling sees the exact frame dimensions); each frame reveals a
