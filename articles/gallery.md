@@ -476,6 +476,28 @@ ggplot(kites, aes(x, y, angle = a)) +
 
 ![](gallery_files/figure-html/icons-custom-1.png)
 
+Or import an existing SVG path string directly with
+[`icon_from_svg_path()`](https://orijitghosh.github.io/ggsketch/reference/icon_from_svg_path.md)
+(which flips SVG’s top-down *y*-axis, centres and normalizes the shape,
+and splits closed rings from open strokes):
+
+``` r
+
+bolt <- icon_from_svg_path("M 2 -10 L -6 1 L 0 1 L -2 10 L 6 -1 L 0 -1 Z")
+register_sketch_icon("svg_bolt", fill = bolt$fill, line = bolt$line)
+
+bolts <- data.frame(x = 1:5, y = c(2, 4, 3, 5, 3.5))
+ggplot(bolts, aes(x, y)) +
+  geom_sketch_icon(icon = "svg_bolt", size = 14, colour = "#1F2937",
+                   fill = "#F4D03F", fill_style = "cross_hatch", seed = 2L) +
+  scale_x_continuous(expand = expansion(add = 0.6)) +
+  scale_y_continuous(expand = expansion(add = 0.8)) +
+  labs(title = "icon_from_svg_path() + register_sketch_icon()", x = NULL, y = NULL) +
+  theme_sketch()
+```
+
+![](gallery_files/figure-html/icons-svg-1.png)
+
 ### Jitter and count
 
 [`geom_sketch_jitter()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_jitter.md)
@@ -2040,16 +2062,19 @@ ggplot() +
 
 ![](gallery_files/figure-html/sunburst-1.png)
 
-### Animation: boiling lines
+### Animation: boil, wipe, and stroke-by-stroke
 
 [`animate_sketch()`](https://orijitghosh.github.io/ggsketch/reference/animate_sketch.md)
-animates a sketch plot two ways. `type = "boil"` re-renders it while
+animates any sketch plot three ways. `type = "boil"` re-renders it while
 shifting every roughening seed per frame, so the whole drawing shimmers
 like a hand-animated cel; `type = "draw_on"` reveals the finished
-drawing behind a moving wipe, as if a hand were drawing it on. Frames
-are stitched into a GIF when **gifski** or **magick** is installed;
-otherwise the frame paths are returned. It animates any sketch plot with
-no change to its code.
+drawing behind a directional wipe (`"lr"`, `"rl"`, `"bt"`, `"tb"`,
+`"diag"`, `"radial"`); and `type = "draw_strokes"` draws each shape
+along its actual stroke arc length inside `makeContent()` — sketching
+outlines first and shading fills afterward while keeping textured paper
+grounds steady from frame 1. Frames are stitched into a GIF when
+**gifski** or **magick** is installed; otherwise the frame paths are
+returned.
 
 ``` r
 
@@ -2067,7 +2092,7 @@ knitr::include_graphics(gif)
 
 ![](gallery_files/figure-html/animate-1.gif)
 
-And the same plot drawn on, left to right:
+The same plot wiped on from left to right (`type = "draw_on"`):
 
 ``` r
 
@@ -2078,6 +2103,26 @@ knitr::include_graphics(drawn)
 ```
 
 ![](gallery_files/figure-html/animate-drawon-1.gif)
+
+And true stroke-by-stroke drawing (`type = "draw_strokes"`) over ruled
+notebook paper — outlines sketch in first, hachure fills shade in
+second, and the paper lines never flicker:
+
+``` r
+
+p_paper <- ggplot(sales, aes(product, units, fill = product)) +
+  geom_sketch_col(fill_style = "cross_hatch", seed = 2L, show.legend = FALSE) +
+  scale_fill_sketch() +
+  labs(title = "Stroke-by-stroke reveal (type = \"draw_strokes\")", x = NULL) +
+  theme_sketch(paper = "notebook")
+
+strokes_gif <- animate_sketch(p_paper, type = "draw_strokes", nframes = 16, fps = 10,
+                              file = knitr::fig_path(".gif"),
+                              width = 6, height = 4, res = 110)
+knitr::include_graphics(strokes_gif)
+```
+
+![](gallery_files/figure-html/animate-strokes-1.gif)
 
 ### Drawing media
 
@@ -2143,6 +2188,33 @@ ggplot(mpg, aes(class, hwy, fill = class)) +
 ```
 
 ![](gallery_files/figure-html/watercolor-violin-1.png)
+
+When watercolour shapes in a panel overlap, `ggsketch` automatically
+computes pairwise wet-on-wet pigment bleeds
+([`wash_bleed()`](https://orijitghosh.github.io/ggsketch/reference/wash_bleed.md))
+along their shared boundaries, mingling colours on aged paper:
+
+``` r
+
+venn <- data.frame(
+  x     = c(-0.55, 0.55, 0.0),
+  y     = c(-0.32, -0.32, 0.52),
+  r     = c(1.05, 1.05, 1.05),
+  group = c("Cadmium", "Ultramarine", "Ochre")
+)
+ggplot(venn, aes(x = x, y = y, r = r, fill = group)) +
+  geom_sketch_circle(fill_style = "watercolor", colour = "#3E3529",
+                     linewidth = 0.4, seed = 5L) +
+  scale_fill_manual(values = c(Cadmium = "#E74C3C", Ultramarine = "#2E86C1",
+                               Ochre = "#F1C40F")) +
+  coord_fixed(xlim = c(-1.9, 1.9), ylim = c(-1.6, 1.8)) +
+  labs(title = "Automatic panel-level wet-on-wet wash_bleed()",
+       x = NULL, y = NULL, fill = NULL) +
+  theme_sketch(paper = "aged") +
+  theme(axis.text = element_blank(), axis.ticks = element_blank())
+```
+
+![](gallery_files/figure-html/watercolor-bleed-1.png)
 
 ### Textured paper
 
@@ -2441,3 +2513,182 @@ ggplot(lab, aes(x, y, label = txt)) +
   geom_sketch_text(family = "Caveat", size = 8) +
   theme_sketch()
 ```
+
+## New in 2.2
+
+Version 2.2 adds a one-call converter for existing `ggplot2` and
+`ggiraph` plots
+([`sketchify()`](https://orijitghosh.github.io/ggsketch/reference/sketchify.md)),
+mappable `aes(fill_style = )` scales and pattern legend keys,
+Excalidraw/comic bubbles and auto-anchored box connectors,
+stroke-by-stroke animation (shown above), and automatic panel-level
+watercolour bleed (shown above).
+
+### Convert any ggplot with `sketchify()`
+
+Already have a finished `ggplot2` figure?
+[`sketchify()`](https://orijitghosh.github.io/ggsketch/reference/sketchify.md)
+clones its layers and scales without mutating the original plot and
+converts standard geoms, coordinates, and theme in one call — preserving
+facets, scales, and layout tweaks:
+
+``` r
+
+p_std <- ggplot(mtcars, aes(wt, mpg, colour = factor(cyl))) +
+  geom_point(size = 2.6) +
+  geom_smooth(method = "lm", formula = y ~ x, se = TRUE) +
+  facet_wrap(~ ifelse(am == 1, "Manual", "Automatic")) +
+  labs(title = "Standard ggplot2 converted with sketchify()",
+       colour = "Cylinders") +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+
+sketchify(p_std, fill_style = "cross_hatch", paper = "notebook", seed = 42L)
+```
+
+![](gallery_files/figure-html/sketchify-basic-1.png)
+
+Combine
+[`sketchify()`](https://orijitghosh.github.io/ggsketch/reference/sketchify.md)
+with a style preset, drawing medium, and hand-drawn frame for an instant
+chalkboard or blueprint aesthetic:
+
+``` r
+
+p_dens <- ggplot(iris, aes(Sepal.Length, fill = Species, colour = Species)) +
+  geom_density(alpha = 0.35) +
+  labs(title = "sketchify(style = \"blueprint\", medium = \"chalk\")", x = "Sepal length")
+
+sketchify(p_dens, style = "blueprint", medium = "chalk",
+          rough_frame = TRUE, seed = 7L)
+```
+
+![](gallery_files/figure-html/sketchify-blueprint-1.png)
+
+### Mappable `aes(fill_style = )` patterns
+
+Map a discrete variable directly to `aes(fill_style = )` for monochrome
+print or colourblind-safe figures.
+[`scale_fill_style_discrete()`](https://orijitghosh.github.io/ggsketch/reference/scale_fill_style_discrete.md)
+assigns visually distinct hatched textures automatically and renders
+each pattern inside its legend key:
+
+``` r
+
+ggplot(sales, aes(product, units, fill_style = product)) +
+  geom_sketch_col(fill = "#374151", colour = "#111827", roughness = 0.9, seed = 7L) +
+  scale_fill_style_discrete(name = "Pattern") +
+  labs(title = "Monochrome bars with aes(fill_style = product)", x = NULL) +
+  theme_sketch(paper = "graph")
+```
+
+![](gallery_files/figure-html/fill-style-bars-1.png)
+
+Boxplots get a custom sketched boxplot legend glyph
+([`draw_key_sketch_boxplot()`](https://orijitghosh.github.io/ggsketch/reference/draw_key_sketch.md))
+showing whiskers, median, and each group’s mapped fill texture:
+
+``` r
+
+ggplot(mpg, aes(drv, hwy, fill = drv, fill_style = drv)) +
+  geom_sketch_boxplot(seed = 3L) +
+  scale_fill_sketch(name = "Drive") +
+  scale_fill_style_manual(
+    name = "Drive",
+    values = c("4" = "hachure", "f" = "cross_hatch", "r" = "dots")
+  ) +
+  labs(title = "Boxplots with paired fill colour and fill_style legend",
+       x = "Drivetrain", y = "Highway mpg") +
+  theme_sketch()
+```
+
+![](gallery_files/figure-html/fill-style-boxplots-1.png)
+
+### Comic speech, thought, and shout bubbles
+
+[`geom_sketch_bubble()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_bubble.md)
+and
+[`annotate_sketch_bubble()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_bubble.md)
+size each bubble to its label in device inches so tails, scalloped
+thought clouds, and starburst spikes stay crisp at any aspect ratio:
+
+``` r
+
+ggplot(mtcars, aes(wt, mpg)) +
+  geom_sketch_point(colour = "#4B5563", size = 2.2, seed = 1L) +
+  annotate_sketch_bubble(
+    x = 2.3, y = 33.2, label = "Featherweight champs!",
+    xend = 1.85, yend = 33.9, kind = "speech",
+    fill = "#FEF3C7", seed = 2L
+  ) +
+  annotate_sketch_bubble(
+    x = 3.9, y = 27.5, label = "Sweet spot?",
+    xend = 3.45, yend = 21.4, kind = "thought",
+    fill = "#E0F2FE", seed = 3L
+  ) +
+  annotate_sketch_bubble(
+    x = 4.7, y = 17.5, label = "HEAVY IRON!",
+    kind = "shout", fill = "#FEE2E2", colour = "#B91C1C", seed = 4L
+  ) +
+  coord_cartesian(xlim = c(1.3, 5.7), ylim = c(9, 36.5)) +
+  labs(title = "Speech, thought, and shout bubbles", x = "Weight (1000 lbs)", y = "MPG") +
+  theme_sketch(paper = "dotted")
+```
+
+![](gallery_files/figure-html/comic-bubbles-1.png)
+
+### Excalidraw-style box connectors
+
+[`geom_sketch_connector()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_connector.md)
+and
+[`annotate_sketch_connector()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_connector.md)
+route arrows between labelled nodes (`from_label` / `to_label` or
+explicit inch dimensions) with `"orthogonal"`, `"elbow"`, `"curved"`, or
+`"straight"` paths, automatic or explicit ports, drawing media,
+arrowheads (`arrow_head`), and midpoint pill labels:
+
+``` r
+
+nodes <- data.frame(
+  x     = c(1.2, 3.5, 5.8, 3.5),
+  y     = c(3.2, 3.2, 3.2, 1.3),
+  label = c("Raw CSV", "Tidy Frame", "Sketch Plot", "Validation")
+)
+
+ggplot() +
+  annotate_sketch_connector(
+    x = 1.2, y = 3.2, xend = 3.5, yend = 3.2,
+    from_label = "Raw CSV", to_label = "Tidy Frame",
+    label = "parse", route = "straight", medium = "marker",
+    colour = "#334155", arrow_head = "triangle_open", seed = 10L
+  ) +
+  annotate_sketch_connector(
+    x = 3.5, y = 3.2, xend = 5.8, yend = 3.2,
+    from_label = "Tidy Frame", to_label = "Sketch Plot",
+    label = "sketchify()", route = "curved", curvature = 0.22,
+    colour = "#1D4ED8", arrow_head = "triangle_filled", seed = 11L
+  ) +
+  annotate_sketch_connector(
+    x = 3.5, y = 3.2, xend = 3.5, yend = 1.3,
+    from_label = "Tidy Frame", to_label = "Validation",
+    label = "check", route = "orthogonal",
+    colour = "#047857", arrow_head = "barb", seed = 12L
+  ) +
+  annotate_sketch_connector(
+    x = 3.5, y = 1.3, xend = 5.8, yend = 3.2,
+    from_label = "Validation", to_label = "Sketch Plot",
+    label = "elbow", route = "elbow",
+    colour = "#B45309", arrow_head = "triangle_open", seed = 13L
+  ) +
+  geom_sketch_callout(
+    data = nodes, aes(x, y, label = label),
+    fill = "#FFFBEB", seed = 20L
+  ) +
+  coord_cartesian(xlim = c(0.2, 6.8), ylim = c(0.6, 4.0)) +
+  labs(title = "Auto-anchored box connectors (straight, curved, orthogonal, elbow)",
+       x = NULL, y = NULL) +
+  theme_sketch(paper = "dotted") +
+  theme(axis.text = element_blank(), axis.ticks = element_blank())
+```
+
+![](gallery_files/figure-html/diagram-connectors-1.png)

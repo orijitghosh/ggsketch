@@ -917,11 +917,12 @@ The number-to-number routines that produce the hand-drawn coordinates.
 
   A tour of every ggsketch geom with runnable examples, from bars and
   lines to histograms, violins, intervals, Q-Q plots, quantile fits,
-  reference lines, curves, icons and annotations — plus the 2.0
-  additions: dumbbell, slope, beeswarm, ridgeline, streamgraph, waffle,
-  treemap and calendar charts, hand-drawn networks and sf maps, drawing
-  media, watercolour fills, textured paper, and hand-drawn coordinate
-  frames.
+  reference lines, curves, icons and annotations — plus dumbbell, slope,
+  beeswarm, ridgeline, streamgraph, waffle, treemap and calendar charts,
+  hand-drawn networks and sf maps, drawing media, watercolour wet-on-wet
+  washes, textured paper, hand-drawn coordinate frames, stroke-by-stroke
+  animation, mappable fill_style patterns, comic bubbles, box
+  connectors, and one-call sketchify() conversion.
 
 - [Getting started with
   ggsketch](https://orijitghosh.github.io/ggsketch/articles/ggsketch.md):
