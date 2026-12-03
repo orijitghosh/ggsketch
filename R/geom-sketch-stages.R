@@ -38,8 +38,19 @@ StatSketchFunnel <- ggplot2::ggproto(
 GeomSketchFunnel <- ggplot2::ggproto(
   "GeomSketchFunnel", GeomSketchRect,
 
+  default_aes = ggplot2::aes(
+    colour     = "black",
+    fill       = "grey65",
+    linewidth  = 0.5,
+    linetype   = 1,
+    alpha      = NA,
+    roughness  = 1,
+    fill_style = "hachure"
+  ),
+
   parameters = function(self, extra = FALSE) {
-    c(ggplot2::ggproto_parent(GeomSketchRect, self)$parameters(extra),
+    c(setdiff(ggplot2::ggproto_parent(GeomSketchRect, self)$parameters(extra),
+              "fill_style"),
       "connectors", "connector_alpha", "bar_width")
   },
 
@@ -47,14 +58,18 @@ GeomSketchFunnel <- ggplot2::ggproto(
                          connectors      = TRUE,
                          connector_alpha = 0.3,
                          bar_width       = 0.7,
+                         fill_style      = "hachure",
                          hachure_gap     = NULL,
                          seed            = NULL,
                          ...) {
     if (nrow(data) == 0L) return(nullGrob())
 
     parent <- ggplot2::ggproto_parent(GeomSketchRect, self)
-    bars   <- parent$draw_panel(data, panel_params, coord,
-                                hachure_gap = hachure_gap, seed = seed, ...)
+    bars   <- draw_rect_panel_with_fill_style(
+      parent, data, panel_params, coord,
+      fill_style = fill_style, seed = seed,
+      hachure_gap = hachure_gap, ...
+    )
     if (!isTRUE(connectors) || nrow(data) < 2L) return(bars)
 
     # Trapezoids from the bottom edge of each bar to the top edge of the next
@@ -97,8 +112,9 @@ GeomSketchFunnel <- ggplot2::ggproto(
 #' @param bar_width Bar thickness in y units. Default 0.7.
 #' @param connectors Draw the trapezoid connectors? Default `TRUE`.
 #' @param connector_alpha Connector translucency. Default 0.3.
-#' @param fill_style Bar fill style; see [geom_sketch_rect()]. Default
-#'   `"hachure"`.
+#' @param fill_style Bar fill style: one of [sketch_fill_styles()] (including
+#'   `"watercolor"`). `NULL` (default) uses `default_aes` (`"hachure"`), or map
+#'   it per bar with `aes(fill_style = )` and [scale_fill_style_discrete()].
 #' @param roughness,bowing,n_passes,seed Sketch parameters.
 #' @param na.rm Remove missing values silently? Default `FALSE`.
 #' @param show.legend Logical; include in legend?
@@ -129,7 +145,7 @@ geom_sketch_funnel <- function(mapping         = NULL,
                                bar_width       = 0.7,
                                connectors      = TRUE,
                                connector_alpha = 0.3,
-                               fill_style      = "hachure",
+                               fill_style      = NULL,
                                roughness       = 1,
                                bowing          = 1,
                                n_passes        = 2L,
@@ -137,15 +153,18 @@ geom_sketch_funnel <- function(mapping         = NULL,
                                na.rm           = FALSE,
                                show.legend     = NA,
                                inherit.aes     = TRUE) {
+  if (!is.null(fill_style)) check_fill_style(fill_style)
+  params <- list(
+    bar_width = bar_width, connectors = connectors,
+    connector_alpha = connector_alpha,
+    roughness = roughness, bowing = bowing, n_passes = as.integer(n_passes),
+    seed = seed, na.rm = na.rm, ...
+  )
+  if (!is.null(fill_style)) params$fill_style <- fill_style
   ggplot2::layer(
     data = data, mapping = mapping, stat = stat, geom = GeomSketchFunnel,
     position = position, show.legend = show.legend, inherit.aes = inherit.aes,
-    params = list(
-      bar_width = bar_width, connectors = connectors,
-      connector_alpha = connector_alpha, fill_style = fill_style,
-      roughness = roughness, bowing = bowing, n_passes = as.integer(n_passes),
-      seed = seed, na.rm = na.rm, ...
-    )
+    params = params
   )
 }
 
@@ -189,18 +208,34 @@ StatSketchPyramid <- ggplot2::ggproto(
 GeomSketchPyramid <- ggplot2::ggproto(
   "GeomSketchPyramid", GeomSketchRect,
 
+  default_aes = ggplot2::aes(
+    colour     = "black",
+    fill       = "grey65",
+    linewidth  = 0.5,
+    linetype   = 1,
+    alpha      = NA,
+    roughness  = 1,
+    fill_style = "hachure"
+  ),
+
   parameters = function(self, extra = FALSE) {
-    c(ggplot2::ggproto_parent(GeomSketchRect, self)$parameters(extra),
+    c(setdiff(ggplot2::ggproto_parent(GeomSketchRect, self)$parameters(extra),
+              "fill_style"),
       "bar_width")
   },
 
   draw_panel = function(self, data, panel_params, coord,
                          bar_width   = 0.8,
+                         fill_style  = "hachure",
                          hachure_gap = NULL,
                          seed        = NULL,
                          ...) {
-    ggplot2::ggproto_parent(GeomSketchRect, self)$draw_panel(
-      data, panel_params, coord, hachure_gap = hachure_gap, seed = seed, ...
+    if (nrow(data) == 0L) return(nullGrob())
+    draw_rect_panel_with_fill_style(
+      ggplot2::ggproto_parent(GeomSketchRect, self),
+      data, panel_params, coord,
+      fill_style = fill_style, seed = seed,
+      hachure_gap = hachure_gap, ...
     )
   }
 )
@@ -221,8 +256,9 @@ GeomSketchPyramid <- ggplot2::ggproto(
 #' @param stat Statistical transformation. Default `"sketch_pyramid"`.
 #' @param position Position adjustment. Default `"identity"`.
 #' @param bar_width Bar thickness in y units. Default 0.8.
-#' @param fill_style Bar fill style; see [geom_sketch_rect()]. Default
-#'   `"hachure"`.
+#' @param fill_style Bar fill style: one of [sketch_fill_styles()] (including
+#'   `"watercolor"`). `NULL` (default) uses `default_aes` (`"hachure"`), or map
+#'   it per bar with `aes(fill_style = )` and [scale_fill_style_discrete()].
 #' @param roughness,bowing,n_passes,seed Sketch parameters.
 #' @param na.rm Remove missing values silently? Default `FALSE`.
 #' @param show.legend Logical; include in legend?
@@ -251,7 +287,7 @@ geom_sketch_pyramid <- function(mapping     = NULL,
                                 position    = "identity",
                                 ...,
                                 bar_width   = 0.8,
-                                fill_style  = "hachure",
+                                fill_style  = NULL,
                                 roughness   = 1,
                                 bowing      = 1,
                                 n_passes    = 2L,
@@ -259,13 +295,16 @@ geom_sketch_pyramid <- function(mapping     = NULL,
                                 na.rm       = FALSE,
                                 show.legend = NA,
                                 inherit.aes = TRUE) {
+  if (!is.null(fill_style)) check_fill_style(fill_style)
+  params <- list(
+    bar_width = bar_width,
+    roughness = roughness, bowing = bowing, n_passes = as.integer(n_passes),
+    seed = seed, na.rm = na.rm, ...
+  )
+  if (!is.null(fill_style)) params$fill_style <- fill_style
   ggplot2::layer(
     data = data, mapping = mapping, stat = stat, geom = GeomSketchPyramid,
     position = position, show.legend = show.legend, inherit.aes = inherit.aes,
-    params = list(
-      bar_width = bar_width, fill_style = fill_style,
-      roughness = roughness, bowing = bowing, n_passes = as.integer(n_passes),
-      seed = seed, na.rm = na.rm, ...
-    )
+    params = params
   )
 }

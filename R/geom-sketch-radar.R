@@ -81,18 +81,19 @@ GeomSketchRadar <- ggplot2::ggproto(
   required_aes = c("x", "y"),
 
   default_aes = ggplot2::aes(
-    colour    = "grey30",
-    fill      = NA,
-    linewidth = 0.6,
-    linetype  = 1,
-    alpha     = NA
+    colour     = "grey30",
+    fill       = NA,
+    linewidth  = 0.6,
+    linetype   = 1,
+    alpha      = NA,
+    fill_style = "hachure"
   ),
 
   draw_key = draw_key_sketch_polygon,
 
   parameters = function(self, extra = FALSE) {
     c("roughness", "bowing", "n_passes", "seed", "rmax",
-      "fill_style", "hachure_angle", "hachure_gap", "fill_weight",
+      "hachure_angle", "hachure_gap", "fill_weight",
       "fill_roughness", "fill_seed",
       "n_rings", "grid_colour", "label_size", "label_colour", "label_family",
       "na.rm")
@@ -177,12 +178,13 @@ GeomSketchRadar <- ggplot2::ggproto(
       d     <- series[idx, , drop = FALSE]
       first <- d[1L, , drop = FALSE]
       pp    <- tx(d$x, d$y)
+      fs_g  <- resolve_row_fill_style(first$fill_style, fill_style)[1L]
 
       grobs[[length(grobs) + 1L]] <- sketch_polygon_grob(
         x = pp$x, y = pp$y,
         roughness = sp$roughness, bowing = sp$bowing, n_passes = sp$n_passes,
         seed = seed_offset(sp$seed, gi * 53L),
-        fill_style = fill_style, hachure_angle = hachure_angle,
+        fill_style = fs_g, hachure_angle = hachure_angle,
         hachure_gap = hachure_gap, fill_weight = fill_weight,
         fill_roughness = fill_roughness,
         fill_seed = if (!is.null(fill_seed))
@@ -223,8 +225,10 @@ GeomSketchRadar <- ggplot2::ggproto(
 #' @param stat Statistical transformation. Default `"sketch_radar"`.
 #' @param position Position adjustment. Default `"identity"`.
 #' @param rmax Value mapped to the outer ring (`NULL` = the data maximum).
-#' @param fill_style Polygon fill style; see [geom_sketch_polygon()]. Default
-#'   `"hachure"`.
+#' @param fill_style Polygon fill style: one of [sketch_fill_styles()]
+#'   (including `"watercolor"`). `NULL` (default) uses `default_aes`
+#'   (`"hachure"`), or map it per series with `aes(fill_style = )` and
+#'   [scale_fill_style_discrete()].
 #' @param hachure_angle,hachure_gap,fill_weight Fill controls; see
 #'   [geom_sketch_polygon()].
 #' @param n_rings Number of concentric grid rings. Default 4.
@@ -258,7 +262,7 @@ geom_sketch_radar <- function(mapping       = NULL,
                               position      = "identity",
                               ...,
                               rmax          = NULL,
-                              fill_style    = "hachure",
+                              fill_style    = NULL,
                               hachure_angle = 45,
                               hachure_gap   = NULL,
                               fill_weight   = 0.5,
@@ -274,17 +278,20 @@ geom_sketch_radar <- function(mapping       = NULL,
                               na.rm         = FALSE,
                               show.legend   = NA,
                               inherit.aes   = TRUE) {
+  if (!is.null(fill_style)) check_fill_style(fill_style)
+  params <- list(
+    rmax = rmax, hachure_angle = hachure_angle,
+    hachure_gap = hachure_gap, fill_weight = fill_weight,
+    n_rings = as.integer(n_rings), grid_colour = grid_colour,
+    label_size = label_size, label_colour = label_colour,
+    label_family = label_family,
+    roughness = roughness, bowing = bowing, n_passes = as.integer(n_passes),
+    seed = seed, na.rm = na.rm, ...
+  )
+  if (!is.null(fill_style)) params$fill_style <- fill_style
   ggplot2::layer(
     data = data, mapping = mapping, stat = stat, geom = GeomSketchRadar,
     position = position, show.legend = show.legend, inherit.aes = inherit.aes,
-    params = list(
-      rmax = rmax, fill_style = fill_style, hachure_angle = hachure_angle,
-      hachure_gap = hachure_gap, fill_weight = fill_weight,
-      n_rings = as.integer(n_rings), grid_colour = grid_colour,
-      label_size = label_size, label_colour = label_colour,
-      label_family = label_family,
-      roughness = roughness, bowing = bowing, n_passes = as.integer(n_passes),
-      seed = seed, na.rm = na.rm, ...
-    )
+    params = params
   )
 }

@@ -66,8 +66,19 @@ StatSketchWaterfall <- ggplot2::ggproto(
 GeomSketchWaterfall <- ggplot2::ggproto(
   "GeomSketchWaterfall", GeomSketchRect,
 
+  default_aes = ggplot2::aes(
+    colour     = "black",
+    fill       = "grey65",
+    linewidth  = 0.5,
+    linetype   = 1,
+    alpha      = NA,
+    roughness  = 1,
+    fill_style = "hachure"
+  ),
+
   parameters = function(self, extra = FALSE) {
-    c(ggplot2::ggproto_parent(GeomSketchRect, self)$parameters(extra),
+    c(setdiff(ggplot2::ggproto_parent(GeomSketchRect, self)$parameters(extra),
+              "fill_style"),
       "fill_increase", "fill_decrease", "fill_total",
       "connectors", "connector_colour")
   },
@@ -78,6 +89,7 @@ GeomSketchWaterfall <- ggplot2::ggproto(
                          fill_total       = "#8391a7",
                          connectors       = TRUE,
                          connector_colour = "grey40",
+                         fill_style       = "hachure",
                          roughness        = 1,
                          bowing           = 1,
                          n_passes         = 2L,
@@ -92,10 +104,11 @@ GeomSketchWaterfall <- ggplot2::ggproto(
                      total = fill_total)[data$change]
     }
 
-    bars <- ggplot2::ggproto_parent(GeomSketchRect, self)$draw_panel(
+    bars <- draw_rect_panel_with_fill_style(
+      ggplot2::ggproto_parent(GeomSketchRect, self),
       data, panel_params, coord,
-      roughness = roughness, bowing = bowing, n_passes = n_passes,
-      seed = seed, ...
+      fill_style = fill_style, seed = seed,
+      roughness = roughness, bowing = bowing, n_passes = n_passes, ...
     )
     if (!isTRUE(connectors) || is.null(data$con_x)) return(bars)
 
@@ -150,8 +163,9 @@ GeomSketchWaterfall <- ggplot2::ggproto(
 #' @param connectors Draw the dotted level connectors? Default `TRUE`.
 #' @param connector_colour Connector colour. Default `"grey40"`.
 #' @param colour Bar outline colour. Default `"grey25"`.
-#' @param fill_style Bar fill style; see [geom_sketch_rect()]. Default
-#'   `"hachure"`.
+#' @param fill_style Bar fill style: one of [sketch_fill_styles()] (including
+#'   `"watercolor"`). `NULL` (default) uses `default_aes` (`"hachure"`), or map
+#'   it per bar with `aes(fill_style = )` and [scale_fill_style_discrete()].
 #' @param roughness,bowing,n_passes,seed Sketch parameters.
 #' @param na.rm Remove missing values silently? Default `FALSE`.
 #' @param show.legend Logical; include in legend?
@@ -187,7 +201,7 @@ geom_sketch_waterfall <- function(mapping          = NULL,
                                   connectors       = TRUE,
                                   connector_colour = "grey40",
                                   colour           = "grey25",
-                                  fill_style       = "hachure",
+                                  fill_style       = NULL,
                                   roughness        = 1,
                                   bowing           = 1,
                                   n_passes         = 2L,
@@ -195,16 +209,17 @@ geom_sketch_waterfall <- function(mapping          = NULL,
                                   na.rm            = FALSE,
                                   show.legend      = NA,
                                   inherit.aes      = TRUE) {
+  if (!is.null(fill_style)) check_fill_style(fill_style)
   params <- list(
     width = width,
     fill_increase = fill_increase, fill_decrease = fill_decrease,
     fill_total = fill_total,
     connectors = connectors, connector_colour = connector_colour,
-    fill_style = fill_style,
     roughness = roughness, bowing = bowing, n_passes = as.integer(n_passes),
     seed = seed, na.rm = na.rm, ...
   )
   if (!is.null(colour)) params$colour <- colour
+  if (!is.null(fill_style)) params$fill_style <- fill_style
   ggplot2::layer(
     data = data, mapping = mapping, stat = stat, geom = GeomSketchWaterfall,
     position = position, show.legend = show.legend, inherit.aes = inherit.aes,

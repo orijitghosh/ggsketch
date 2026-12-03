@@ -15,7 +15,7 @@
 
 .interval_params <- function(self, extra = FALSE) {
   c("roughness", "bowing", "n_passes", "seed", "width", "fatten",
-    "fill_style", "hachure_angle", "hachure_gap", "fill_weight", "fill_roughness", "fill_seed", "na.rm")
+    "hachure_angle", "hachure_gap", "fill_weight", "fill_roughness", "fill_seed", "na.rm")
 }
 
 # ---- linerange --------------------------------------------------------------
@@ -55,11 +55,11 @@ GeomSketchPointrange <- ggplot2::ggproto(
   required_aes = c("x", "y", "ymin", "ymax"),
   default_aes = ggplot2::aes(colour = "black", linewidth = 0.5, size = 0.5,
                              linetype = 1, shape = 1, fill = NA, alpha = NA,
-                             stroke = 1),
+                             stroke = 1, fill_style = "solid"),
   draw_key = draw_key_sketch_point,
   parameters = function(self, extra = FALSE) {
     c("roughness", "bowing", "n_passes", "seed", "fatten",
-      "fill_style", "hachure_angle", "hachure_gap", "fill_weight",
+      "hachure_angle", "hachure_gap", "fill_weight",
       "fill_roughness", "fill_seed", "na.rm")
   },
   draw_panel = function(data, panel_params, coord,
@@ -68,7 +68,8 @@ GeomSketchPointrange <- ggplot2::ggproto(
                          hachure_gap = NULL, fill_weight = 0.5,
                          fill_roughness = NULL, fill_seed = NULL, ...) {
     if (nrow(data) == 0L) return(nullGrob())
-    check_point_fill_style(fill_style)
+    fs <- rep_len(resolve_row_fill_style(data$fill_style, fill_style), nrow(data))
+    for (s in unique(fs)) check_point_fill_style(s, arg = "fill_style", call = NULL)
     sp <- resolve_sketch_params(roughness, bowing, n_passes, seed)
     grobs <- list()
     for (i in seq_len(nrow(data))) {
@@ -84,7 +85,7 @@ GeomSketchPointrange <- ggplot2::ggproto(
         seed = seed_offset(sp$seed, i * 53L + 1L),
         shape = point_shape(row$shape),
         fill = scales::alpha(row$fill, row$alpha),
-        fill_style = fill_style, hachure_angle = hachure_angle,
+        fill_style = fs[i], hachure_angle = hachure_angle,
         hachure_gap = hachure_gap, fill_weight = fill_weight,
         fill_roughness = fill_roughness,
         fill_seed = if (!is.null(fill_seed))
@@ -147,7 +148,8 @@ GeomSketchCrossbar <- ggplot2::ggproto(
   "GeomSketchCrossbar", ggplot2::Geom,
   required_aes = c("x", "y", "ymin", "ymax"),
   default_aes = ggplot2::aes(colour = "black", fill = NA, linewidth = 0.5,
-                             linetype = 1, width = 0.5, alpha = NA),
+                             linetype = 1, width = 0.5, alpha = NA,
+                             fill_style = "solid"),
   draw_key = draw_key_sketch_polygon,
   parameters = .interval_params,
   setup_data = function(data, params) {
@@ -162,6 +164,7 @@ GeomSketchCrossbar <- ggplot2::ggproto(
                          fill_roughness = NULL, fill_seed = NULL, ...) {
     if (nrow(data) == 0L) return(nullGrob())
     sp <- resolve_sketch_params(roughness, bowing, n_passes, seed)
+    fs <- rep_len(resolve_row_fill_style(data$fill_style, fill_style), nrow(data))
     grobs <- list()
     for (i in seq_len(nrow(data))) {
       row <- data[i, , drop = FALSE]
@@ -175,7 +178,7 @@ GeomSketchCrossbar <- ggplot2::ggproto(
         x = box$x, y = box$y,
         roughness = sp$roughness, bowing = sp$bowing, n_passes = sp$n_passes,
         seed = seed_offset(sp$seed, b),
-        fill_style = fill_style, hachure_angle = hachure_angle,
+        fill_style = fs[i], hachure_angle = hachure_angle,
         hachure_gap = hachure_gap, fill_weight = fill_weight,
         fill_roughness = fill_roughness, fill_seed = fill_seed,
         fill_gp = gpar(col = scales::alpha(row$fill, row$alpha),
@@ -208,15 +211,21 @@ GeomSketchCrossbar <- ggplot2::ggproto(
 #'   `geom_sketch_pointrange()` takes the fill settings of
 #'   [geom_sketch_point()] (`fill_style`, `hachure_angle`, `hachure_gap`,
 #'   `fill_weight`, `fill_roughness` and `fill_seed`) for its filled shapes
-#'   21-25.
+#'   21-25 (with `fill_style` defaulting to `"solid"`, mappable via
+#'   `aes(fill_style = )` with [scale_fill_style_discrete()], and refusing
+#'   `"watercolor"`).
 #' @param mapping,data,stat,position,na.rm,show.legend,inherit.aes Standard
 #'   layer arguments.
 #' @param roughness,bowing,n_passes,seed Sketch parameters.
 #' @param fatten For `pointrange`, multiply the point `size` by this factor.
 #' @param width For `errorbar`/`crossbar`, the cap/box width in data units.
-#' @param fill_style,hachure_angle,hachure_gap,fill_weight Fill parameters for
-#'   the `crossbar` box (`hachure_gap` in device inches; `NULL` = 15% of the
-#'   box's smaller drawn side, clamped to \[0.04, 0.15\] inches).
+#' @param fill_style Fill style for the `crossbar` box: one of
+#'   [sketch_fill_styles()] (including `"watercolor"`). `NULL` (default) uses
+#'   `default_aes` (`"solid"`), or map it per bar with `aes(fill_style = )` and
+#'   [scale_fill_style_discrete()].
+#' @param hachure_angle,hachure_gap,fill_weight Fill parameters for the
+#'   `crossbar` box (`hachure_gap` in device inches; `NULL` = 15% of the box's
+#'   smaller drawn side, clamped to \[0.04, 0.15\] inches).
 #' @return A `ggplot2` layer object.
 #' @family sketch-geoms
 #' @export
@@ -248,6 +257,8 @@ geom_sketch_pointrange <- function(mapping = NULL, data = NULL,
                                     ..., fatten = 4, roughness = 0.7, bowing = 1,
                                     n_passes = 2L, seed = NULL, na.rm = FALSE,
                                     show.legend = NA, inherit.aes = TRUE) {
+  dots <- list(...)
+  if (!is.null(dots$fill_style)) check_point_fill_style(dots$fill_style)
   ggplot2::layer(
     data = data, mapping = mapping, stat = stat, geom = GeomSketchPointrange,
     position = position, show.legend = show.legend, inherit.aes = inherit.aes,
@@ -278,17 +289,20 @@ geom_sketch_errorbar <- function(mapping = NULL, data = NULL, stat = "identity",
 geom_sketch_crossbar <- function(mapping = NULL, data = NULL, stat = "identity",
                                   position = "identity", ..., width = 0.5,
                                   roughness = 0.7, bowing = 1, n_passes = 2L,
-                                  seed = NULL, fill_style = "solid",
+                                  seed = NULL, fill_style = NULL,
                                   hachure_angle = 45, hachure_gap = NULL,
                                   fill_weight = 0.5, na.rm = FALSE,
                                   show.legend = NA, inherit.aes = TRUE) {
+  if (!is.null(fill_style)) check_fill_style(fill_style)
+  params <- list(width = width, roughness = roughness, bowing = bowing,
+                 n_passes = as.integer(n_passes), seed = seed,
+                 hachure_angle = hachure_angle,
+                 hachure_gap = hachure_gap, fill_weight = fill_weight,
+                 na.rm = na.rm, ...)
+  if (!is.null(fill_style)) params$fill_style <- fill_style
   ggplot2::layer(
     data = data, mapping = mapping, stat = stat, geom = GeomSketchCrossbar,
     position = position, show.legend = show.legend, inherit.aes = inherit.aes,
-    params = list(width = width, roughness = roughness, bowing = bowing,
-                  n_passes = as.integer(n_passes), seed = seed,
-                  fill_style = fill_style, hachure_angle = hachure_angle,
-                  hachure_gap = hachure_gap, fill_weight = fill_weight,
-                  na.rm = na.rm, ...)
+    params = params
   )
 }

@@ -58,6 +58,10 @@ makeContent.SketchPointGrob <- function(x) {
   if (n == 0L || is.na(x$n_passes) || x$n_passes < 1L) {
     return(setChildren(x, gList(nullGrob())))
   }
+  rev_t <- current_reveal()
+  if (!is.null(rev_t) && rev_t <= 0) {
+    return(setChildren(x, gList(nullGrob())))
+  }
 
   # Convert npc -> inches
   xi   <- as.numeric(convertX(unit(x$x, "npc"), "inches"))
@@ -95,19 +99,36 @@ makeContent.SketchPointGrob <- function(x) {
       # Nothing filled: every point's passes in one polyline grob, point by
       # point so overlapping points stack in data order; each stroke takes its
       # point's colour/lwd.
-      children[[1L]] <- polylineGrob(
-        x  = unit(g$x, "inches"), y = unit(g$y, "inches"), id = g$id,
-        gp = row_gpar(x$gp, point)
-      )
-      children[[1L]]$owner <- point[g$id]
+      if (is.null(rev_t)) {
+        children[[1L]] <- polylineGrob(
+          x  = unit(g$x, "inches"), y = unit(g$y, "inches"), id = g$id,
+          gp = row_gpar(x$gp, point)
+        )
+        children[[1L]]$owner <- point[g$id]
+      } else {
+        rf <- reveal_flat_strokes(g$x, g$y, g$id, rev_t)
+        if (length(rf$x) > 0L) {
+          children[[1L]] <- polylineGrob(
+            x  = unit(rf$x, "inches"), y = unit(rf$y, "inches"),
+            id = match(rf$id, rf$kept_ids),
+            gp = row_gpar(x$gp, point[rf$kept_ids])
+          )
+          children[[1L]]$owner <- point[rf$id]
+        }
+      }
     } else {
-      children[[1L]] <- filled_point_grob(x, g, point, painted, paint, xi, yi,
-                                          r, rough, seeds, code)
+      pg <- filled_point_grob(x, g, point, painted, paint, xi, yi,
+                              r, rough, seeds, code, rev_t = rev_t)
+      if (!is.null(pg)) children[[1L]] <- pg
     }
   }
 
   # Characters and other pch codes: drawn as is, like geom_point().
   other <- which(ok & is.na(code) & !is.na(shape))
+  if (!is.null(rev_t) && length(other)) {
+    k_other <- as.integer(ceiling(rev_t * length(other)))
+    other   <- other[seq_len(min(length(other), max(0L, k_other)))]
+  }
   if (length(other)) {
     gp <- unclass(row_gpar(x$gp, other))
     gp$fontsize <- rep_len(as.numeric(x$size), n)[other] * ggplot2::.pt
@@ -168,22 +189,118 @@ row_gpar <- function(gp, rows) {
 #' and back, so closing them as polygons adds nothing.
 #' @noRd
 filled_point_grob <- function(x, g, point, painted, paint, xi, yi, r, rough,
-                              seeds, code) {
-  # Items: every outline stroke, then the painted points' fills, either the
-  # first pass of the glyph's boundary ("solid") or hatching strokes.
-  if (identical(x$fill_style %||% "solid", "solid")) {
-    bound <- which(g$stroke == 1L & g$pass == 1L & point %in% painted)
-    rows  <- which(g$id %in% bound)
-    fill  <- list(x = g$x[rows], y = g$y[rows], item = match(g$id[rows], bound),
-                  point = point[bound], kind = rep("solid", length(bound)))
-  } else {
-    fill <- hatched_point_fills(x, painted, xi, yi, r, rough, seeds, code)
+                              seeds, code, rev_t = NULL) {
+  n_pts  <- length(xi)
+  styles <- rep_len(as.character(x$fill_style %||% "solid"), n_pts)
+  styles[is.na(styles)] <- "solid"
+  for (s in unique(styles[painted])) {
+    check_point_fill_style(s, arg = "fill_style", call = NULL)
   }
-  vx    <- c(g$x, fill$x)
-  vy    <- c(g$y, fill$y)
-  item  <- c(g$id, length(g$glyph) + fill$item)
-  owner <- c(point, fill$point)
-  kind  <- c(g$kind, fill$kind)
+  painted_solid <- painted[styles[painted] == "solid"]
+  painted_hatch <- painted[styles[painted] != "solid"]
+
+  ph <- if (!is.null(rev_t)) reveal_phases(rev_t) else NULL
+
+  # Outline strokes (optionally revealed by ph$outline).
+  if (is.null(ph)) {
+    ox     <- g$x
+    oy     <- g$y
+    oid    <- g$id
+    o_pt   <- point
+    o_kind <- g$kind
+    n_out  <- length(g$glyph)
+  } else {
+    rf     <- reveal_flat_strokes(g$x, g$y, g$id, ph$outline)
+    ox     <- rf$x
+    oy     <- rf$y
+    oid    <- match(rf$id, rf$kept_ids)
+    o_pt   <- point[rf$kept_ids]
+    o_kind <- g$kind[rf$kept_ids]
+    n_out  <- length(rf$kept_ids)
+  }
+
+  # Fill items: solid boundaries and/or hatched strokes, optionally revealed.
+  fx    <- numeric(0)
+  fy    <- numeric(0)
+  fitem <- integer(0)
+  fpt   <- integer(0)
+  fkind <- character(0)
+  fcol  <- character(0)
+
+  if (is.null(ph) || ph$fill > 0) {
+    if (length(painted_solid) > 0L) {
+      bound <- which(g$stroke == 1L & g$pass == 1L & point %in% painted_solid)
+      if (length(bound) > 0L) {
+        if (is.null(ph)) {
+          rows  <- which(g$id %in% bound)
+          fx    <- c(fx, g$x[rows])
+          fy    <- c(fy, g$y[rows])
+          fitem <- c(fitem, match(g$id[rows], bound))
+          fpt   <- c(fpt, point[bound])
+          fkind <- c(fkind, rep("solid", length(bound)))
+          fcol  <- c(fcol, paint[point[bound]])
+        } else {
+          nb      <- length(bound)
+          local_f <- pmin(1, pmax(0, ph$fill * nb - (seq_len(nb) - 1L)))
+          kb      <- which(local_f > 0)
+          if (length(kb) > 0L) {
+            b_keep <- bound[kb]
+            rows   <- which(g$id %in% b_keep)
+            cols_b <- vapply(seq_along(kb), function(ii) {
+              col_i <- paint[point[b_keep[ii]]]
+              if (local_f[kb[ii]] < 1) mul_alpha(col_i, local_f[kb[ii]]) else col_i
+            }, character(1L))
+            fx    <- c(fx, g$x[rows])
+            fy    <- c(fy, g$y[rows])
+            fitem <- c(fitem, match(g$id[rows], b_keep))
+            fpt   <- c(fpt, point[b_keep])
+            fkind <- c(fkind, rep("solid", length(b_keep)))
+            fcol  <- c(fcol, cols_b)
+          }
+        }
+      }
+    }
+
+    if (length(painted_hatch) > 0L) {
+      hf <- hatched_point_fills(x, painted_hatch, styles, xi, yi, r, rough,
+                                seeds, code)
+      if (length(hf$x) > 0L) {
+        if (is.null(ph)) {
+          hx    <- hf$x
+          hy    <- hf$y
+          hitem <- hf$item
+          hpt   <- hf$point
+          hkind <- hf$kind
+        } else {
+          rh    <- reveal_flat_strokes(hf$x, hf$y, hf$item, ph$fill)
+          hx    <- rh$x
+          hy    <- rh$y
+          hitem <- match(rh$id, rh$kept_ids)
+          hpt   <- hf$point[rh$kept_ids]
+          hkind <- hf$kind[rh$kept_ids]
+        }
+        if (length(hx) > 0L) {
+          off   <- length(fpt)
+          fx    <- c(fx, hx)
+          fy    <- c(fy, hy)
+          fitem <- c(fitem, off + hitem)
+          fpt   <- c(fpt, hpt)
+          fkind <- c(fkind, hkind)
+          fcol  <- c(fcol, paint[hpt])
+        }
+      }
+    }
+  }
+
+  if (length(ox) == 0L && length(fx) == 0L) return(NULL)
+
+  vx         <- c(ox, fx)
+  vy         <- c(oy, fy)
+  item       <- c(oid, n_out + fitem)
+  owner      <- c(o_pt, fpt)
+  kind       <- c(o_kind, fkind)
+  fill_paint <- c(rep(NA_character_, n_out), fcol)
+
   # Walk every stroked path (open lines, hatching, and run-on rings/circles)
   # out and back so polygonGrob() never closes them with a straight chord.
   open  <- kind != "solid"
@@ -206,12 +323,13 @@ filled_point_grob <- function(x, g, point, painted, paint, xi, yi, r, rough,
 
   kind <- kind[o]
   pt   <- owner[o]
+  fp   <- fill_paint[o]
   gp   <- unclass(row_gpar(x$gp, pt))
   stroke_col <- rep_len(x$gp$col %||% grid::get.gpar("col")$col, length(xi))[pt]
   stroke_lwd <- rep_len(x$gp$lwd %||% grid::get.gpar("lwd")$lwd, length(xi))[pt]
   gp$col  <- ifelse(kind == "solid", NA,
-                    ifelse(kind == "hatch", paint[pt], stroke_col))
-  gp$fill <- ifelse(kind == "solid", paint[pt], NA)
+                    ifelse(kind == "hatch", fp, stroke_col))
+  gp$fill <- ifelse(kind == "solid", fp, NA)
   gp$lwd  <- ifelse(kind == "hatch", (x$fill_weight %||% 0.5) * ggplot2::.pt,
                     stroke_lwd)
   # A mitre join would spike where an open stroke turns back on itself.
@@ -228,15 +346,21 @@ filled_point_grob <- function(x, g, point, painted, paint, xi, yi, r, rough,
 #' @return `list(x, y, item, point, kind)`: stroke vertices, their stroke
 #'   number, and each stroke's point and kind (`"hatch"`).
 #' @noRd
-hatched_point_fills <- function(x, painted, xi, yi, r, rough, seeds, code) {
-  check_fill_style(x$fill_style)
+hatched_point_fills <- function(x, painted, styles, xi, yi, r, rough, seeds,
+                                code) {
   # Every glyph's boundary and gap up front, so the stroke governor can thin
-  # the whole grob's hatching evenly.
+  # each fill style's hatching evenly.
   bound <- lapply(painted, function(i) glyph_boundary(code[i], xi[i], yi[i], r[i]))
   gaps  <- vapply(bound, function(b) resolve_hachure_gap(x$hachure_gap, b$x, b$y),
                   numeric(1L))
-  gaps  <- govern_fill_gaps(lapply(bound, list), gaps, x$hachure_angle %||% 45,
-                            x$fill_style)
+  p_styles <- styles[painted]
+  for (st in unique(p_styles)) {
+    use <- which(p_styles == st)
+    gaps[use] <- govern_fill_gaps(
+      lapply(bound[use], list), gaps[use],
+      x$hachure_angle %||% 45, st
+    )
+  }
   segs <- lapply(seq_along(painted), function(j) {
     i <- painted[j]
     b <- bound[[j]]
@@ -247,7 +371,7 @@ hatched_point_fills <- function(x, painted, xi, yi, r, rough, seeds, code) {
                   else seed_offset(resolve_seed(x$fill_seed), i * 53L)
     sketch_fill(
       b$x, b$y,
-      fill_style    = x$fill_style,
+      fill_style    = p_styles[j],
       hachure_gap   = gaps[[j]],
       hachure_angle = x$hachure_angle %||% 45,
       roughness     = fill_rough,
@@ -282,19 +406,20 @@ GeomSketchPoint <- ggplot2::ggproto(
 
   # Shape 1 (open circle) is the sketch point as it has always been drawn.
   default_aes = ggplot2::aes(
-    colour    = "black",
-    size      = 1.5,
-    fill      = NA,
-    alpha     = NA,
-    shape     = 1,
-    stroke    = 0.5,
-    roughness = 0.5
+    colour     = "black",
+    size       = 1.5,
+    fill       = NA,
+    alpha      = NA,
+    shape      = 1,
+    stroke     = 0.5,
+    roughness  = 0.5,
+    fill_style = "solid"
   ),
 
-  # roughness is an aesthetic here (mappable per point); n_passes/seed stay
-  # layer params. bowing is accepted but unused (points are roughened glyphs).
+  # roughness and fill_style are aesthetics here (mappable per point);
+  # n_passes/seed stay layer params. bowing is accepted but unused.
   parameters = function(self, extra = FALSE) {
-    c("bowing", "n_passes", "seed", "fill_style", "hachure_angle",
+    c("bowing", "n_passes", "seed", "hachure_angle",
       "hachure_gap", "fill_weight", "fill_roughness", "fill_seed", "na.rm")
   },
 
@@ -308,6 +433,10 @@ GeomSketchPoint <- ggplot2::ggproto(
     if (nrow(data) == 0L) return(nullGrob())
 
     coords <- coord$transform(data, panel_params)
+    fs     <- rep_len(resolve_row_fill_style(coords$fill_style, fill_style),
+                      nrow(coords))
+    for (s in unique(fs)) check_point_fill_style(s, arg = "fill_style", call = NULL)
+    fs_arg <- if (length(unique(fs)) == 1L) fs[1L] else fs
 
     grob <- sketch_point_grob(
       x              = coords$x,
@@ -318,7 +447,7 @@ GeomSketchPoint <- ggplot2::ggproto(
       seed           = resolve_seed(seed),
       shape          = point_shape(coords$shape),
       fill           = scales::alpha(coords$fill, coords$alpha),
-      fill_style     = fill_style,
+      fill_style     = fs_arg,
       hachure_angle  = hachure_angle,
       hachure_gap    = hachure_gap,
       fill_weight    = fill_weight,
@@ -377,11 +506,12 @@ point_shape <- function(shape) {
 #'
 #' @inheritParams geom_sketch_path
 #' @param mapping Set of aesthetic mappings. Supports `x`, `y`, `colour`,
-#'   `fill`, `shape`, `size`, `stroke`, `alpha`, and `roughness`.
-#' @param fill_style How the inside of a filled shape is drawn: `"solid"`
-#'   (default) paints it; `"hachure"`, `"cross_hatch"`, `"zigzag"`,
-#'   `"scribble"`, `"dots"`, and the other styles of [geom_sketch_polygon()]
-#'   (except `"watercolor"`) hatch it, which reads best on larger points.
+#'   `fill`, `fill_style`, `shape`, `size`, `stroke`, `alpha`, and `roughness`.
+#' @param fill_style How the inside of a filled shape is drawn: any style in
+#'   [sketch_fill_styles()] except `"watercolor"` (watercolour washes are not
+#'   supported for points). `NULL` (default) uses `default_aes` (`"solid"`), or
+#'   map it per point with `aes(fill_style = )` and
+#'   [scale_fill_style_discrete()]. Hatched styles read best on larger points.
 #' @param hachure_angle,hachure_gap,fill_weight,fill_roughness,fill_seed Fill
 #'   settings for the hatched styles, as in [geom_sketch_polygon()].
 #'   `hachure_gap` is in inches; `NULL` picks it from each point's size.
@@ -425,7 +555,7 @@ geom_sketch_point <- function(mapping        = NULL,
                                bowing         = NULL,
                                n_passes       = 2L,
                                seed           = NULL,
-                               fill_style     = "solid",
+                               fill_style     = NULL,
                                hachure_angle  = 45,
                                hachure_gap    = NULL,
                                fill_weight    = 0.5,
@@ -434,17 +564,17 @@ geom_sketch_point <- function(mapping        = NULL,
                                na.rm          = FALSE,
                                show.legend    = NA,
                                inherit.aes    = TRUE) {
-  check_point_fill_style(fill_style)
-  # `roughness` is a mappable aesthetic here. It defaults to NULL so we only set
-  # it as a constant when the user passes one; otherwise an `aes(roughness = )`
-  # mapping (or the default_aes value) is used and not overridden.
+  if (!is.null(fill_style)) check_point_fill_style(fill_style)
+  # `roughness` and `fill_style` are mappable aesthetics here: push as constants
+  # only when supplied so aes(...) mappings or default_aes are not overridden.
   params <- list(n_passes = as.integer(n_passes), seed = seed,
-                 fill_style = fill_style, hachure_angle = hachure_angle,
+                 hachure_angle = hachure_angle,
                  hachure_gap = hachure_gap, fill_weight = fill_weight,
                  fill_roughness = fill_roughness, fill_seed = fill_seed,
                  na.rm = na.rm, ...)
-  if (!is.null(roughness)) params$roughness <- roughness
-  if (!is.null(bowing))    params$bowing    <- bowing
+  if (!is.null(roughness))  params$roughness  <- roughness
+  if (!is.null(bowing))     params$bowing     <- bowing
+  if (!is.null(fill_style)) params$fill_style <- fill_style
   ggplot2::layer(
     data        = data,
     mapping     = mapping,

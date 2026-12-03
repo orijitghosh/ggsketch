@@ -17,6 +17,16 @@ GeomSketchGantt <- ggplot2::ggproto(
 
   optional_aes = "progress",
 
+  default_aes = ggplot2::aes(
+    colour     = "black",
+    fill       = "grey65",
+    linewidth  = 0.5,
+    linetype   = 1,
+    alpha      = NA,
+    roughness  = 1,
+    fill_style = "hachure"
+  ),
+
   setup_data = function(data, params) {
     height <- params$height %||% 0.55
     transform(data,
@@ -25,7 +35,8 @@ GeomSketchGantt <- ggplot2::ggproto(
   },
 
   parameters = function(self, extra = FALSE) {
-    c(ggplot2::ggproto_parent(GeomSketchRect, self)$parameters(extra),
+    c(setdiff(ggplot2::ggproto_parent(GeomSketchRect, self)$parameters(extra),
+              "fill_style"),
       "height", "progress_shade")
   },
 
@@ -39,9 +50,11 @@ GeomSketchGantt <- ggplot2::ggproto(
     if (nrow(data) == 0L) return(nullGrob())
 
     parent <- ggplot2::ggproto_parent(GeomSketchRect, self)
-    bars   <- parent$draw_panel(data, panel_params, coord,
-                                fill_style = fill_style,
-                                hachure_gap = hachure_gap, seed = seed, ...)
+    bars   <- draw_rect_panel_with_fill_style(
+      parent, data, panel_params, coord,
+      fill_style = fill_style, seed = seed,
+      hachure_gap = hachure_gap, ...
+    )
 
     prog <- data$progress
     if (is.null(prog) || !any(is.finite(prog))) return(bars)
@@ -60,6 +73,7 @@ GeomSketchGantt <- ggplot2::ggproto(
                                         green.f = progress_shade,
                                         blue.f = progress_shade)
     ov$colour <- NA
+    ov$fill_style <- "solid"
     sp <- resolve_sketch_params(1, 1, 2L, seed)
     overlay <- parent$draw_panel(
       ov, panel_params, coord,
@@ -90,8 +104,9 @@ GeomSketchGantt <- ggplot2::ggproto(
 #'   overlay's fill. Default 0.65.
 #' @param corner_radius Corner rounding of the bars; see [geom_sketch_rect()].
 #'   Default 0.15.
-#' @param fill_style Bar fill style; see [geom_sketch_rect()]. Default
-#'   `"hachure"`.
+#' @param fill_style Bar fill style: one of [sketch_fill_styles()] (including
+#'   `"watercolor"`). `NULL` (default) uses `default_aes` (`"hachure"`), or map
+#'   it per task with `aes(fill_style = )` and [scale_fill_style_discrete()].
 #' @param roughness,bowing,n_passes,seed Sketch parameters.
 #' @param na.rm Remove missing values silently? Default `FALSE`.
 #' @param show.legend Logical; include in legend?
@@ -123,7 +138,7 @@ geom_sketch_gantt <- function(mapping        = NULL,
                               height         = 0.55,
                               progress_shade = 0.65,
                               corner_radius  = 0.15,
-                              fill_style     = "hachure",
+                              fill_style     = NULL,
                               roughness      = 1,
                               bowing         = 1,
                               n_passes       = 2L,
@@ -131,14 +146,17 @@ geom_sketch_gantt <- function(mapping        = NULL,
                               na.rm          = FALSE,
                               show.legend    = NA,
                               inherit.aes    = TRUE) {
+  if (!is.null(fill_style)) check_fill_style(fill_style)
+  params <- list(
+    height = height, progress_shade = progress_shade,
+    corner_radius = corner_radius,
+    roughness = roughness, bowing = bowing, n_passes = as.integer(n_passes),
+    seed = seed, na.rm = na.rm, ...
+  )
+  if (!is.null(fill_style)) params$fill_style <- fill_style
   ggplot2::layer(
     data = data, mapping = mapping, stat = stat, geom = GeomSketchGantt,
     position = position, show.legend = show.legend, inherit.aes = inherit.aes,
-    params = list(
-      height = height, progress_shade = progress_shade,
-      corner_radius = corner_radius, fill_style = fill_style,
-      roughness = roughness, bowing = bowing, n_passes = as.integer(n_passes),
-      seed = seed, na.rm = na.rm, ...
-    )
+    params = params
   )
 }

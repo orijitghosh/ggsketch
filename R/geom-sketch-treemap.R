@@ -36,21 +36,30 @@ GeomSketchTreemap <- ggplot2::ggproto(
 
   optional_aes = "label",
 
-  default_aes = utils::modifyList(
-    as.list(GeomSketchRect$default_aes),
-    list(fill = "grey65")
+  default_aes = ggplot2::aes(
+    colour     = "black",
+    fill       = "grey65",
+    linewidth  = 0.5,
+    linetype   = 1,
+    alpha      = NA,
+    roughness  = 1,
+    fill_style = "hachure"
   ),
 
   parameters = function(self, extra = FALSE) {
-    c(GeomSketchRect$parameters(extra), "label_size", "label_colour")
+    c(setdiff(GeomSketchRect$parameters(extra), "fill_style"),
+      "label_size", "label_colour")
   },
 
   draw_panel = function(self, data, panel_params, coord,
-                         label_size = 3.2, label_colour = "grey15", ...) {
+                         label_size = 3.2, label_colour = "grey15",
+                         fill_style = "hachure", seed = NULL, ...) {
     if (nrow(data) == 0L) return(nullGrob())
 
-    rect_grob <- ggplot2::ggproto_parent(GeomSketchRect, self)$draw_panel(
-      data, panel_params, coord, ...
+    rect_grob <- draw_rect_panel_with_fill_style(
+      ggplot2::ggproto_parent(GeomSketchRect, self),
+      data, panel_params, coord,
+      fill_style = fill_style, seed = seed, ...
     )
 
     have_label <- !is.null(data$label) && !all(is.na(data$label))
@@ -92,8 +101,9 @@ GeomSketchTreemap <- ggplot2::ggproto(
 #' @param label_size Label text size (as in [ggplot2::geom_text()]). Default 3.2.
 #' @param label_colour Label colour. Default `"grey15"`.
 #' @param colour Tile outline colour. Default `"grey25"` (set `NA` for none).
-#' @param fill_style Tile fill style; see [geom_sketch_rect()]. Default
-#'   `"hachure"`.
+#' @param fill_style Tile fill style: one of [sketch_fill_styles()] (including
+#'   `"watercolor"`). `NULL` (default) uses `default_aes` (`"hachure"`), or map
+#'   it per tile with `aes(fill_style = )` and [scale_fill_style_discrete()].
 #' @param roughness,bowing,n_passes,seed Sketch parameters.
 #' @param na.rm Remove missing values silently? Default `FALSE`.
 #' @param show.legend Logical; include in legend?
@@ -120,7 +130,7 @@ geom_sketch_treemap <- function(mapping      = NULL,
                                 label_size   = 3.2,
                                 label_colour = "grey15",
                                 colour       = "grey25",
-                                fill_style   = "hachure",
+                                fill_style   = NULL,
                                 roughness    = 1,
                                 bowing       = 1,
                                 n_passes     = 2L,
@@ -128,12 +138,14 @@ geom_sketch_treemap <- function(mapping      = NULL,
                                 na.rm        = FALSE,
                                 show.legend  = NA,
                                 inherit.aes  = TRUE) {
+  if (!is.null(fill_style)) check_fill_style(fill_style)
   params <- list(
     label_size = label_size, label_colour = label_colour,
-    fill_style = fill_style, roughness = roughness, bowing = bowing,
+    roughness = roughness, bowing = bowing,
     n_passes = as.integer(n_passes), seed = seed, na.rm = na.rm, ...
   )
   if (!is.null(colour)) params$colour <- colour
+  if (!is.null(fill_style)) params$fill_style <- fill_style
   ggplot2::layer(
     data = data, mapping = mapping, stat = stat, geom = GeomSketchTreemap,
     position = position, show.legend = show.legend, inherit.aes = inherit.aes,

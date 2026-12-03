@@ -12,20 +12,21 @@ GeomSketchEllipse <- ggplot2::ggproto(
   required_aes = c("x", "y", "a", "b"),
 
   default_aes = ggplot2::aes(
-    colour    = "black",
-    fill      = NA,
-    linewidth = 0.5,
-    linetype  = 1,
-    alpha     = NA,
-    roughness = 1
+    colour     = "black",
+    fill       = NA,
+    linewidth  = 0.5,
+    linetype   = 1,
+    alpha      = NA,
+    roughness  = 1,
+    fill_style = "hachure"
   ),
 
   draw_key = draw_key_sketch_polygon,
 
-  # roughness is a mappable aesthetic (per shape); the rest stay layer params.
+  # roughness and fill_style are mappable aesthetics (per shape); the rest stay layer params.
   parameters = function(self, extra = FALSE) {
     c("bowing", "n_passes", "seed",
-      "fill_style", "hachure_angle", "hachure_gap", "fill_weight", "fill_roughness", "fill_seed", "na.rm")
+      "hachure_angle", "hachure_gap", "fill_weight", "fill_roughness", "fill_seed", "na.rm")
   },
 
   # Expose the bounding box so position scales expand to fit whole ellipses.
@@ -66,33 +67,51 @@ GeomSketchEllipse <- ggplot2::ggproto(
     rx <- abs(edge_x$x - centre$x)
     ry <- abs(edge_y$y - centre$y)
 
-    has_fill   <- !all(is.na(data$fill))
-    fill_style <- if (has_fill) fill_style else "solid"
-
-    sketch_ellipse_grob(
-      x             = centre$x,
-      y             = centre$y,
-      rx            = rx,
-      ry            = ry,
-      roughness     = pmax(data$roughness, 0),
-      n_passes      = sp$n_passes,
-      seed          = sp$seed,
-      fill_style    = fill_style,
-      hachure_angle = hachure_angle,
-      hachure_gap    = hachure_gap,
-      fill_weight    = fill_weight,
-      fill_roughness = fill_roughness,
-      fill_seed      = fill_seed,
-      fill_gp        = gpar(
-        col = scales::alpha(data$fill, data$alpha), lineend = "round"
-      ),
-      outline_gp    = gpar(
-        col = scales::alpha(data$colour, data$alpha),
-        lwd = data$linewidth[1L] * ggplot2::.pt,
-        lty = data$linetype[1L],
-        lineend = "round", linejoin = "round"
-      )
+    n_rows <- nrow(data)
+    fs_vec <- rep_len(
+      resolve_row_fill_style(data$fill_style, fill_style %||% "hachure"),
+      n_rows
     )
+    has_fill <- !all(is.na(data$fill))
+    if (!has_fill) fs_vec[] <- "solid"
+
+    u_styles <- unique(fs_vec)
+    make_ell <- function(idx, st, sd) {
+      r_sub <- if (!is.null(data$roughness)) pmax(data$roughness[idx], 0) else sp$roughness
+      sketch_ellipse_grob(
+        x             = centre$x[idx],
+        y             = centre$y[idx],
+        rx            = rx[idx],
+        ry            = ry[idx],
+        roughness     = r_sub,
+        n_passes      = sp$n_passes,
+        seed          = sd,
+        fill_style    = st,
+        hachure_angle = hachure_angle,
+        hachure_gap    = hachure_gap,
+        fill_weight    = fill_weight,
+        fill_roughness = fill_roughness,
+        fill_seed      = fill_seed,
+        fill_gp        = gpar(
+          col = scales::alpha(data$fill[idx], data$alpha[idx]), lineend = "round"
+        ),
+        outline_gp    = gpar(
+          col = scales::alpha(data$colour[idx], data$alpha[idx]),
+          lwd = data$linewidth[idx[1L]] * ggplot2::.pt,
+          lty = data$linetype[idx[1L]],
+          lineend = "round", linejoin = "round"
+        )
+      )
+    }
+
+    if (length(u_styles) == 1L) {
+      return(make_ell(seq_len(n_rows), u_styles[1L], sp$seed))
+    }
+
+    grobs <- lapply(seq_len(n_rows), function(i) {
+      make_ell(i, fs_vec[i], seed_offset(sp$seed, i * 37L))
+    })
+    do.call(gList, grobs)
   }
 )
 
@@ -138,9 +157,12 @@ GeomSketchCircle <- ggplot2::ggproto(
 #' @param bowing Non-negative bowing multiplier. Default 1.
 #' @param n_passes Number of stroke passes. Default 2.
 #' @param seed Integer seed. `NULL` uses `getOption("ggsketch.seed", 1L)`.
-#' @param fill_style Fill style when `fill` is mapped: `"hachure"`,
-#'   `"cross_hatch"`, `"zigzag"`, `"scribble"`, `"dots"`, `"dashed"`, `"stipple"`, `"pencil_shade"`. Default
-#'   `"hachure"`.
+#' @param fill_style Fill pattern when `fill` is supplied: one of `"hachure"`,
+#'   `"cross_hatch"`, `"zigzag"`, `"zigzag_line"`, `"scribble"`, `"dots"`,
+#'   `"dashed"`, `"stipple"`, `"pencil_shade"`, `"solid"`, or `"watercolor"`. A
+#'   mappable aesthetic: `NULL` (default) uses the geom default (`"hachure"`),
+#'   or map it per shape with `aes(fill_style = )` (see
+#'   [scale_fill_style_discrete()]).
 #' @param hachure_angle Fill line angle in degrees. Default 45.
 #' @param hachure_gap Fill line gap. `NULL` (default) picks it at draw time:
 #'   15% of the drawn diameter (the smaller axis, for an ellipse) in device
@@ -174,19 +196,21 @@ geom_sketch_circle <- function(mapping       = NULL,
                                 bowing        = 1,
                                 n_passes      = 2L,
                                 seed          = NULL,
-                                fill_style    = "hachure",
+                                fill_style    = NULL,
                                 hachure_angle = 45,
                                 hachure_gap   = NULL,
                                 fill_weight   = 0.5,
                                 na.rm         = FALSE,
                                 show.legend   = NA,
                                 inherit.aes   = TRUE) {
+  if (!is.null(fill_style)) check_fill_style(fill_style)
   params <- list(
     bowing = bowing, n_passes = as.integer(n_passes),
-    seed = seed, fill_style = fill_style, hachure_angle = hachure_angle,
+    seed = seed, hachure_angle = hachure_angle,
     hachure_gap = hachure_gap, fill_weight = fill_weight, na.rm = na.rm, ...
   )
   if (!is.null(roughness)) params$roughness <- roughness
+  if (!is.null(fill_style)) params$fill_style <- fill_style
   ggplot2::layer(
     data = data, mapping = mapping, stat = stat, geom = GeomSketchCircle,
     position = position, show.legend = show.legend, inherit.aes = inherit.aes,
@@ -205,19 +229,21 @@ geom_sketch_ellipse <- function(mapping       = NULL,
                                  bowing        = 1,
                                  n_passes      = 2L,
                                  seed          = NULL,
-                                 fill_style    = "hachure",
+                                 fill_style    = NULL,
                                  hachure_angle = 45,
                                  hachure_gap   = NULL,
                                  fill_weight   = 0.5,
                                  na.rm         = FALSE,
                                  show.legend   = NA,
                                  inherit.aes   = TRUE) {
+  if (!is.null(fill_style)) check_fill_style(fill_style)
   params <- list(
     bowing = bowing, n_passes = as.integer(n_passes),
-    seed = seed, fill_style = fill_style, hachure_angle = hachure_angle,
+    seed = seed, hachure_angle = hachure_angle,
     hachure_gap = hachure_gap, fill_weight = fill_weight, na.rm = na.rm, ...
   )
   if (!is.null(roughness)) params$roughness <- roughness
+  if (!is.null(fill_style)) params$fill_style <- fill_style
   ggplot2::layer(
     data = data, mapping = mapping, stat = stat, geom = GeomSketchEllipse,
     position = position, show.legend = show.legend, inherit.aes = inherit.aes,

@@ -14,13 +14,13 @@ GeomSketchHex <- ggplot2::ggproto(
   required_aes = c("x", "y"),
 
   default_aes = ggplot2::aes(colour = NA, fill = "grey50", linewidth = 0.5,
-                             linetype = 1, alpha = NA),
+                             linetype = 1, alpha = NA, fill_style = "hachure"),
 
   draw_key = draw_key_sketch_polygon,
 
   parameters = function(self, extra = FALSE) {
     c("roughness", "bowing", "n_passes", "seed",
-      "fill_style", "hachure_angle", "hachure_gap", "fill_weight", "fill_roughness", "fill_seed", "na.rm")
+      "hachure_angle", "hachure_gap", "fill_weight", "fill_roughness", "fill_seed", "na.rm")
   },
 
   draw_group = function(data, panel_params, coord,
@@ -37,6 +37,7 @@ GeomSketchHex <- ggplot2::ggproto(
                          ...) {
     if (nrow(data) == 0L) return(nullGrob())
     sp <- resolve_sketch_params(roughness, bowing, n_passes, seed)
+    fs <- rep_len(resolve_row_fill_style(data$fill_style, fill_style), nrow(data))
 
     # Hexagon offsets (matches ggplot2::GeomHex geometry).
     dx <- if (!is.null(data$width))  data$width[1L] / 2 else
@@ -55,7 +56,7 @@ GeomSketchHex <- ggplot2::ggproto(
         x = poly$x, y = poly$y,
         roughness = sp$roughness, bowing = sp$bowing, n_passes = sp$n_passes,
         seed = seed_offset(sp$seed, i * 37L),
-        fill_style = fill_style, hachure_angle = hachure_angle,
+        fill_style = fs[i], hachure_angle = hachure_angle,
         hachure_gap = hachure_gap, fill_weight = fill_weight,
         fill_roughness = fill_roughness, fill_seed = fill_seed,
         fill_gp = gpar(col = scales::alpha(row$fill, row$alpha),
@@ -77,6 +78,10 @@ GeomSketchHex <- ggplot2::ggproto(
 #' Requires the optional \pkg{hexbin} package.
 #'
 #' @inheritParams geom_sketch_col
+#' @param fill_style Hexagon fill style: one of [sketch_fill_styles()]
+#'   (including `"watercolor"`). `NULL` (default) uses `default_aes`
+#'   (`"hachure"`), or map it per hexagon with `aes(fill_style = )` and
+#'   [scale_fill_style_discrete()].
 #' @param bins Number of hexagons in each direction. Default 30.
 #' @param binwidth Hexagon width(s); overrides `bins` when supplied.
 #' @return A `ggplot2` layer object.
@@ -101,7 +106,7 @@ geom_sketch_hex <- function(mapping       = NULL,
                             bowing        = 1,
                             n_passes      = 2L,
                             seed          = NULL,
-                            fill_style    = "hachure",
+                            fill_style    = NULL,
                             hachure_angle = 45,
                             hachure_gap   = NULL,
                             fill_weight   = 0.5,
@@ -114,14 +119,17 @@ geom_sketch_hex <- function(mapping       = NULL,
       "i" = 'Install it with {.run install.packages("hexbin")}.'
     ))
   }
+  if (!is.null(fill_style)) check_fill_style(fill_style)
+  params <- list(
+    bins = bins, binwidth = binwidth,
+    roughness = roughness, bowing = bowing, n_passes = as.integer(n_passes),
+    seed = seed, hachure_angle = hachure_angle,
+    hachure_gap = hachure_gap, fill_weight = fill_weight, na.rm = na.rm, ...
+  )
+  if (!is.null(fill_style)) params$fill_style <- fill_style
   ggplot2::layer(
     data = data, mapping = mapping, stat = stat, geom = GeomSketchHex,
     position = position, show.legend = show.legend, inherit.aes = inherit.aes,
-    params = list(
-      bins = bins, binwidth = binwidth,
-      roughness = roughness, bowing = bowing, n_passes = as.integer(n_passes),
-      seed = seed, fill_style = fill_style, hachure_angle = hachure_angle,
-      hachure_gap = hachure_gap, fill_weight = fill_weight, na.rm = na.rm, ...
-    )
+    params = params
   )
 }

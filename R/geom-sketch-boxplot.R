@@ -12,21 +12,22 @@ GeomSketchBoxplot <- ggplot2::ggproto(
   required_aes = c("x", "lower", "upper", "middle", "ymin", "ymax"),
 
   default_aes = ggplot2::aes(
-    colour    = "grey20",
-    fill      = NA,
-    linewidth = 0.5,
-    linetype  = 1,
-    alpha     = NA,
-    width     = 0.75,
-    shape     = 1,
-    size      = 1.5
+    colour     = "grey20",
+    fill       = NA,
+    linewidth  = 0.5,
+    linetype   = 1,
+    alpha      = NA,
+    width      = 0.75,
+    shape      = 1,
+    size       = 1.5,
+    fill_style = "solid"
   ),
 
-  draw_key = ggplot2::draw_key_boxplot,
+  draw_key = draw_key_sketch_boxplot,
 
   parameters = function(self, extra = FALSE) {
     c("roughness", "bowing", "n_passes", "seed",
-      "fill_style", "hachure_angle", "hachure_gap", "fill_weight", "fill_roughness", "fill_seed",
+      "hachure_angle", "hachure_gap", "fill_weight", "fill_roughness", "fill_seed",
       "outliers", "na.rm")
   },
 
@@ -83,11 +84,12 @@ GeomSketchBoxplot <- ggplot2::ggproto(
     bx  <- c(row$xmin, row$xmax, row$xmax, row$xmin)
     by  <- c(row$lower, row$lower, row$upper, row$upper)
     bp  <- tx(bx, by)
+    fs  <- resolve_row_fill_style(row$fill_style, fill_style)[1L]
     grobs[[length(grobs) + 1L]] <- sketch_polygon_grob(
       x = bp$x, y = bp$y,
       roughness = sp$roughness, bowing = sp$bowing, n_passes = sp$n_passes,
       seed = seed_offset(sp$seed, 3L),
-      fill_style = fill_style, hachure_angle = hachure_angle,
+      fill_style = fs, hachure_angle = hachure_angle,
       hachure_gap = hachure_gap, fill_weight = fill_weight,
       fill_roughness = fill_roughness, fill_seed = fill_seed,
       fill_gp = gpar(col = scales::alpha(row$fill, row$alpha), lineend = "round"),
@@ -137,10 +139,11 @@ GeomSketchBoxplot <- ggplot2::ggproto(
 #' @param bowing Non-negative bowing multiplier. Default 1.
 #' @param n_passes Number of stroke passes. Default 2.
 #' @param seed Integer seed. `NULL` uses `getOption("ggsketch.seed", 1L)`.
-#' @param fill_style Box fill style. Default `"solid"`. The box is outline-only
-#'   until you give it a `fill` (the default `fill` is `NA`); set `fill` for a
-#'   solid box, or use e.g. `fill_style = "hachure"` with a `fill` for shaded
-#'   boxes.
+#' @param fill_style Box fill style: one of [sketch_fill_styles()] (including
+#'   `"watercolor"`). `NULL` (default) falls back to `default_aes` (`"solid"`),
+#'   or map it per group with `aes(fill_style = )` and
+#'   [scale_fill_style_discrete()]. The box is outline-only until you give it a
+#'   `fill` (the default `fill` is `NA`).
 #' @param hachure_angle,hachure_gap,fill_weight Fill parameters (`hachure_gap`
 #'   in device inches; `NULL` = 15% of the box's smaller drawn side, clamped
 #'   to \[0.04, 0.15\] inches).
@@ -168,7 +171,7 @@ geom_sketch_boxplot <- function(mapping       = NULL,
                                  bowing        = 1,
                                  n_passes      = 2L,
                                  seed          = NULL,
-                                 fill_style    = "solid",
+                                 fill_style    = NULL,
                                  hachure_angle = 45,
                                  hachure_gap   = NULL,
                                  fill_weight   = 0.5,
@@ -176,14 +179,17 @@ geom_sketch_boxplot <- function(mapping       = NULL,
                                  na.rm         = FALSE,
                                  show.legend   = NA,
                                  inherit.aes   = TRUE) {
+  if (!is.null(fill_style)) check_fill_style(fill_style)
+  params <- list(
+    roughness = roughness, bowing = bowing, n_passes = as.integer(n_passes),
+    seed = seed, hachure_angle = hachure_angle,
+    hachure_gap = hachure_gap, fill_weight = fill_weight,
+    outliers = outliers, na.rm = na.rm, ...
+  )
+  if (!is.null(fill_style)) params$fill_style <- fill_style
   ggplot2::layer(
     data = data, mapping = mapping, stat = stat, geom = GeomSketchBoxplot,
     position = position, show.legend = show.legend, inherit.aes = inherit.aes,
-    params = list(
-      roughness = roughness, bowing = bowing, n_passes = as.integer(n_passes),
-      seed = seed, fill_style = fill_style, hachure_angle = hachure_angle,
-      hachure_gap = hachure_gap, fill_weight = fill_weight,
-      outliers = outliers, na.rm = na.rm, ...
-    )
+    params = params
   )
 }

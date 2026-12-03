@@ -517,7 +517,7 @@ test_that("icon and waffle layers take their interactive ggprotos", {
   expect_s3_class(l$geom, "GeomSketchIconInteractive")
   expect_s3_class(l$geom, "GeomSketchIcon")
   expect_identical(l$aes_params$icon, "car")
-  expect_identical(l$geom_params$fill_style, "hachure")
+  expect_identical(l$aes_params$fill_style, "hachure")
   expect_identical(l$geom_params$seed, 2L)
   expect_no_warning(
     l <- geom_sketch_waffle_interactive(aes(tooltip = answer), icon = "person",

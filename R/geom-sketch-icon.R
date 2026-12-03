@@ -69,6 +69,10 @@ makeContent.SketchIconGrob <- function(x) {
   if (n == 0L || is.na(x$n_passes) || x$n_passes < 1L) {
     return(setChildren(x, gList(nullGrob())))
   }
+  rev_t <- current_reveal()
+  if (!is.null(rev_t) && rev_t <= 0) {
+    return(setChildren(x, gList(nullGrob())))
+  }
   xi <- as.numeric(convertX(unit(x$x, "npc"), "inches"))
   yi <- rep_len(as.numeric(convertY(unit(x$y, "npc"), "inches")), n)
   side <- if (is.null(x$box)) {
@@ -134,37 +138,89 @@ makeContent.SketchIconGrob <- function(x) {
     Filter(Negate(is.null), r)
   })
 
-  row   <- ok
-  col   <- rep_len(x$gp$col %||% grid::get.gpar("col")$col, n)
-  lwd   <- rep_len(x$gp$lwd %||% grid::get.gpar("lwd")$lwd, n)
-  paint <- rep_len(x$paint %||% NA, n)
-  style <- x$fill_style %||% "solid"
-  hatch <- !style %in% c("solid", "watercolor")
-  painted <- !is.na(paint[row])
+  row      <- ok
+  col      <- rep_len(x$gp$col %||% grid::get.gpar("col")$col, n)
+  lwd      <- rep_len(x$gp$lwd %||% grid::get.gpar("lwd")$lwd, n)
+  paint    <- rep_len(x$paint %||% NA, n)
+  styles   <- rep_len(as.character(x$fill_style %||% "solid"), n)
+  styles[is.na(styles)] <- "solid"
+  for (st in unique(styles)) check_fill_style(st, arg = "fill_style", call = NULL)
+  styles_m <- styles[row]
+  is_hatch <- !styles_m %in% c("solid", "watercolor")
+  painted  <- !is.na(paint[row])
 
-  gaps <- NULL
-  if (hatch && any(painted)) {
-    gaps <- vapply(seq_len(m), function(j) {
+  gaps <- rep(NA_real_, m)
+  if (any(is_hatch & painted)) {
+    for (j in which(is_hatch & painted)) {
       r <- rings[[j]]
-      if (!length(r)) return(NA_real_)
-      resolve_hachure_gap(x$hachure_gap, unlist(lapply(r, `[[`, "x")),
-                          unlist(lapply(r, `[[`, "y")))
-    }, numeric(1L))
-    use <- which(painted & !is.na(gaps))
-    gaps[use] <- govern_fill_gaps(rings[use], gaps[use],
-                                  x$hachure_angle %||% 45, style, multi = TRUE)
+      if (length(r)) {
+        gaps[j] <- resolve_hachure_gap(
+          x$hachure_gap,
+          unlist(lapply(r, `[[`, "x")),
+          unlist(lapply(r, `[[`, "y"))
+        )
+      }
+    }
+    for (st in unique(styles_m[is_hatch & painted])) {
+      use <- which(painted & styles_m == st & !is.na(gaps))
+      if (length(use)) {
+        gaps[use] <- govern_fill_gaps(
+          rings[use], gaps[use],
+          x$hachure_angle %||% 45, st, multi = TRUE
+        )
+      }
+    }
+  }
+
+  # Optional progressive reveal (zero overhead when rev_t is NULL).
+  rev_x <- g$x
+  rev_y <- g$y
+  rev_passes <- passes
+  rev_kept   <- NULL
+  fill_t     <- 1
+  painted_pos <- cumsum(painted)
+  n_painted   <- sum(painted)
+  if (!is.null(rev_t)) {
+    if (n_painted > 0L) {
+      ph        <- reveal_phases(rev_t)
+      outline_t <- ph$outline
+      fill_t    <- ph$fill
+    } else {
+      outline_t <- rev_t
+      fill_t    <- 0
+    }
+    rf <- reveal_flat_strokes(g$x, g$y, g$id, outline_t)
+    rev_x      <- rf$x
+    rev_y      <- rf$y
+    rev_kept   <- rf$kept_ids
+    rev_passes <- if (length(rf$x) > 0L) {
+      split(seq_along(rf$x), factor(rf$id, levels = rf$kept_ids))
+    } else {
+      list()
+    }
   }
 
   walk <- function(px, py) {
     list(x = c(px, rev(px)[-1L]), y = c(py, rev(py)[-1L]))
   }
   stroke_pieces <- function(ids, j) {
-    unlist(lapply(ids, function(p) {
-      v <- passes[[p]]
-      if (!cut[j]) return(list(walk(g$x[v], g$y[v])))
-      lapply(clip_path_x(g$x[v], g$y[v], lo[j], hi[j]),
-             function(mm) walk(mm[, "x"], mm[, "y"]))
-    }), recursive = FALSE)
+    if (!is.null(rev_kept)) {
+      ids <- ids[ids %in% rev_kept]
+      if (!length(ids)) return(list())
+      unlist(lapply(ids, function(p) {
+        v <- rev_passes[[match(p, rev_kept)]]
+        if (!cut[j]) return(list(walk(rev_x[v], rev_y[v])))
+        lapply(clip_path_x(rev_x[v], rev_y[v], lo[j], hi[j]),
+               function(mm) walk(mm[, "x"], mm[, "y"]))
+      }), recursive = FALSE)
+    } else {
+      unlist(lapply(ids, function(p) {
+        v <- passes[[p]]
+        if (!cut[j]) return(list(walk(g$x[v], g$y[v])))
+        lapply(clip_path_x(g$x[v], g$y[v], lo[j], hi[j]),
+               function(mm) walk(mm[, "x"], mm[, "y"]))
+      }), recursive = FALSE)
+    }
   }
   # A path with neither fill nor colour draws nothing, and is left out.
   path <- function(subs, fill, col, lwd, owner) {
@@ -176,19 +232,28 @@ makeContent.SketchIconGrob <- function(x) {
   paths <- lapply(seq_len(m), function(j) {
     i  <- row[j]
     sp <- by_icon[[j]]
+    st <- styles_m[j]
     fill_base <- if (is.null(x$fill_seed)) seeds[i]
                  else seed_offset(resolve_seed(x$fill_seed), seed_idx[i] * 53L)
     out <- list()
-    if (painted[j] && style == "solid") {
+    local_f <- if (is.null(rev_t)) {
+      1
+    } else if (!painted[j] || n_painted == 0L) {
+      0
+    } else {
+      min(1, max(0, fill_t * n_painted - (painted_pos[j] - 1L)))
+    }
+    if (painted[j] && local_f > 0 && st == "solid") {
       s <- strokes[[j]][g$kind[strokes[[j]]] == "fill"]
       subs <- lapply(s, function(k) {
         v <- bound[[k]]
         if (!cut[j]) return(list(x = g$bound$x[v], y = g$bound$y[v]))
         clip_ring_x(g$bound$x[v], g$bound$y[v], lo[j], hi[j])
       })
-      out <- c(out, list(path(Filter(Negate(is.null), subs), paint[i], NA,
+      fill_col <- if (local_f < 1) mul_alpha(paint[i], local_f) else paint[i]
+      out <- c(out, list(path(Filter(Negate(is.null), subs), fill_col, NA,
                               lwd[i], i)))
-    } else if (painted[j] && style == "watercolor" && length(rings[[j]])) {
+    } else if (painted[j] && local_f > 0 && st == "watercolor" && length(rings[[j]])) {
       wash <- watercolor_wash_multi(
         rings[[j]], granulation = 0,
         grain = current_wash_grain(),
@@ -196,7 +261,12 @@ makeContent.SketchIconGrob <- function(x) {
       )
       rgba <- grDevices::col2rgb(paint[i], alpha = TRUE)
       wash_col <- scales::alpha(paint[i], (rgba[4L, 1L] / 255) * 0.13)
-      for (layer in wash$washes) {
+      washes <- wash$washes
+      if (local_f < 1 && length(washes) > 0L) {
+        k_w <- max(1L, as.integer(ceiling(local_f * length(washes))))
+        washes <- washes[seq_len(min(length(washes), k_w))]
+      }
+      for (layer in washes) {
         subs <- lapply(layer, function(mm) {
           if (cut[j]) clip_ring_x(mm[, "x"], mm[, "y"], lo[j], hi[j])
           else list(x = mm[, "x"], y = mm[, "y"])
@@ -204,16 +274,17 @@ makeContent.SketchIconGrob <- function(x) {
         subs <- Filter(Negate(is.null), subs)
         out <- c(out, list(path(subs, wash_col, NA, lwd[i], i)))
       }
-    } else if (painted[j] && hatch && !is.na(gaps[j])) {
+    } else if (painted[j] && local_f > 0 && is_hatch[j] && !is.na(gaps[j])) {
       fill_rough <- if (is.null(x$fill_roughness)) rough[i] * 0.5
                     else rep_len(as.numeric(x$fill_roughness), n)[i]
       if (!is.finite(fill_rough)) fill_rough <- rough[i] * 0.5
       segs <- sketch_fill_multi(
-        rings[[j]], fill_style = style, hachure_gap = gaps[j],
+        rings[[j]], fill_style = st, hachure_gap = gaps[j],
         hachure_angle = x$hachure_angle %||% 45,
         fill_weight = x$fill_weight %||% 0.5, roughness = fill_rough,
         bowing = 0, seed = seed_offset(fill_base, 1000L)
       )
+      if (local_f < 1) segs <- reveal_strokes(segs, local_f)
       subs <- lapply(segs, function(mm) walk(mm[, "x"], mm[, "y"]))
       out <- c(out, list(path(subs, NA, paint[i],
                               (x$fill_weight %||% 0.5) * ggplot2::.pt, i)))
@@ -269,7 +340,7 @@ icon_panel_grob <- function(coords, filled, n_passes, seed, fill_style,
                             fill_roughness, fill_seed, size = NULL,
                             box = NULL, seed_index = seq_len(nrow(coords))) {
   check_icon_names(coords$icon, call = NULL)
-  fill  <- coords$fill %||% rep(NA, nrow(coords))
+  fill  <- coords[["fill"]] %||% rep(NA, nrow(coords))
   paint <- ifelse(is.na(fill), if (isTRUE(filled)) coords$colour else NA, fill)
   sketch_icon_grob(
     x = coords$x, y = coords$y, icon = coords$icon,
@@ -305,17 +376,23 @@ GeomSketchIcon <- ggplot2::ggproto(
   non_missing_aes = c("icon", "size"),
 
   default_aes = ggplot2::aes(
-    icon      = "person",
-    colour    = "black",
-    fill      = NA,
-    alpha     = NA,
-    size      = 6,
-    stroke    = 0.5,
-    angle     = 0,
-    roughness = 1
+    icon       = "person",
+    colour     = "black",
+    fill       = NA,
+    alpha      = NA,
+    size       = 6,
+    stroke     = 0.5,
+    angle      = 0,
+    roughness  = 1,
+    fill_style = "solid"
   ),
 
   draw_key = draw_key_sketch_icon,
+
+  parameters = function(self, extra = FALSE) {
+    c("filled", "n_passes", "seed", "hachure_angle", "hachure_gap",
+      "fill_weight", "fill_roughness", "fill_seed", "na.rm")
+  },
 
   draw_panel = function(data, panel_params, coord, filled = TRUE,
                         n_passes = 2L, seed = NULL, fill_style = "solid",
@@ -324,9 +401,12 @@ GeomSketchIcon <- ggplot2::ggproto(
                         fill_seed = NULL, na.rm = FALSE) {
     if (nrow(data) == 0L) return(nullGrob())
     coords <- coord$transform(data, panel_params)
+    fs     <- rep_len(resolve_row_fill_style(coords$fill_style, fill_style),
+                      nrow(coords))
+    fs_arg <- if (length(unique(fs)) == 1L) fs[1L] else fs
     icon_panel_grob(
       coords, filled = filled, n_passes = n_passes, seed = seed,
-      fill_style = fill_style, hachure_angle = hachure_angle,
+      fill_style = fs_arg, hachure_angle = hachure_angle,
       hachure_gap = hachure_gap, fill_weight = fill_weight,
       fill_roughness = fill_roughness, fill_seed = fill_seed,
       size = coords$size / 25.4
@@ -356,14 +436,14 @@ GeomSketchIcon <- ggplot2::ggproto(
 #'
 #' @inheritParams geom_sketch_point
 #' @param mapping Set of aesthetic mappings. Supports `x`, `y`, `icon`,
-#'   `colour`, `fill`, `alpha`, `size` (the icon's box, in millimetres),
-#'   `stroke` (the outline's width), `angle` and `roughness`.
+#'   `colour`, `fill`, `fill_style`, `alpha`, `size` (the icon's box, in
+#'   millimetres), `stroke` (the outline's width), `angle` and `roughness`.
 #' @param filled Fill icons whose `fill` is `NA` with their `colour`? Default
 #'   `TRUE`; `FALSE` draws them as outlines.
-#' @param fill_style How the inside is drawn: `"solid"` (default) paints it;
-#'   `"hachure"`, `"cross_hatch"`, `"zigzag"`, `"dots"` and the other styles of
-#'   [geom_sketch_polygon()] hatch it, which reads best on larger icons, and
-#'   `"watercolor"` washes it.
+#' @param fill_style How the inside is drawn: one of [sketch_fill_styles()]
+#'   (including `"watercolor"`). `NULL` (default) uses `default_aes` (`"solid"`),
+#'   or map it per icon with `aes(fill_style = )` and
+#'   [scale_fill_style_discrete()]. Hatched styles read best on larger icons.
 #' @param hachure_angle,hachure_gap,fill_weight,fill_roughness,fill_seed Fill
 #'   settings for the hatched styles, as in [geom_sketch_polygon()].
 #'   `hachure_gap` is in inches; `NULL` picks it from each icon's size.
@@ -400,7 +480,7 @@ geom_sketch_icon <- function(mapping        = NULL,
                              roughness      = NULL,
                              n_passes       = 2L,
                              seed           = NULL,
-                             fill_style     = "solid",
+                             fill_style     = NULL,
                              hachure_angle  = 45,
                              hachure_gap    = NULL,
                              fill_weight    = 0.5,
@@ -409,20 +489,21 @@ geom_sketch_icon <- function(mapping        = NULL,
                              na.rm          = FALSE,
                              show.legend    = NA,
                              inherit.aes    = TRUE) {
-  check_fill_style(fill_style)
+  if (!is.null(fill_style)) check_fill_style(fill_style)
   if (!is.logical(filled) || length(filled) != 1L || is.na(filled)) {
     cli::cli_abort("{.arg filled} must be {.code TRUE} or {.code FALSE}.")
   }
   dots <- list(...)
   if (!is.null(dots$icon)) check_icon_names(dots$icon)
-  # As for points, `roughness` is set as a constant only when given, so an
-  # aes(roughness = ) mapping or the default is not overridden.
+  # `roughness` and `fill_style` are mappable aesthetics: set as constants only
+  # when given, so aes(...) mappings or default_aes are not overridden.
   params <- list(filled = filled, n_passes = as.integer(n_passes),
-                 seed = seed, fill_style = fill_style,
+                 seed = seed,
                  hachure_angle = hachure_angle, hachure_gap = hachure_gap,
                  fill_weight = fill_weight, fill_roughness = fill_roughness,
                  fill_seed = fill_seed, na.rm = na.rm, ...)
-  if (!is.null(roughness)) params$roughness <- roughness
+  if (!is.null(roughness))  params$roughness  <- roughness
+  if (!is.null(fill_style)) params$fill_style <- fill_style
   ggplot2::layer(
     data        = data,
     mapping     = mapping,

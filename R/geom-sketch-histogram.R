@@ -10,6 +10,9 @@
 #' ([ggplot2::geom_freqpoly()]).
 #'
 #' @inheritParams geom_sketch_col
+#' @param fill_style Bar fill style: one of [sketch_fill_styles()] (including
+#'   `"watercolor"`). `NULL` (default) uses `default_aes` (`"hachure"`), or map
+#'   it per group with `aes(fill_style = )` and [scale_fill_style_discrete()].
 #' @param bins Number of bins (passed to [ggplot2::stat_bin()]). Default 30.
 #' @param binwidth Bin width; overrides `bins` when supplied.
 #' @return A `ggplot2` layer object.
@@ -31,19 +34,21 @@ geom_sketch_histogram <- function(mapping       = NULL,
                                    bowing        = 1,
                                    n_passes      = 2L,
                                    seed          = NULL,
-                                   fill_style    = "hachure",
+                                   fill_style    = NULL,
                                    hachure_angle = 45,
                                    hachure_gap   = NULL,
                                    fill_weight   = 0.5,
                                    na.rm         = FALSE,
                                    show.legend   = NA,
                                    inherit.aes   = TRUE) {
+  if (!is.null(fill_style)) check_fill_style(fill_style)
   params <- list(
     bins = bins, binwidth = binwidth,
     roughness = roughness, bowing = bowing, n_passes = as.integer(n_passes),
-    seed = seed, fill_style = fill_style, hachure_angle = hachure_angle,
+    seed = seed, hachure_angle = hachure_angle,
     hachure_gap = hachure_gap, fill_weight = fill_weight, na.rm = na.rm, ...
   )
+  if (!is.null(fill_style)) params$fill_style <- fill_style
   ggplot2::layer(
     data = data, mapping = mapping, stat = stat, geom = GeomSketchCol,
     position = position, show.legend = show.legend, inherit.aes = inherit.aes,

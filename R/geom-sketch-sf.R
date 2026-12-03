@@ -128,19 +128,20 @@ GeomSketchSfPolygon <- ggplot2::ggproto(
   required_aes = c("x", "y"),
 
   default_aes = ggplot2::aes(
-    colour    = "grey30",
-    fill      = "grey80",
-    linewidth = 0.4,
-    linetype  = 1,
-    alpha     = NA,
-    subgroup  = NULL
+    colour     = "grey30",
+    fill       = "grey80",
+    linewidth  = 0.4,
+    linetype   = 1,
+    alpha      = NA,
+    subgroup   = NULL,
+    fill_style = "hachure"
   ),
 
   draw_key = draw_key_sketch_polygon,
 
   parameters = function(self, extra = FALSE) {
     c("roughness", "bowing", "n_passes", "seed",
-      "fill_style", "hachure_angle", "hachure_gap", "fill_weight",
+      "hachure_angle", "hachure_gap", "fill_weight",
       "fill_roughness", "fill_seed", "na.rm")
   },
 
@@ -160,6 +161,7 @@ GeomSketchSfPolygon <- ggplot2::ggproto(
     coords <- coord$transform(data, panel_params)
     sp     <- resolve_sketch_params(roughness, bowing, n_passes, seed)
     first  <- data[1L, , drop = FALSE]
+    fs     <- resolve_row_fill_style(first$fill_style, fill_style)[1L]
 
     # Split into rings by subgroup (holes / multipolygon parts); the band grob
     # fills with an even-odd rule so nested rings cut out as holes.
@@ -174,7 +176,7 @@ GeomSketchSfPolygon <- ggplot2::ggproto(
       rings          = rings,
       roughness      = sp$roughness, bowing = sp$bowing,
       n_passes       = sp$n_passes,  seed   = sp$seed,
-      fill_style     = fill_style, hachure_angle = hachure_angle,
+      fill_style     = fs, hachure_angle = hachure_angle,
       hachure_gap    = hachure_gap, fill_weight = fill_weight,
       fill_roughness = fill_roughness, fill_seed = fill_seed,
       fill_col       = scales::alpha(first$fill, first$alpha),
@@ -199,14 +201,15 @@ GeomSketchSf <- ggplot2::ggproto(
   # The colours, widths, point sizes and shapes depend on each feature's
   # geometry, so they are filled in per kind by use_defaults() below.
   default_aes = ggplot2::aes(
-    shape     = NULL,
-    colour    = NULL,
-    fill      = NULL,
-    size      = NULL,
-    linewidth = NULL,
-    linetype  = 1,
-    alpha     = NA,
-    stroke    = 0.5
+    shape      = NULL,
+    colour     = NULL,
+    fill       = NULL,
+    size       = NULL,
+    linewidth  = NULL,
+    linetype   = 1,
+    alpha      = NA,
+    stroke     = 0.5,
+    fill_style = NULL
   ),
 
   # Points take geom_sketch_point()'s defaults, lines geom_sketch_path()'s and
@@ -273,6 +276,12 @@ GeomSketchSf <- ggplot2::ggproto(
 
   handle_na = function(self, data, params) data,
 
+  parameters = function(self, extra = FALSE) {
+    c("legend", "roughness", "bowing", "n_passes", "seed",
+      "hachure_angle", "hachure_gap", "fill_weight",
+      "fill_roughness", "fill_seed", "na.rm")
+  },
+
   draw_key = function(data, params, size) {
     switch(params$legend %||% "other",
       point = {
@@ -280,6 +289,7 @@ GeomSketchSf <- ggplot2::ggproto(
         params$fill_style <- "solid"
         key_data <- sf_key_defaults(data, GeomSketchPoint)
         key_data$roughness <- NULL
+        key_data$fill_style <- "solid"
         draw_key_sketch_point(key_data, params, size)
       },
       line = draw_key_sketch_path(sf_key_defaults(data, GeomSketchPath),
@@ -337,7 +347,7 @@ GeomSketchSf <- ggplot2::ggproto(
         n_passes  = sp$n_passes,
         seed      = seed,
         shape     = point_shape((data$shape %||% rep(1, n))[f]),
-        fill      = scales::alpha((data$fill %||% rep(NA, n))[f], data$alpha[f]),
+        fill      = scales::alpha((data[["fill"]] %||% rep(NA, n))[f], data$alpha[f]),
         gp        = gpar(
           col     = scales::alpha(data$colour[f], data$alpha[f]),
           lwd     = (data$stroke %||% rep(0.5, n))[f] * ggplot2::.pt,
@@ -360,16 +370,20 @@ GeomSketchSf <- ggplot2::ggproto(
       })
       rings <- Filter(function(r) length(r$x) >= 3L, rings)
       if (length(rings)) {
+        fs_i <- resolve_row_fill_style(
+          if (!is.null(data[["fill_style"]])) data[["fill_style"]][i],
+          fill_style
+        )[1L]
         out <- c(out, list(tag(sketch_band_grob(
           rings          = rings,
           roughness      = sp$roughness, bowing = sp$bowing,
           n_passes       = sp$n_passes,  seed   = s,
-          fill_style     = fill_style, hachure_angle = hachure_angle,
+          fill_style     = fs_i, hachure_angle = hachure_angle,
           hachure_gap    = hachure_gap, fill_weight = fill_weight,
           fill_roughness = fill_roughness,
           fill_seed      = if (!is.null(fill_seed))
             seed_offset(resolve_seed(fill_seed), (i - 1L) * 97L),
-          fill_col       = scales::alpha(data$fill[i] %||% NA, data$alpha[i]),
+          fill_col       = scales::alpha(data[["fill"]][i] %||% NA, data$alpha[i]),
           outline_gp     = gp
         ), i)))
       }
@@ -443,8 +457,10 @@ GeomSketchSf <- ggplot2::ggproto(
 #'   default) uses the plot's data.
 #' @param stat,position The statistical transformation and position
 #'   adjustment; as for [ggplot2::geom_sf()].
-#' @param fill_style Fill style for polygons; see [geom_sketch_polygon()].
-#'   Default `"hachure"`.
+#' @param fill_style Fill style for polygon features: one of
+#'   [sketch_fill_styles()] (including `"watercolor"`). `NULL` (default) uses
+#'   `default_aes` (`"hachure"`), or map it per feature with
+#'   `aes(fill_style = )` and [scale_fill_style_discrete()].
 #' @param roughness,bowing,n_passes,seed Sketch parameters; see
 #'   [geom_sketch_path()]. Points are roughened at half `roughness`.
 #' @param na.rm Remove missing values silently? Default `FALSE`.
@@ -486,7 +502,7 @@ geom_sketch_sf <- function(mapping     = ggplot2::aes(),
                            stat        = "sf",
                            position    = "identity",
                            ...,
-                           fill_style  = "hachure",
+                           fill_style  = NULL,
                            roughness   = 1,
                            bowing      = 1,
                            n_passes    = 2L,
@@ -500,7 +516,7 @@ geom_sketch_sf <- function(mapping     = ggplot2::aes(),
       "i" = 'Install it with {.run install.packages("sf")}.'
     ))
   }
-  check_fill_style(fill_style)
+  if (!is.null(fill_style)) check_fill_style(fill_style)
   if (inherits(data, "sfc")) data <- sf::st_sf(geometry = data)
   if (is.data.frame(data) &&
       !any(vapply(data, inherits, logical(1L), what = "sfc"))) {
@@ -509,6 +525,12 @@ geom_sketch_sf <- function(mapping     = ggplot2::aes(),
       "i" = "Leave it out to use the plot's data, e.g. {.code ggplot(my_sf) + geom_sketch_sf()}."
     ))
   }
+
+  params <- rlang::list2(
+    roughness = roughness, bowing = bowing,
+    n_passes = as.integer(n_passes), seed = seed, na.rm = na.rm, ...
+  )
+  if (!is.null(fill_style)) params$fill_style <- fill_style
 
   c(
     ggplot2::layer_sf(
@@ -519,10 +541,7 @@ geom_sketch_sf <- function(mapping     = ggplot2::aes(),
       position    = position,
       show.legend = show.legend,
       inherit.aes = inherit.aes,
-      params      = rlang::list2(
-        fill_style = fill_style, roughness = roughness, bowing = bowing,
-        n_passes = as.integer(n_passes), seed = seed, na.rm = na.rm, ...
-      )
+      params      = params
     ),
     coord_sketch_sf(default = TRUE, rough_grid = FALSE, rough_ticks = FALSE)
   )

@@ -44,17 +44,18 @@ GeomSketchPie <- ggplot2::ggproto(
   required_aes = c("start", "end"),
 
   default_aes = ggplot2::aes(
-    fill      = "grey65",
-    colour    = "black",
-    linewidth = 0.5,
-    alpha     = NA
+    fill       = "grey65",
+    colour     = "black",
+    linewidth  = 0.5,
+    alpha      = NA,
+    fill_style = "solid"
   ),
 
   draw_key = draw_key_sketch_polygon,
 
   parameters = function(self, extra = FALSE) {
     c("x0", "y0", "r", "r0", "roughness", "bowing", "n_passes", "seed",
-      "fill_style", "hachure_angle", "hachure_gap", "fill_weight",
+      "hachure_angle", "hachure_gap", "fill_weight",
       "fill_roughness", "fill_seed", "na.rm")
   },
 
@@ -73,21 +74,49 @@ GeomSketchPie <- ggplot2::ggproto(
                          fill_roughness = NULL, fill_seed = NULL, ...) {
     if (nrow(data) == 0L) return(nullGrob())
     sp <- resolve_sketch_params(roughness, bowing, n_passes, seed)
+    n  <- nrow(data)
+    fs <- rep_len(resolve_row_fill_style(data$fill_style, fill_style), n)
 
-    sketch_wedge_grob(
-      x0 = x0, y0 = y0, r = r, r0 = r0,
-      start = data$start, end = data$end,
-      roughness = sp$roughness, bowing = sp$bowing, n_passes = sp$n_passes,
-      seed = sp$seed,
-      fill_style = fill_style, hachure_angle = hachure_angle,
-      hachure_gap = hachure_gap, fill_weight = fill_weight,
-      fill_roughness = fill_roughness, fill_seed = fill_seed,
-      fill_gp = gpar(col = scales::alpha(data$fill, data$alpha),
-                     lineend = "round"),
-      outline_gp = gpar(col = scales::alpha(data$colour, data$alpha),
-                        lwd = data$linewidth * ggplot2::.pt,
-                        lineend = "round", linejoin = "round")
-    )
+    if (length(unique(fs)) <= 1L) {
+      return(sketch_wedge_grob(
+        x0 = x0, y0 = y0, r = r, r0 = r0,
+        start = data$start, end = data$end,
+        roughness = sp$roughness, bowing = sp$bowing, n_passes = sp$n_passes,
+        seed = sp$seed,
+        fill_style = fs[1L], hachure_angle = hachure_angle,
+        hachure_gap = hachure_gap, fill_weight = fill_weight,
+        fill_roughness = fill_roughness, fill_seed = fill_seed,
+        fill_gp = gpar(col = scales::alpha(data$fill, data$alpha),
+                       lineend = "round"),
+        outline_gp = gpar(col = scales::alpha(data$colour, data$alpha),
+                          lwd = data$linewidth * ggplot2::.pt,
+                          lineend = "round", linejoin = "round")
+      ))
+    }
+
+    grobs <- lapply(seq_len(n), function(i) {
+      row  <- data[i, , drop = FALSE]
+      s_i  <- seed_offset(sp$seed, (i - 1L) * 71L)
+      fs_i <- if (is.null(fill_seed)) NULL else
+        seed_offset(resolve_seed(fill_seed), (i - 1L) * 71L)
+      fr_i <- if (is.null(fill_roughness)) NULL else
+        rep_len(fill_roughness, n)[i]
+      sketch_wedge_grob(
+        x0 = x0, y0 = y0, r = r, r0 = r0,
+        start = row$start, end = row$end,
+        roughness = sp$roughness, bowing = sp$bowing, n_passes = sp$n_passes,
+        seed = s_i,
+        fill_style = fs[i], hachure_angle = hachure_angle,
+        hachure_gap = hachure_gap, fill_weight = fill_weight,
+        fill_roughness = fr_i, fill_seed = fs_i,
+        fill_gp = gpar(col = scales::alpha(row$fill, row$alpha),
+                       lineend = "round"),
+        outline_gp = gpar(col = scales::alpha(row$colour, row$alpha),
+                          lwd = row$linewidth * ggplot2::.pt,
+                          lineend = "round", linejoin = "round")
+      )
+    })
+    do.call(gList, grobs)
   }
 )
 
@@ -120,9 +149,10 @@ GeomSketchPie <- ggplot2::ggproto(
 #'   radial edges stay straight-ish).
 #' @param n_passes Number of stroke passes. Default 2.
 #' @param seed Integer seed. `NULL` uses `getOption("ggsketch.seed", 1L)`.
-#' @param fill_style `"solid"` (default) paints each slice in its `fill` colour
-#'   with a rough edge; any other style (`"hachure"`, `"cross_hatch"`,
-#'   `"zigzag"`, `"scribble"`, `"dots"`, `"dashed"`, `"stipple"`, `"pencil_shade"`) hatches it instead.
+#' @param fill_style Slice fill style: one of [sketch_fill_styles()] (including
+#'   `"watercolor"`). `NULL` (default) uses `default_aes` (`"solid"`, painting
+#'   each slice with a rough edge), or map it per slice with
+#'   `aes(fill_style = )` and [scale_fill_style_discrete()].
 #' @param hachure_angle Fill line angle in degrees. Default 45.
 #' @param hachure_gap Spacing between fill lines -- the hatch *density* knob:
 #'   smaller is denser. `NULL` (default) picks it at draw time for each slice:
@@ -168,22 +198,25 @@ geom_sketch_pie <- function(mapping       = NULL,
                             bowing        = 0.4,
                             n_passes      = 2L,
                             seed          = NULL,
-                            fill_style    = "solid",
+                            fill_style    = NULL,
                             hachure_angle = 45,
                             hachure_gap   = NULL,
                             fill_weight   = 0.5,
                             na.rm         = FALSE,
                             show.legend   = NA,
                             inherit.aes   = TRUE) {
+  if (!is.null(fill_style)) check_fill_style(fill_style)
+  params <- list(
+    x0 = x0, y0 = y0, r = r, r0 = r0,
+    roughness = roughness, bowing = bowing, n_passes = as.integer(n_passes),
+    seed = seed, hachure_angle = hachure_angle,
+    hachure_gap = hachure_gap, fill_weight = fill_weight, na.rm = na.rm, ...
+  )
+  if (!is.null(fill_style)) params$fill_style <- fill_style
   ggplot2::layer(
     data = data, mapping = mapping, stat = stat, geom = GeomSketchPie,
     position = position, show.legend = show.legend, inherit.aes = inherit.aes,
-    params = list(
-      x0 = x0, y0 = y0, r = r, r0 = r0,
-      roughness = roughness, bowing = bowing, n_passes = as.integer(n_passes),
-      seed = seed, fill_style = fill_style, hachure_angle = hachure_angle,
-      hachure_gap = hachure_gap, fill_weight = fill_weight, na.rm = na.rm, ...
-    )
+    params = params
   )
 }
 

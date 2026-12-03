@@ -16,19 +16,20 @@ GeomSketchContourFilled <- ggplot2::ggproto(
   required_aes = c("x", "y"),
 
   default_aes = ggplot2::aes(
-    fill      = "grey50",
-    colour    = NA,
-    linewidth = 0.4,
-    linetype  = 1,
-    alpha     = NA,
-    subgroup  = NULL
+    fill       = "grey50",
+    colour     = NA,
+    linewidth  = 0.4,
+    linetype   = 1,
+    alpha      = NA,
+    subgroup   = NULL,
+    fill_style = "solid"
   ),
 
   draw_key = draw_key_sketch_polygon,
 
   parameters = function(self, extra = FALSE) {
     c("roughness", "bowing", "n_passes", "seed",
-      "fill_style", "hachure_angle", "hachure_gap", "fill_weight",
+      "hachure_angle", "hachure_gap", "fill_weight",
       "fill_roughness", "fill_seed", "na.rm")
   },
 
@@ -65,13 +66,14 @@ GeomSketchContourFilled <- ggplot2::ggproto(
     })
 
     first <- data[1L, , drop = FALSE]
+    fs    <- resolve_row_fill_style(first$fill_style, fill_style)[1L]
     sketch_band_grob(
       rings          = rings,
       roughness      = sp$roughness,
       bowing         = sp$bowing,
       n_passes       = sp$n_passes,
       seed           = sp$seed,
-      fill_style     = fill_style,
+      fill_style     = fs,
       hachure_angle  = hachure_angle,
       hachure_gap    = hachure_gap,
       fill_weight    = fill_weight,
@@ -106,9 +108,9 @@ GeomSketchContourFilled <- ggplot2::ggproto(
 #' @param bins Number of contour bins. Overridden by `binwidth` or `breaks`.
 #' @param binwidth Distance between contour bins.
 #' @param breaks Explicit numeric contour breaks; overrides `bins`/`binwidth`.
-#' @param fill_style Band fill: `"solid"` (default), `"hachure"`,
-#'   `"cross_hatch"`, `"zigzag"`, `"zigzag_line"`, `"scribble"`, `"dots"`,
-#'   `"dashed"`, `"stipple"`, `"pencil_shade"`, or `"watercolor"`.
+#' @param fill_style Band fill style: one of [sketch_fill_styles()] (including
+#'   `"watercolor"`). `NULL` (default) uses `default_aes` (`"solid"`), or map
+#'   it per level with `aes(fill_style = )` and [scale_fill_style_discrete()].
 #' @param hachure_angle Fill line angle in degrees. Default 45.
 #' @param hachure_gap Fill line gap in device inches. Default `NULL` (picked at
 #'   draw time from each band's drawn size).
@@ -136,24 +138,26 @@ geom_sketch_contour_filled <- function(mapping       = NULL,
                                        bowing        = 0.5,
                                        n_passes      = 2L,
                                        seed          = NULL,
-                                       fill_style    = "solid",
+                                       fill_style    = NULL,
                                        hachure_angle = 45,
                                        hachure_gap   = NULL,
                                        fill_weight   = 0.5,
                                        na.rm         = FALSE,
                                        show.legend   = NA,
                                        inherit.aes   = TRUE) {
-  check_fill_style(fill_style)
+  if (!is.null(fill_style)) check_fill_style(fill_style)
+  params <- list(
+    bins = bins, binwidth = binwidth, breaks = breaks,
+    roughness = roughness, bowing = bowing, n_passes = as.integer(n_passes),
+    seed = seed, hachure_angle = hachure_angle,
+    hachure_gap = hachure_gap, fill_weight = fill_weight, na.rm = na.rm, ...
+  )
+  if (!is.null(fill_style)) params$fill_style <- fill_style
   ggplot2::layer(
     data = data, mapping = mapping, stat = stat,
     geom = GeomSketchContourFilled,
     position = position, show.legend = show.legend, inherit.aes = inherit.aes,
-    params = list(
-      bins = bins, binwidth = binwidth, breaks = breaks,
-      roughness = roughness, bowing = bowing, n_passes = as.integer(n_passes),
-      seed = seed, fill_style = fill_style, hachure_angle = hachure_angle,
-      hachure_gap = hachure_gap, fill_weight = fill_weight, na.rm = na.rm, ...
-    )
+    params = params
   )
 }
 
@@ -168,23 +172,25 @@ geom_sketch_density_2d_filled <- function(mapping       = NULL,
                                           bowing        = 0.5,
                                           n_passes      = 2L,
                                           seed          = NULL,
-                                          fill_style    = "solid",
+                                          fill_style    = NULL,
                                           hachure_angle = 45,
                                           hachure_gap   = NULL,
                                           fill_weight   = 0.5,
                                           na.rm         = FALSE,
                                           show.legend   = NA,
                                           inherit.aes   = TRUE) {
-  check_fill_style(fill_style)
+  if (!is.null(fill_style)) check_fill_style(fill_style)
+  params <- list(
+    roughness = roughness, bowing = bowing, n_passes = as.integer(n_passes),
+    seed = seed, hachure_angle = hachure_angle,
+    hachure_gap = hachure_gap, fill_weight = fill_weight, na.rm = na.rm, ...
+  )
+  if (!is.null(fill_style)) params$fill_style <- fill_style
   ggplot2::layer(
     data = data, mapping = mapping, stat = stat,
     geom = GeomSketchContourFilled,
     position = position, show.legend = show.legend, inherit.aes = inherit.aes,
-    params = list(
-      roughness = roughness, bowing = bowing, n_passes = as.integer(n_passes),
-      seed = seed, fill_style = fill_style, hachure_angle = hachure_angle,
-      hachure_gap = hachure_gap, fill_weight = fill_weight, na.rm = na.rm, ...
-    )
+    params = params
   )
 }
 

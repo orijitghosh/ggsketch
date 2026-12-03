@@ -62,13 +62,58 @@ GeomSketchRidgeline <- ggplot2::ggproto(
 
   # Draw ridges from the back (highest baseline) to the front (lowest) so the
   # nearer curve overlaps the one behind it.
-  draw_panel = function(self, data, panel_params, coord, ...) {
+  draw_panel = function(self, data, panel_params, coord,
+                         roughness      = 1,
+                         bowing         = 1,
+                         n_passes       = 2L,
+                         seed           = NULL,
+                         fill_style     = "hachure",
+                         hachure_angle  = 45,
+                         hachure_gap    = NULL,
+                         fill_weight    = 0.5,
+                         fill_roughness = NULL,
+                         fill_seed      = NULL,
+                         ...) {
     if (nrow(data) == 0L) return(nullGrob())
-    groups <- split(data, data$group)
-    base   <- vapply(groups, function(d) min(d$ymin), numeric(1))
+    grp_f  <- factor(data$group, levels = unique(data$group))
+    groups <- split(data, grp_f)
+    base   <- vapply(groups, function(d) min(d$ymin), numeric(1L))
     groups <- groups[order(base, decreasing = TRUE)]
-    grobs  <- lapply(groups, function(d)
-      self$draw_group(d, panel_params, coord, ...))
+
+    fs_vec <- vapply(groups, function(d) {
+      resolve_row_fill_style(d$fill_style, fill_style %||% "hachure")[1L]
+    }, character(1L))
+    valid  <- vapply(groups, function(d) nrow(d) >= 2L, logical(1L))
+    wc_idx <- which(valid & fs_vec == "watercolor")
+
+    if (!has_interactive_cols(data) && length(wc_idx) == length(groups) &&
+        length(wc_idx) >= 2L) {
+      sp <- resolve_sketch_params(roughness, bowing, n_passes, seed)
+      wc_ordered <- lapply(groups[wc_idx], function(d) d[order(d$x), , drop = FALSE])
+      wc_polys   <- lapply(wc_ordered, function(d) {
+        poly <- data.frame(x = c(d$x, rev(d$x)), y = c(d$ymax, rev(d$ymin)))
+        coord$transform(poly, panel_params)
+      })
+      wc_firsts <- lapply(wc_ordered, function(d) d[1L, , drop = FALSE])
+      return(batch_watercolor_polygons(
+        wc_polys, wc_firsts, sp,
+        hachure_angle  = hachure_angle,
+        hachure_gap    = hachure_gap,
+        fill_weight    = fill_weight,
+        fill_roughness = fill_roughness,
+        fill_seed      = fill_seed
+      ))
+    }
+
+    grobs <- lapply(groups, function(d) {
+      self$draw_group(
+        d, panel_params, coord,
+        roughness = roughness, bowing = bowing, n_passes = n_passes,
+        seed = seed, fill_style = fill_style, hachure_angle = hachure_angle,
+        hachure_gap = hachure_gap, fill_weight = fill_weight,
+        fill_roughness = fill_roughness, fill_seed = fill_seed, ...
+      )
+    })
     do.call(gList, grobs)
   }
 )
@@ -100,9 +145,11 @@ GeomSketchRidgeline <- ggplot2::ggproto(
 #' @param bowing Non-negative bowing multiplier. Default 1.
 #' @param n_passes Number of stroke passes. Default 2.
 #' @param seed Integer seed. `NULL` uses `getOption("ggsketch.seed", 1L)`.
-#' @param fill_style One of `"hachure"`, `"cross_hatch"`, `"zigzag"`,
-#'   `"zigzag_line"`, `"scribble"`, `"dots"`, `"dashed"`, `"stipple"`, `"pencil_shade"`, `"solid"`, or
-#'   `"watercolor"`. Default `"hachure"`.
+#' @param fill_style Fill pattern: one of `"hachure"`, `"cross_hatch"`,
+#'   `"zigzag"`, `"zigzag_line"`, `"scribble"`, `"dots"`, `"dashed"`,
+#'   `"stipple"`, `"pencil_shade"`, `"solid"`, or `"watercolor"`. A mappable
+#'   aesthetic: `NULL` (default) uses the geom default (`"hachure"`), or map it
+#'   per ridge with `aes(fill_style = )` (see [scale_fill_style_discrete()]).
 #' @param hachure_angle Fill line angle in degrees. Default 45.
 #' @param hachure_gap Fill line gap in device inches (`NULL` = 15% of the
 #'   filled region's smaller drawn extent, clamped to \[0.04, 0.15\] inches).
@@ -136,13 +183,30 @@ geom_sketch_ridgeline <- function(mapping        = NULL,
                                   bowing         = 1,
                                   n_passes       = 2L,
                                   seed           = NULL,
-                                  fill_style     = "hachure",
+                                  fill_style     = NULL,
                                   hachure_angle  = 45,
                                   hachure_gap    = NULL,
                                   fill_weight    = 0.5,
                                   na.rm          = FALSE,
                                   show.legend    = NA,
                                   inherit.aes    = TRUE) {
+  if (!is.null(fill_style)) check_fill_style(fill_style)
+  params <- list(
+    scale          = scale,
+    bandwidth      = bandwidth,
+    n              = as.integer(n),
+    rel_min_height = rel_min_height,
+    roughness      = roughness,
+    bowing         = bowing,
+    n_passes       = as.integer(n_passes),
+    seed           = seed,
+    hachure_angle  = hachure_angle,
+    hachure_gap    = hachure_gap,
+    fill_weight    = fill_weight,
+    na.rm          = na.rm,
+    ...
+  )
+  if (!is.null(fill_style)) params$fill_style <- fill_style
   ggplot2::layer(
     data        = data,
     mapping     = mapping,
@@ -151,21 +215,6 @@ geom_sketch_ridgeline <- function(mapping        = NULL,
     position    = position,
     show.legend = show.legend,
     inherit.aes = inherit.aes,
-    params      = list(
-      scale          = scale,
-      bandwidth      = bandwidth,
-      n              = as.integer(n),
-      rel_min_height = rel_min_height,
-      roughness      = roughness,
-      bowing         = bowing,
-      n_passes       = as.integer(n_passes),
-      seed           = seed,
-      fill_style     = fill_style,
-      hachure_angle  = hachure_angle,
-      hachure_gap    = hachure_gap,
-      fill_weight    = fill_weight,
-      na.rm          = na.rm,
-      ...
-    )
+    params      = params
   )
 }

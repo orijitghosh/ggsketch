@@ -22,6 +22,9 @@ resolve_sketch_params <- function(roughness = 1, bowing = 1,
 #' Build a fill gpar from data row
 #' @noRd
 fill_gpar <- function(colour, alpha = NA, fill_weight = 0.5) {
+  if (is.null(colour) || length(colour) == 0L) colour <- NA
+  if (is.null(alpha) || length(alpha) == 0L) alpha <- NA
+  if (is.null(fill_weight) || length(fill_weight) == 0L) fill_weight <- 0.5
   gpar(col = scales::alpha(colour, alpha),
        lwd = fill_weight * ggplot2::.pt,
        lineend = "round")
@@ -30,6 +33,10 @@ fill_gpar <- function(colour, alpha = NA, fill_weight = 0.5) {
 #' Build an outline gpar from data row
 #' @noRd
 outline_gpar <- function(colour, linewidth = 0.5, linetype = 1, alpha = NA) {
+  if (is.null(colour) || length(colour) == 0L) colour <- "black"
+  if (is.null(alpha) || length(alpha) == 0L) alpha <- NA
+  if (is.null(linewidth) || length(linewidth) == 0L) linewidth <- 0.5
+  if (is.null(linetype) || length(linetype) == 0L) linetype <- 1
   gpar(col = scales::alpha(colour, alpha),
        lwd = linewidth * ggplot2::.pt,
        lty = linetype,

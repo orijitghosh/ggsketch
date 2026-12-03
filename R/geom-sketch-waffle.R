@@ -133,14 +133,20 @@ GeomSketchWaffle <- ggplot2::ggproto(
   # (A default aesthetic, not an optional one, so legend keys see it. Hex grey
   # "#595959" = grey35 keeps outlines opaque on blank plot backgrounds.)
   default_aes = ggplot2::aes(
-    colour    = "#595959",
-    fill      = "grey65",
-    linewidth = 0.5,
-    linetype  = 1,
-    alpha     = NA,
-    roughness = 1,
-    icon      = NA
+    colour     = "#595959",
+    fill       = "grey65",
+    linewidth  = 0.5,
+    linetype   = 1,
+    alpha      = NA,
+    roughness  = 1,
+    icon       = NA,
+    fill_style = NA
   ),
+
+  parameters = function(self, extra = FALSE) {
+    setdiff(ggplot2::ggproto_parent(GeomSketchTile, self)$parameters(extra),
+            "fill_style")
+  },
 
   draw_key = function(data, params, size) {
     if (is.na(data$icon %||% NA)) {
@@ -166,10 +172,12 @@ GeomSketchWaffle <- ggplot2::ggproto(
         data$xmin <- x0 + data$part_from * w
         data$xmax <- x0 + data$part_to * w
       }
-      return(ggplot2::ggproto_parent(GeomSketchTile, self)$draw_panel(
-        data, panel_params, coord, roughness = roughness, bowing = bowing,
-        n_passes = n_passes, seed = seed,
-        fill_style = fill_style %||% "hachure", hachure_angle = hachure_angle,
+      return(draw_rect_panel_with_fill_style(
+        ggplot2::ggproto_parent(GeomSketchTile, self),
+        data, panel_params, coord,
+        fill_style = fill_style %||% "hachure", seed = seed,
+        roughness = roughness, bowing = bowing,
+        n_passes = n_passes, hachure_angle = hachure_angle,
         hachure_gap = hachure_gap, fill_weight = fill_weight,
         fill_roughness = fill_roughness, fill_seed = fill_seed,
         corner_radius = corner_radius
@@ -179,9 +187,11 @@ GeomSketchWaffle <- ggplot2::ggproto(
     # cell's strokes, so they meet where it is cut.
     coords <- coord$transform(data, panel_params)
     coords$stroke <- coords$linewidth
+    fs <- resolve_row_fill_style(coords$fill_style, fill_style %||% "solid")
+    fs_arg <- if (length(unique(fs)) == 1L) fs[1L] else fs
     icon_panel_grob(
       coords, filled = TRUE, n_passes = n_passes, seed = seed,
-      fill_style = fill_style %||% "solid", hachure_angle = hachure_angle,
+      fill_style = fs_arg, hachure_angle = hachure_angle,
       hachure_gap = hachure_gap, fill_weight = fill_weight,
       fill_roughness = fill_roughness, fill_seed = fill_seed,
       box = list(w = abs(coords$xmax - coords$xmin),
@@ -238,8 +248,10 @@ GeomSketchWaffle <- ggplot2::ggproto(
 #' @param colour Outline colour for each cell. `NULL` (default) uses the
 #'   aesthetic mapping or the default `"grey35"`; set `NA` for outline-free
 #'   cells.
-#' @param fill_style Cell fill style; see [geom_sketch_rect()]. `NULL` (default)
-#'   hatches squares (`"hachure"`) and paints icons (`"solid"`).
+#' @param fill_style Cell fill style: one of [sketch_fill_styles()] (including
+#'   `"watercolor"`). `NULL` (default) hatches squares (`"hachure"`) and paints
+#'   icons (`"solid"`), or map it per category with `aes(fill_style = )` and
+#'   [scale_fill_style_discrete()].
 #' @param roughness,bowing,n_passes,seed Sketch parameters. `roughness` is a
 #'   mappable aesthetic (default `1` when unmapped).
 #' @param na.rm Remove missing values silently? Default `FALSE`.

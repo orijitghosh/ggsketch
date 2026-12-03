@@ -11,20 +11,21 @@ GeomSketchRect <- ggplot2::ggproto(
   required_aes = c("xmin", "xmax", "ymin", "ymax"),
 
   default_aes = ggplot2::aes(
-    colour    = "black",
-    fill      = "grey65",
-    linewidth = 0.5,
-    linetype  = 1,
-    alpha     = NA,
-    roughness = 1
+    colour     = "black",
+    fill       = "grey65",
+    linewidth  = 0.5,
+    linetype   = 1,
+    alpha      = NA,
+    roughness  = 1,
+    fill_style = "hachure"
   ),
 
   draw_key = draw_key_sketch_polygon,
 
-  # roughness is a mappable aesthetic (per rectangle); the rest stay params.
+  # roughness and fill_style are mappable aesthetics (per rectangle); the rest stay params.
   parameters = function(self, extra = FALSE) {
     c("bowing", "n_passes", "seed",
-      "fill_style", "hachure_angle", "hachure_gap", "fill_weight", "fill_roughness", "fill_seed",
+      "hachure_angle", "hachure_gap", "fill_weight", "fill_roughness", "fill_seed",
       "corner_radius", "na.rm")
   },
 
@@ -43,31 +44,40 @@ GeomSketchRect <- ggplot2::ggproto(
                          ...) {
     if (nrow(data) == 0L) return(nullGrob())
 
-    sp <- resolve_sketch_params(roughness, bowing, n_passes, seed)
+    sp     <- resolve_sketch_params(roughness, bowing, n_passes, seed)
+    n_rows <- nrow(data)
+    fs_vec <- rep_len(
+      resolve_row_fill_style(data$fill_style, fill_style %||% "hachure"),
+      n_rows
+    )
 
-    grobs <- lapply(seq_len(nrow(data)), function(i) {
+    pts_list <- lapply(seq_len(n_rows), function(i) {
       row <- data[i, , drop = FALSE]
-
       bnd <- rect_boundary(row$xmin, row$xmax, row$ymin, row$ymax, corner_radius)
       # Under a nonlinear coord (e.g. coord_polar) straight edges must bend:
       # add intermediate vertices so the transform can curve them into arcs.
       if (!coord$is_linear()) bnd <- densify_closed(bnd$x, bnd$y)
-      pts <- coord$transform(
+      coord$transform(
         data.frame(x = bnd$x, y = bnd$y, stringsAsFactors = FALSE),
         panel_params
       )
+    })
 
+    make_single <- function(i) {
+      row      <- data[i, , drop = FALSE]
+      pts      <- pts_list[[i]]
       fill_col <- scales::alpha(row$fill, row$alpha)
       out_col  <- scales::alpha(row$colour, row$alpha)
+      r_i      <- if (!is.null(row$roughness)) max(row$roughness, 0) else sp$roughness
 
       sketch_polygon_grob(
         x             = pts$x,
         y             = pts$y,
-        roughness     = max(row$roughness, 0),
+        roughness     = r_i,
         bowing        = sp$bowing,
         n_passes      = sp$n_passes,
         seed          = seed_offset(sp$seed, i * 97L),
-        fill_style    = fill_style,
+        fill_style    = fs_vec[i],
         hachure_angle = hachure_angle,
         hachure_gap    = hachure_gap,
         fill_weight    = fill_weight,
@@ -82,8 +92,29 @@ GeomSketchRect <- ggplot2::ggproto(
           linejoin = "round"
         )
       )
-    })
+    }
 
+    wc_idx <- which(fs_vec == "watercolor")
+    if (!has_interactive_cols(data) && length(wc_idx) == n_rows &&
+        length(wc_idx) >= 2L && has_polygon_overlap(pts_list)) {
+      wc_firsts <- lapply(wc_idx, function(i) data[i, , drop = FALSE])
+      wc_rough  <- if (!is.null(data$roughness)) {
+        pmax(data$roughness[wc_idx], 0)
+      } else {
+        sp$roughness
+      }
+      return(batch_watercolor_polygons(
+        pts_list, wc_firsts, sp,
+        roughness_vec  = wc_rough,
+        hachure_angle  = hachure_angle,
+        hachure_gap    = hachure_gap,
+        fill_weight    = fill_weight,
+        fill_roughness = fill_roughness,
+        fill_seed      = fill_seed
+      ))
+    }
+
+    grobs <- lapply(seq_len(n_rows), make_single)
     do.call(gList, grobs)
   }
 )
@@ -107,8 +138,11 @@ GeomSketchRect <- ggplot2::ggproto(
 #' @param bowing Non-negative bowing multiplier. Default 1.
 #' @param n_passes Number of stroke passes. Default 2.
 #' @param seed Integer seed. `NULL` uses `getOption("ggsketch.seed", 1L)`.
-#' @param fill_style One of `"hachure"`, `"cross_hatch"`, `"zigzag"`,
-#'   `"zigzag_line"`, `"scribble"`, `"dots"`, `"dashed"`, `"stipple"`, `"pencil_shade"`, or `"solid"`. Default `"hachure"`.
+#' @param fill_style Fill pattern: one of `"hachure"`, `"cross_hatch"`,
+#'   `"zigzag"`, `"zigzag_line"`, `"scribble"`, `"dots"`, `"dashed"`,
+#'   `"stipple"`, `"pencil_shade"`, `"solid"`, or `"watercolor"`. A mappable
+#'   aesthetic: `NULL` (default) uses the geom default (`"hachure"`), or map it
+#'   per rectangle with `aes(fill_style = )` (see [scale_fill_style_discrete()]).
 #' @param hachure_angle Fill line angle in degrees. Default 45.
 #' @param hachure_gap Fill line gap in device inches (`NULL` = 15% of the
 #'   rectangle's smaller drawn side, clamped to \[0.04, 0.15\] inches).
@@ -142,7 +176,7 @@ geom_sketch_rect <- function(mapping       = NULL,
                               bowing        = 1,
                               n_passes      = 2L,
                               seed          = NULL,
-                              fill_style    = "hachure",
+                              fill_style    = NULL,
                               hachure_angle = 45,
                               hachure_gap   = NULL,
                               fill_weight   = 0.5,
@@ -150,12 +184,12 @@ geom_sketch_rect <- function(mapping       = NULL,
                               na.rm         = FALSE,
                               show.legend   = NA,
                               inherit.aes   = TRUE) {
-  # roughness is a mappable aesthetic: pushed as a constant only when supplied.
+  if (!is.null(fill_style)) check_fill_style(fill_style)
+  # roughness and fill_style are mappable aesthetics: pushed only when supplied.
   params <- list(
     bowing        = bowing,
     n_passes      = as.integer(n_passes),
     seed          = seed,
-    fill_style    = fill_style,
     hachure_angle = hachure_angle,
     hachure_gap   = hachure_gap,
     fill_weight   = fill_weight,
@@ -164,6 +198,7 @@ geom_sketch_rect <- function(mapping       = NULL,
     ...
   )
   if (!is.null(roughness)) params$roughness <- roughness
+  if (!is.null(fill_style)) params$fill_style <- fill_style
   ggplot2::layer(
     data        = data,
     mapping     = mapping,
@@ -186,17 +221,18 @@ GeomSketchTile <- ggplot2::ggproto(
   required_aes = c("x", "y"),
 
   default_aes = ggplot2::aes(
-    colour    = NA,
-    fill      = "grey65",
-    linewidth = 0.5,
-    linetype  = 1,
-    alpha     = NA,
-    roughness = 1
+    colour     = NA,
+    fill       = "grey65",
+    linewidth  = 0.5,
+    linetype   = 1,
+    alpha      = NA,
+    roughness  = 1,
+    fill_style = "hachure"
   ),
 
   parameters = function(self, extra = FALSE) {
     c("bowing", "n_passes", "seed",
-      "fill_style", "hachure_angle", "hachure_gap", "fill_weight", "fill_roughness", "fill_seed",
+      "hachure_angle", "hachure_gap", "fill_weight", "fill_roughness", "fill_seed",
       "corner_radius", "width", "height", "na.rm")
   },
 
@@ -229,7 +265,7 @@ geom_sketch_tile <- function(mapping       = NULL,
                               bowing        = 1,
                               n_passes      = 2L,
                               seed          = NULL,
-                              fill_style    = "hachure",
+                              fill_style    = NULL,
                               hachure_angle = 45,
                               hachure_gap   = NULL,
                               fill_weight   = 0.5,
@@ -237,14 +273,14 @@ geom_sketch_tile <- function(mapping       = NULL,
                               na.rm         = FALSE,
                               show.legend   = NA,
                               inherit.aes   = TRUE) {
-  # roughness is a mappable aesthetic: pushed as a constant only when supplied.
+  if (!is.null(fill_style)) check_fill_style(fill_style)
+  # roughness and fill_style are mappable aesthetics: pushed only when supplied.
   params <- list(
     width         = width,
     height        = height,
     bowing        = bowing,
     n_passes      = as.integer(n_passes),
     seed          = seed,
-    fill_style    = fill_style,
     hachure_angle = hachure_angle,
     hachure_gap   = hachure_gap,
     fill_weight   = fill_weight,
@@ -253,6 +289,7 @@ geom_sketch_tile <- function(mapping       = NULL,
     ...
   )
   if (!is.null(roughness)) params$roughness <- roughness
+  if (!is.null(fill_style)) params$fill_style <- fill_style
   ggplot2::layer(
     data        = data,
     mapping     = mapping,

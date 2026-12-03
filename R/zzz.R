@@ -21,6 +21,10 @@
 #'   \item{`ggsketch.wash_bleed`}{Logical; when `TRUE` (the default),
 #'     overlapping watercolour washes mingle pigment along their shared
 #'     boundaries. Set to `FALSE` to disable wet-on-wet bleed.}
+#'   \item{`ggsketch.max_bleed_pairs`}{Maximum number of overlapping watercolour
+#'     polygon pairs per grob for which wet-on-wet bleed is computed (evenly
+#'     sampled across the panel when exceeded). Default `200L`; `Inf` disables
+#'     the cap.}
 #' }
 #' @keywords internal
 "_PACKAGE"
