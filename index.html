@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="index.html">ggsketch</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -90,7 +90,7 @@
 </blockquote>
 <p align="center">
 </p>
-<p><img src="reference/figures/README-hero.png" alt="Sketchy hachure-filled violin plots of highway mpg by vehicle class, with a handwriting-font title" width="90%"></p>
+<p><img src="https://raw.githubusercontent.com/orijitghosh/ggsketch/main/man/figures/README-hero.png" alt="Sketchy hachure-filled violin plots of highway mpg by vehicle class, with a handwriting-font title" width="90%"></p>
 
 <p><code>ggsketch</code> gives you ggplot2 geoms (<code><a href="reference/geom_sketch_col.html">geom_sketch_col()</a></code>, <code><a href="reference/geom_sketch_line.html">geom_sketch_line()</a></code>, <code><a href="reference/geom_sketch_point.html">geom_sketch_point()</a></code>, …) that render with a wobbly, hand-drawn look: roughened double-stroke outlines and hachure / cross-hatch / zigzag / dots / dashed fills. It even shades by <strong>tonal engraving</strong> — continuous tone built from hatch-line density, the way an etcher or banknote engraver works (<code><a href="reference/geom_sketch_engrave.html">geom_sketch_engrave()</a></code>), something the fill-pattern packages can’t do because they tile a motif rather than compute tone. Because the geoms are real grid grobs wrapped in <code>ggproto</code>, they compose with <code><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes()</a></code>, stats, scales, facets, and coords, and draw correctly on <strong>every</strong> R graphics device — screen, PNG, PDF, and SVG.</p>
 <div class="section level2">
@@ -172,27 +172,27 @@
 <p>Discrete fills map straight through <code>aes(fill = …)</code>, and any geom accepts a stat - roughened columns coloured by a Brewer palette, and an Old Faithful histogram:</p>
 <p align="center">
 </p>
-<p><img src="reference/figures/README-mapped-fill.png" alt="Hand-drawn bar chart with bars coloured by a discrete fill scale" width="48%"><img src="reference/figures/README-histogram.png" alt="Sketchy histogram of Old Faithful eruption times" width="48%"></p>
+<p><img src="https://raw.githubusercontent.com/orijitghosh/ggsketch/main/man/figures/README-mapped-fill.png" alt="Hand-drawn bar chart with bars coloured by a discrete fill scale" width="48%"><img src="https://raw.githubusercontent.com/orijitghosh/ggsketch/main/man/figures/README-histogram.png" alt="Sketchy histogram of Old Faithful eruption times" width="48%"></p>
 
 <p>Points, a marginal rug, and a hand-drawn linear fit compose like any other layers; <code><a href="reference/geom_sketch_bracket.html">geom_sketch_bracket()</a></code> adds significance brackets for pairwise comparisons:</p>
 <p align="center">
 </p>
-<p><img src="reference/figures/README-rug.png" alt="Sketchy scatter of weight vs mpg with a marginal rug and a roughened linear fit" width="48%"><img src="reference/figures/README-brackets.png" alt="Sketchy boxplots by drivetrain annotated with hand-drawn significance brackets" width="48%"></p>
+<p><img src="https://raw.githubusercontent.com/orijitghosh/ggsketch/main/man/figures/README-rug.png" alt="Sketchy scatter of weight vs mpg with a marginal rug and a roughened linear fit" width="48%"><img src="https://raw.githubusercontent.com/orijitghosh/ggsketch/main/man/figures/README-brackets.png" alt="Sketchy boxplots by drivetrain annotated with hand-drawn significance brackets" width="48%"></p>
 
 <p>Every fill style works on every filled geom - here <code>fill_style = "hachure"</code> boxplots across vehicle classes:</p>
 <p align="center">
 </p>
-<p><img src="reference/figures/README-boxplot.png" alt="Hachure-filled sketch boxplots of highway mpg by vehicle class" width="100%"></p>
+<p><img src="https://raw.githubusercontent.com/orijitghosh/ggsketch/main/man/figures/README-boxplot.png" alt="Hachure-filled sketch boxplots of highway mpg by vehicle class" width="100%"></p>
 
 <p>The 2.0 line adds whole chart families that compose with <code>+</code> — here a hierarchy as a hand-drawn sunburst, and weighted flows as a chord diagram:</p>
 <p align="center">
 </p>
-<p><img src="reference/figures/README-sunburst.png" alt="Hand-drawn sunburst chart of headcount nested by region, department and team" width="48%"><img src="reference/figures/README-chord.png" alt="Hand-drawn chord diagram of trade flows between continents" width="48%"></p>
+<p><img src="https://raw.githubusercontent.com/orijitghosh/ggsketch/main/man/figures/README-sunburst.png" alt="Hand-drawn sunburst chart of headcount nested by region, department and team" width="48%"><img src="https://raw.githubusercontent.com/orijitghosh/ggsketch/main/man/figures/README-chord.png" alt="Hand-drawn chord diagram of trade flows between continents" width="48%"></p>
 
 <p>It also simulates the <em>medium</em>, not just the line. The <code>"watercolor"</code> fill paints translucent washes that bleed wet-on-wet where regions overlap — mingling into new colours — and feather along the paper tooth set by <code>theme_sketch(paper = )</code>:</p>
 <p align="center">
 </p>
-<p><img src="reference/figures/README-watercolor.png" alt="Overlapping translucent watercolour petals that blend into new colours where they meet, feathered against an aged-paper ground" width="60%"></p>
+<p><img src="https://raw.githubusercontent.com/orijitghosh/ggsketch/main/man/figures/README-watercolor.png" alt="Overlapping translucent watercolour petals that blend into new colours where they meet, feathered against an aged-paper ground" width="60%"></p>
 
 </div>
 <div class="section level2">
@@ -269,7 +269,7 @@
 <tr>
 <td>Motion</td>
 <td>
-<code><a href="reference/animate_sketch.html">animate_sketch()</a></code> (boiling-line shimmer or draw-on reveal → GIF), <code><a href="reference/boil_gganimate.html">boil_gganimate()</a></code> (boiling lines on gganimate data transitions)</td>
+<code><a href="reference/animate_sketch.html">animate_sketch()</a></code> (boiling-line shimmer, draw-on wipe, or stroke-by-stroke <code>type = "draw_strokes"</code> → GIF), <code><a href="reference/boil_gganimate.html">boil_gganimate()</a></code> (boiling lines on gganimate data transitions)</td>
 </tr>
 <tr>
 <td>Interactive</td>
@@ -279,13 +279,13 @@
 <tr>
 <td>Helpers &amp; annotation</td>
 <td>
-<code><a href="reference/annotate_sketch.html">annotate_sketch()</a></code>, <code><a href="reference/geom_sketch_bracket.html">geom_sketch_bracket()</a></code> (significance brackets), <code><a href="reference/annotate_sketch_arrow.html">annotate_sketch_arrow()</a></code> / <code><a href="reference/annotate_sketch_callout.html">annotate_sketch_callout()</a></code> (content-aware pointers), <code><a href="reference/annotate_sketch_note.html">annotate_sketch_note()</a></code> / <code><a href="reference/annotate_sketch_note.html">annotate_sketch_tape()</a></code> (sticky notes and tape), <code><a href="reference/annotate_sketch_highlight.html">annotate_sketch_highlight()</a></code> / <code><a href="reference/annotate_sketch_highlight.html">annotate_sketch_underline()</a></code> (marker emphasis), <code><a href="reference/geom_sketch_text_repel.html">geom_sketch_text_repel()</a></code> (non-overlapping labels), <code><a href="reference/theme_sketch.html">theme_sketch()</a></code>, <code><a href="reference/sketch_style.html">sketch_style()</a></code> (one-call style presets), <code><a href="reference/ggsketch_save.html">ggsketch_save()</a></code>
+<code><a href="reference/sketchify.html">sketchify()</a></code> (convert any existing <code>ggplot</code> in one call), <code><a href="reference/annotate_sketch.html">annotate_sketch()</a></code>, <code><a href="reference/geom_sketch_bracket.html">geom_sketch_bracket()</a></code> (significance brackets), <code><a href="reference/annotate_sketch_arrow.html">annotate_sketch_arrow()</a></code> / <code><a href="reference/annotate_sketch_callout.html">annotate_sketch_callout()</a></code> (content-aware pointers), <code><a href="reference/annotate_sketch_bubble.html">annotate_sketch_bubble()</a></code> (speech/thought/shout bubbles), <code><a href="reference/annotate_sketch_connector.html">annotate_sketch_connector()</a></code> (box-to-box flowchart arrows), <code><a href="reference/annotate_sketch_note.html">annotate_sketch_note()</a></code> / <code><a href="reference/annotate_sketch_note.html">annotate_sketch_tape()</a></code> (sticky notes and tape), <code><a href="reference/annotate_sketch_highlight.html">annotate_sketch_highlight()</a></code> / <code><a href="reference/annotate_sketch_highlight.html">annotate_sketch_underline()</a></code> (marker emphasis), <code><a href="reference/geom_sketch_text_repel.html">geom_sketch_text_repel()</a></code> (non-overlapping labels), <code><a href="reference/theme_sketch.html">theme_sketch()</a></code>, <code><a href="reference/sketch_style.html">sketch_style()</a></code> (one-call style presets), <code><a href="reference/ggsketch_save.html">ggsketch_save()</a></code>
 </td>
 </tr>
 <tr>
 <td>Frame &amp; scales</td>
 <td>
-<code><a href="reference/element_sketch_line.html">element_sketch_line()</a></code>, <code><a href="reference/element_sketch_line.html">element_sketch_rect()</a></code> (via <code>theme_sketch(rough_frame = TRUE)</code>), <code><a href="reference/coord_sketch.html">coord_sketch()</a></code> / <code><a href="reference/coord_sketch_polar.html">coord_sketch_polar()</a></code> / <code><a href="reference/coord_sketch_sf.html">coord_sketch_sf()</a></code>, <code><a href="reference/scale_sketch.html">scale_colour_sketch()</a></code>, <code><a href="reference/scale_sketch.html">scale_fill_sketch()</a></code>, <code><a href="reference/scale_medium_discrete.html">scale_medium_discrete()</a></code> (mappable drawing media), <code><a href="reference/sketch_tremor.html">sketch_tremor()</a></code> (opt-in drift and fatigue in the drawing hand), <code><a href="reference/register_sketch_font.html">register_sketch_font()</a></code> / <code><a href="reference/sketch_font.html">sketch_font()</a></code> (the handwriting face in use)</td>
+<code><a href="reference/element_sketch_line.html">element_sketch_line()</a></code>, <code><a href="reference/element_sketch_line.html">element_sketch_rect()</a></code> (via <code>theme_sketch(rough_frame = TRUE)</code>), <code><a href="reference/coord_sketch.html">coord_sketch()</a></code> / <code><a href="reference/coord_sketch_polar.html">coord_sketch_polar()</a></code> / <code><a href="reference/coord_sketch_sf.html">coord_sketch_sf()</a></code>, <code><a href="reference/scale_sketch.html">scale_colour_sketch()</a></code>, <code><a href="reference/scale_sketch.html">scale_fill_sketch()</a></code>, <code><a href="reference/scale_fill_style_discrete.html">scale_fill_style_discrete()</a></code> (mappable fill patterns), <code><a href="reference/scale_medium_discrete.html">scale_medium_discrete()</a></code> (mappable drawing media), <code><a href="reference/sketch_tremor.html">sketch_tremor()</a></code> (opt-in drift and fatigue in the drawing hand), <code><a href="reference/register_sketch_font.html">register_sketch_font()</a></code> / <code><a href="reference/sketch_font.html">sketch_font()</a></code> (the handwriting face in use)</td>
 </tr>
 </tbody>
 </table>
@@ -396,7 +396,7 @@
 <li><a href="https://CRAN.R-project.org/package=ggsketch" class="external-link"><img src="https://www.r-pkg.org/badges/version/ggsketch" alt="CRAN status"></a></li>
 <li><a href="https://cran.r-project.org/package=ggsketch" class="external-link"><img src="https://cranlogs.r-pkg.org/badges/grand-total/ggsketch" alt="CRAN downloads"></a></li>
 <li><a href="https://github.com/orijitghosh/ggsketch/actions/workflows/check.yaml" class="external-link"><img src="https://github.com/orijitghosh/ggsketch/actions/workflows/check.yaml/badge.svg" alt="R-CMD-check"></a></li>
-<li><a href="https://lifecycle.r-lib.org/articles/stages.html#experimental" class="external-link"><img src="https://img.shields.io/badge/lifecycle-experimental-orange.svg" alt="Lifecycle: experimental"></a></li>
+<li><a href="https://lifecycle.r-lib.org/articles/stages.html#stable" class="external-link"><img src="https://img.shields.io/badge/lifecycle-stable-brightgreen.svg" alt="Lifecycle: stable"></a></li>
 <li><a href="https://opensource.org/licenses/MIT" class="external-link"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a></li>
 <li><a href="https://orijitghosh.github.io/ggsketch/"><img src="https://img.shields.io/badge/docs-pkgdown-blue.svg" alt="pkgdown site"></a></li>
 </ul>

@@ -16,7 +16,8 @@ A character vector of style names.
 ## See also
 
 Other sketch-style:
-[`sketch_style()`](https://orijitghosh.github.io/ggsketch/reference/sketch_style.md)
+[`sketch_style()`](https://orijitghosh.github.io/ggsketch/reference/sketch_style.md),
+[`sketchify()`](https://orijitghosh.github.io/ggsketch/reference/sketchify.md)
 
 ## Examples
 

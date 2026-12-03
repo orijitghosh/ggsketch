@@ -77,7 +77,7 @@ geom_sketch_crossbar(
   bowing = 1,
   n_passes = 2L,
   seed = NULL,
-  fill_style = "solid",
+  fill_style = NULL,
   hachure_angle = 45,
   hachure_gap = NULL,
   fill_weight = 0.5,
@@ -101,7 +101,11 @@ geom_sketch_crossbar(
   `geom_sketch_pointrange()` takes the fill settings of
   [`geom_sketch_point()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point.md)
   (`fill_style`, `hachure_angle`, `hachure_gap`, `fill_weight`,
-  `fill_roughness` and `fill_seed`) for its filled shapes 21-25.
+  `fill_roughness` and `fill_seed`) for its filled shapes 21-25 (with
+  `fill_style` defaulting to `"solid"`, mappable via
+  `aes(fill_style = )` with
+  [`scale_fill_style_discrete()`](https://orijitghosh.github.io/ggsketch/reference/scale_fill_style_discrete.md),
+  and refusing `"watercolor"`).
 
 - roughness, bowing, n_passes, seed:
 
@@ -115,7 +119,15 @@ geom_sketch_crossbar(
 
   For `errorbar`/`crossbar`, the cap/box width in data units.
 
-- fill_style, hachure_angle, hachure_gap, fill_weight:
+- fill_style:
+
+  Fill style for the `crossbar` box: one of
+  [`sketch_fill_styles()`](https://orijitghosh.github.io/ggsketch/reference/sketch_fill_styles.md)
+  (including `"watercolor"`). `NULL` (default) uses `default_aes`
+  (`"solid"`), or map it per bar with `aes(fill_style = )` and
+  [`scale_fill_style_discrete()`](https://orijitghosh.github.io/ggsketch/reference/scale_fill_style_discrete.md).
+
+- hachure_angle, hachure_gap, fill_weight:
 
   Fill parameters for the `crossbar` box (`hachure_gap` in device
   inches; `NULL` = 15% of the box's smaller drawn side, clamped to
@@ -132,9 +144,11 @@ Other sketch-geoms:
 [`GeomSketchArrow`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_arrow.md),
 [`GeomSketchBoxplot`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_boxplot.md),
 [`GeomSketchBracket`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_bracket.md),
+[`GeomSketchBubble`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_bubble.md),
 [`GeomSketchCallout`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_callout.md),
 [`GeomSketchChicklet`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_chicklet.md),
 [`GeomSketchCol`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_col.md),
+[`GeomSketchConnector`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_connector.md),
 [`GeomSketchContourFilled`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_contour_filled.md),
 [`GeomSketchCurve`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_curve.md),
 [`GeomSketchDensity`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_density.md),
@@ -177,7 +191,9 @@ Other sketch-geoms:
 [`StatSketchWaterfall`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_waterfall.md),
 [`annotate_sketch()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch.md),
 [`annotate_sketch_arrow()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_arrow.md),
+[`annotate_sketch_bubble()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_bubble.md),
 [`annotate_sketch_callout()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_callout.md),
+[`annotate_sketch_connector()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_connector.md),
 [`annotate_sketch_highlight()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_highlight.md),
 [`annotate_sketch_note()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_note.md),
 [`geom_sketch_alluvial()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_alluvial.md),

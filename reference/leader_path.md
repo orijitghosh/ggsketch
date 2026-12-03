@@ -39,12 +39,15 @@ radians).
 
 Other sketch-core:
 [`arrowhead()`](https://orijitghosh.github.io/ggsketch/reference/arrowhead.md),
+[`bubble_outline()`](https://orijitghosh.github.io/ggsketch/reference/bubble_outline.md),
+[`connector_path()`](https://orijitghosh.github.io/ggsketch/reference/connector_path.md),
 [`curve_fill()`](https://orijitghosh.github.io/ggsketch/reference/curve_fill.md),
 [`engrave_fill()`](https://orijitghosh.github.io/ggsketch/reference/engrave_fill.md),
 [`engrave_ladder()`](https://orijitghosh.github.io/ggsketch/reference/engrave_ladder.md),
 [`hachure_fill()`](https://orijitghosh.github.io/ggsketch/reference/hachure_fill.md),
 [`hachure_fill_multi()`](https://orijitghosh.github.io/ggsketch/reference/hachure_fill_multi.md),
 [`repel_layout()`](https://orijitghosh.github.io/ggsketch/reference/repel_layout.md),
+[`reveal_strokes()`](https://orijitghosh.github.io/ggsketch/reference/reveal_strokes.md),
 [`rough_arc()`](https://orijitghosh.github.io/ggsketch/reference/rough_arc.md),
 [`rough_bezier()`](https://orijitghosh.github.io/ggsketch/reference/rough_bezier.md),
 [`rough_ellipse()`](https://orijitghosh.github.io/ggsketch/reference/rough_ellipse.md),

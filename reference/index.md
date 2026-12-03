@@ -351,12 +351,13 @@ variable-width stacked bars as a Marimekko.
 ## Motion
 
 Animate a sketch plot - re-seed its wobble each frame for the hand-drawn
-“boiling line” effect, or progressively reveal it with a draw-on wipe.
+“boiling line” effect, progressively reveal it with a draw-on wipe, or
+draw it stroke-by-stroke along arc length (`type = "draw_strokes"`).
 [`boil_gganimate()`](https://orijitghosh.github.io/ggsketch/reference/boil_gganimate.md)
 adds the boil on top of a gganimate data transition.
 
 - [`animate_sketch()`](https://orijitghosh.github.io/ggsketch/reference/animate_sketch.md)
-  : Animate a sketch plot by "boiling" its lines
+  : Animate a sketch plot by boiling, wiping, or drawing strokes
 - [`boil_gganimate()`](https://orijitghosh.github.io/ggsketch/reference/boil_gganimate.md)
   : Boil a gganimate animation (sketch wobble + data transitions)
 
@@ -424,6 +425,17 @@ sticky notes, one-off annotations, theming, and font helpers.
   : Sketchy callouts (boxed labels with a leader arrow)
 - [`annotate_sketch_callout()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_callout.md)
   : Add a one-off sketchy callout annotation
+- [`GeomSketchBubble`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_bubble.md)
+  [`geom_sketch_bubble()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_bubble.md)
+  : Sketchy comic speech, thought, and shout bubbles
+- [`annotate_sketch_bubble()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_bubble.md)
+  : Add a one-off sketchy speech, thought, or shout bubble
+- [`GeomSketchConnector`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_connector.md)
+  [`geom_sketch_connector()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_connector.md)
+  : Sketchy auto-anchored box connectors (Excalidraw-style flowchart
+  edges)
+- [`annotate_sketch_connector()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_connector.md)
+  : Add a one-off sketchy box connector annotation
 - [`annotate_sketch_highlight()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_highlight.md)
   [`annotate_sketch_underline()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_highlight.md)
   : Highlighter swipes and hand-drawn underlines
@@ -485,11 +497,17 @@ grounds rendered as vector textures.
 - [`element_sketch_paper()`](https://orijitghosh.github.io/ggsketch/reference/element_sketch_paper.md)
   : Paper-ground theme element
 
-## Style presets
+## Style presets & conversion
 
-One-call looks — paper, palette and default ink bundled per style
+One-call looks — convert any existing ggplot into a hand-drawn sketch
+with
+[`sketchify()`](https://orijitghosh.github.io/ggsketch/reference/sketchify.md),
+or bundle a paper, palette and default ink with
+[`sketch_style()`](https://orijitghosh.github.io/ggsketch/reference/sketch_style.md)
 (notebook, chalkboard, blueprint, field notes, graphite, whiteboard).
 
+- [`sketchify()`](https://orijitghosh.github.io/ggsketch/reference/sketchify.md)
+  : Convert an existing ggplot2 plot into a hand-drawn sketch
 - [`sketch_style()`](https://orijitghosh.github.io/ggsketch/reference/sketch_style.md)
   : Apply a complete hand-drawn style in one call
 - [`sketch_styles()`](https://orijitghosh.github.io/ggsketch/reference/sketch_styles.md)
@@ -521,6 +539,17 @@ matching paper-and-ink colour palette.
   [`scale_fill_sketch_c()`](https://orijitghosh.github.io/ggsketch/reference/scale_sketch.md)
   : Sketch colour and fill scales
 
+- [`scale_fill_style_discrete()`](https://orijitghosh.github.io/ggsketch/reference/scale_fill_style_discrete.md)
+  [`scale_fill_style_manual()`](https://orijitghosh.github.io/ggsketch/reference/scale_fill_style_discrete.md)
+  [`scale_fill_style_identity()`](https://orijitghosh.github.io/ggsketch/reference/scale_fill_style_discrete.md)
+  [`scale_fill_style_continuous()`](https://orijitghosh.github.io/ggsketch/reference/scale_fill_style_discrete.md)
+  :
+
+  Scales for the `fill_style` aesthetic
+
+- [`sketch_fill_styles()`](https://orijitghosh.github.io/ggsketch/reference/sketch_fill_styles.md)
+  : Available fill styles for sketch geoms
+
 - [`scale_roughness_continuous()`](https://orijitghosh.github.io/ggsketch/reference/scale_roughness_continuous.md)
   [`scale_roughness()`](https://orijitghosh.github.io/ggsketch/reference/scale_roughness_continuous.md)
   :
@@ -545,6 +574,7 @@ The sketchy `draw_key` functions wired into every geom.
   [`draw_key_sketch_point()`](https://orijitghosh.github.io/ggsketch/reference/draw_key_sketch.md)
   [`draw_key_sketch_icon()`](https://orijitghosh.github.io/ggsketch/reference/draw_key_sketch.md)
   [`draw_key_sketch_polygon()`](https://orijitghosh.github.io/ggsketch/reference/draw_key_sketch.md)
+  [`draw_key_sketch_boxplot()`](https://orijitghosh.github.io/ggsketch/reference/draw_key_sketch.md)
   : Sketchy legend keys
 
 ## Building blocks (grid grobs — Layer 2)
@@ -568,6 +598,10 @@ Lower-level grobs that re-roughen in device space inside
   : Create a sketchy arrow grob
 - [`sketch_callout_grob()`](https://orijitghosh.github.io/ggsketch/reference/sketch_callout_grob.md)
   : Create a sketchy callout grob (boxed label + leader arrow)
+- [`sketch_bubble_grob()`](https://orijitghosh.github.io/ggsketch/reference/sketch_bubble_grob.md)
+  : Create a sketchy comic bubble grob (speech, thought, or shout)
+- [`sketch_connector_grob()`](https://orijitghosh.github.io/ggsketch/reference/sketch_connector_grob.md)
+  : Create a sketchy auto-anchored box connector grob
 - [`sketch_note_grob()`](https://orijitghosh.github.io/ggsketch/reference/sketch_note_grob.md)
   : Create a sketchy sticky-note grob
 - [`sketch_tape_grob()`](https://orijitghosh.github.io/ggsketch/reference/sketch_tape_grob.md)
@@ -636,6 +670,15 @@ The number-to-number routines that produce the hand-drawn coordinates.
 
 - [`leader_path()`](https://orijitghosh.github.io/ggsketch/reference/leader_path.md)
   : Route a leader line from a box edge to a target
+
+- [`bubble_outline()`](https://orijitghosh.github.io/ggsketch/reference/bubble_outline.md)
+  : Build a comic speech, thought, or shout bubble outline
+
+- [`connector_path()`](https://orijitghosh.github.io/ggsketch/reference/connector_path.md)
+  : Route a diagram connector between two box borders
+
+- [`reveal_strokes()`](https://orijitghosh.github.io/ggsketch/reference/reveal_strokes.md)
+  : Progressively reveal a list of sketch strokes by arc length
 
 - [`repel_layout()`](https://orijitghosh.github.io/ggsketch/reference/repel_layout.md)
   : Repel overlapping label boxes away from each other and their anchors

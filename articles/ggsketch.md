@@ -80,8 +80,11 @@ Filled geoms
 [`geom_sketch_polygon()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_polygon.md),
 …) take a `fill_style`:
 
-`fill_style` is a layer parameter, so to show several you draw one layer
-(or panel) per style. Here is `cross_hatch`:
+`fill_style` can be set as a constant or mapped as an aesthetic with
+`aes(fill_style = )` and
+[`scale_fill_style_discrete()`](https://orijitghosh.github.io/ggsketch/reference/scale_fill_style_discrete.md)
+(ideal for colourblind-safe or black-and-white figures). Here is
+`cross_hatch`:
 
 ``` r
 
@@ -125,6 +128,97 @@ ggplot(mtcars, aes(wt, mpg)) +
 ```
 
 ![](ggsketch_files/figure-html/annotate-1.png)
+
+## Convert an existing ggplot with `sketchify()`
+
+Already have a finished ggplot2 figure?
+[`sketchify()`](https://orijitghosh.github.io/ggsketch/reference/sketchify.md)
+clones its layers without mutating the original plot and converts
+standard geoms, theme, and coordinates in one call:
+
+``` r
+
+p_plain <- ggplot(mtcars, aes(wt, mpg, colour = factor(cyl))) +
+  geom_point(size = 2.5) +
+  geom_smooth(method = "lm", formula = y ~ x, se = TRUE) +
+  labs(title = "Converted with sketchify()", colour = "Cyl")
+
+sketchify(p_plain, seed = 42L)
+```
+
+![](ggsketch_files/figure-html/sketchify-demo-1.png)
+
+Layers the sketch geoms can’t draw stay as they are: horizontal bars,
+boxplots and error bars (`orientation = "y"`),
+[`geom_map()`](https://ggplot2.tidyverse.org/reference/geom_map.html)
+and third-party geoms. Pass `warn_unsupported = TRUE` to list them.
+Theme tweaks carry over, so
+`theme_minimal() + theme(legend.position = "none")` still hides the
+legend.
+
+## Mappable `aes(fill_style = )`
+
+`fill_style` can also be mapped to a discrete variable with
+[`scale_fill_style_discrete()`](https://orijitghosh.github.io/ggsketch/reference/scale_fill_style_discrete.md)
+— useful for monochrome print or colourblind-safe figures where texture
+carries the grouping:
+
+``` r
+
+cats <- data.frame(group = c("Alpha", "Bravo", "Charlie", "Delta"),
+                   score = c(34, 51, 28, 45))
+ggplot(cats, aes(group, score, fill_style = group)) +
+  geom_sketch_col(fill = "#3a3a3a", colour = "#111111", seed = 7L) +
+  scale_fill_style_discrete(name = "Pattern") +
+  theme_sketch()
+```
+
+![](ggsketch_files/figure-html/fill-style-mapped-1.png)
+
+## Comic bubbles and box connectors
+
+Add hand-drawn speech, thought, or shout bubbles with
+[`annotate_sketch_bubble()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_bubble.md)
+and connect labelled nodes cleanly with
+[`geom_sketch_connector()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_connector.md):
+
+``` r
+
+ggplot() +
+  geom_sketch_connector(
+    data = data.frame(x = 1.8, y = 2, xend = 4.2, yend = 2, label = "feeds into"),
+    aes(x = x, y = y, xend = xend, yend = yend, label = label),
+    from_label = "Raw Data", to_label = "Model Idea?",
+    route = "curved", arrow_head = "triangle_open", seed = 10L
+  ) +
+  annotate_sketch_bubble(
+    x = 1.8, y = 2, label = "Raw Data", kind = "speech",
+    xend = 1.2, yend = 1.2, fill = "#fdf7e3", seed = 1L
+  ) +
+  annotate_sketch_bubble(
+    x = 4.2, y = 2, label = "Model Idea?", kind = "thought",
+    xend = 4.8, yend = 1.2, fill = "#eef5fb", seed = 2L
+  ) +
+  coord_cartesian(xlim = c(0.5, 5.5), ylim = c(0.9, 2.8)) +
+  theme_sketch(paper = "dotted")
+```
+
+![](ggsketch_files/figure-html/diagram-demo-1.png)
+
+## Stroke-by-stroke animation
+
+To animate a figure drawing itself stroke by stroke (outlines first,
+fills second, keeping paper grounds intact), call
+`animate_sketch(p, type = "draw_strokes")` (requires `magick` and
+`gifski`), or slice raw Layer-1 stroke lists directly with
+[`reveal_strokes()`](https://orijitghosh.github.io/ggsketch/reference/reveal_strokes.md):
+
+``` r
+
+strokes <- roughen_polyline(c(0, 1, 2), c(0, 1, 0), seed = 1L)
+length(reveal_strokes(strokes, 0.5))
+#> [1] 2
+```
 
 ## Beyond the basics
 

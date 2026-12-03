@@ -58,7 +58,8 @@ A list of plot components (theme + optional scales) to add with `+`.
 ## See also
 
 Other sketch-style:
-[`sketch_styles()`](https://orijitghosh.github.io/ggsketch/reference/sketch_styles.md)
+[`sketch_styles()`](https://orijitghosh.github.io/ggsketch/reference/sketch_styles.md),
+[`sketchify()`](https://orijitghosh.github.io/ggsketch/reference/sketchify.md)
 
 ## Examples
 

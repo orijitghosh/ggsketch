@@ -17,7 +17,7 @@ a closing &quot;Net&quot; row) instead of a delta."><meta property="og:image" co
 
     <a class="navbar-brand me-2" href="../index.html">ggsketch</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -86,7 +86,7 @@ a closing "Net" row) instead of a delta.</p>
 <span>  connectors <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  connector_colour <span class="op">=</span> <span class="st">"grey40"</span>,</span>
 <span>  colour <span class="op">=</span> <span class="st">"grey25"</span>,</span>
-<span>  fill_style <span class="op">=</span> <span class="st">"hachure"</span>,</span>
+<span>  fill_style <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  roughness <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  bowing <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  n_passes <span class="op">=</span> <span class="fl">2L</span>,</span>
@@ -147,8 +147,9 @@ any to <code>NULL</code> to map <code>fill</code> yourself.</p></dd>
 
 
 <dt id="arg-fill-style">fill_style<a class="anchor" aria-label="anchor" href="#arg-fill-style"></a></dt>
-<dd><p>Bar fill style; see <code><a href="geom_sketch_rect.html">geom_sketch_rect()</a></code>. Default
-<code>"hachure"</code>.</p></dd>
+<dd><p>Bar fill style: one of <code><a href="sketch_fill_styles.html">sketch_fill_styles()</a></code> (including
+<code>"watercolor"</code>). <code>NULL</code> (default) uses <code>default_aes</code> (<code>"hachure"</code>), or map
+it per bar with <code>aes(fill_style = )</code> and <code><a href="scale_fill_style_discrete.html">scale_fill_style_discrete()</a></code>.</p></dd>
 
 
 <dt id="arg-roughness-bowing-n-passes-seed">roughness, bowing, n_passes, seed<a class="anchor" aria-label="anchor" href="#arg-roughness-bowing-n-passes-seed"></a></dt>
@@ -184,9 +185,11 @@ exposes the direction as <code>after_stat(change)</code>).</p>
 <code><a href="geom_sketch_arrow.html">GeomSketchArrow</a></code>,
 <code><a href="geom_sketch_boxplot.html">GeomSketchBoxplot</a></code>,
 <code><a href="geom_sketch_bracket.html">GeomSketchBracket</a></code>,
+<code><a href="geom_sketch_bubble.html">GeomSketchBubble</a></code>,
 <code><a href="geom_sketch_callout.html">GeomSketchCallout</a></code>,
 <code><a href="geom_sketch_chicklet.html">GeomSketchChicklet</a></code>,
 <code><a href="geom_sketch_col.html">GeomSketchCol</a></code>,
+<code><a href="geom_sketch_connector.html">GeomSketchConnector</a></code>,
 <code><a href="geom_sketch_contour_filled.html">GeomSketchContourFilled</a></code>,
 <code><a href="geom_sketch_curve.html">GeomSketchCurve</a></code>,
 <code><a href="geom_sketch_density.html">GeomSketchDensity</a></code>,
@@ -229,7 +232,9 @@ exposes the direction as <code>after_stat(change)</code>).</p>
 <code><a href="geom_sketch_waffle.html">StatSketchWaffle</a></code>,
 <code><a href="annotate_sketch.html">annotate_sketch()</a></code>,
 <code><a href="annotate_sketch_arrow.html">annotate_sketch_arrow()</a></code>,
+<code><a href="annotate_sketch_bubble.html">annotate_sketch_bubble()</a></code>,
 <code><a href="annotate_sketch_callout.html">annotate_sketch_callout()</a></code>,
+<code><a href="annotate_sketch_connector.html">annotate_sketch_connector()</a></code>,
 <code><a href="annotate_sketch_highlight.html">annotate_sketch_highlight()</a></code>,
 <code><a href="annotate_sketch_note.html">annotate_sketch_note()</a></code>,
 <code><a href="geom_sketch_alluvial.html">geom_sketch_alluvial()</a></code>,

@@ -4,7 +4,8 @@
 > aesthetic in **pure R**, with no JavaScript and no browser.
 
 ![Sketchy hachure-filled violin plots of highway mpg by vehicle class,
-with a handwriting-font title](reference/figures/README-hero.png)
+with a handwriting-font
+title](https://raw.githubusercontent.com/orijitghosh/ggsketch/main/man/figures/README-hero.png)
 
 `ggsketch` gives you ggplot2 geoms
 ([`geom_sketch_col()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_col.md),
@@ -84,8 +85,9 @@ accepts a stat - roughened columns coloured by a Brewer palette, and an
 Old Faithful histogram:
 
 ![Hand-drawn bar chart with bars coloured by a discrete fill
-scale](reference/figures/README-mapped-fill.png)![Sketchy histogram of
-Old Faithful eruption times](reference/figures/README-histogram.png)
+scale](https://raw.githubusercontent.com/orijitghosh/ggsketch/main/man/figures/README-mapped-fill.png)![Sketchy
+histogram of Old Faithful eruption
+times](https://raw.githubusercontent.com/orijitghosh/ggsketch/main/man/figures/README-histogram.png)
 
 Points, a marginal rug, and a hand-drawn linear fit compose like any
 other layers;
@@ -93,24 +95,26 @@ other layers;
 adds significance brackets for pairwise comparisons:
 
 ![Sketchy scatter of weight vs mpg with a marginal rug and a roughened
-linear fit](reference/figures/README-rug.png)![Sketchy boxplots by
-drivetrain annotated with hand-drawn significance
-brackets](reference/figures/README-brackets.png)
+linear
+fit](https://raw.githubusercontent.com/orijitghosh/ggsketch/main/man/figures/README-rug.png)![Sketchy
+boxplots by drivetrain annotated with hand-drawn significance
+brackets](https://raw.githubusercontent.com/orijitghosh/ggsketch/main/man/figures/README-brackets.png)
 
 Every fill style works on every filled geom - here
 `fill_style = "hachure"` boxplots across vehicle classes:
 
 ![Hachure-filled sketch boxplots of highway mpg by vehicle
-class](reference/figures/README-boxplot.png)
+class](https://raw.githubusercontent.com/orijitghosh/ggsketch/main/man/figures/README-boxplot.png)
 
 The 2.0 line adds whole chart families that compose with `+` — here a
 hierarchy as a hand-drawn sunburst, and weighted flows as a chord
 diagram:
 
 ![Hand-drawn sunburst chart of headcount nested by region, department
-and team](reference/figures/README-sunburst.png)![Hand-drawn chord
-diagram of trade flows between
-continents](reference/figures/README-chord.png)
+and
+team](https://raw.githubusercontent.com/orijitghosh/ggsketch/main/man/figures/README-sunburst.png)![Hand-drawn
+chord diagram of trade flows between
+continents](https://raw.githubusercontent.com/orijitghosh/ggsketch/main/man/figures/README-chord.png)
 
 It also simulates the *medium*, not just the line. The `"watercolor"`
 fill paints translucent washes that bleed wet-on-wet where regions
@@ -119,7 +123,7 @@ set by `theme_sketch(paper = )`:
 
 ![Overlapping translucent watercolour petals that blend into new colours
 where they meet, feathered against an aged-paper
-ground](reference/figures/README-watercolor.png)
+ground](https://raw.githubusercontent.com/orijitghosh/ggsketch/main/man/figures/README-watercolor.png)
 
 ## The geoms
 
@@ -135,10 +139,10 @@ ground](reference/figures/README-watercolor.png)
 | Engraving & tone | [`geom_sketch_engrave()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_engrave.md) (shade an `x`/`y`/`z` surface by hatch-line density), [`geom_sketch_shade()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_engrave.md) (`aes(tone = …)` value → density), [`scale_engrave()`](https://orijitghosh.github.io/ggsketch/reference/scale_tone_continuous.md) |
 | Charts & diagrams | [`geom_sketch_pie()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_pie.md), [`geom_sketch_waffle()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_waffle.md), [`geom_sketch_treemap()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_treemap.md), [`geom_sketch_sunburst()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_sunburst.md), [`geom_sketch_radar()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_radar.md), [`geom_sketch_chord()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_chord.md), [`geom_sketch_arc_diagram()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_arc_diagram.md), [`geom_sketch_alluvial()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_alluvial.md), [`geom_sketch_parallel()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_parallel.md), [`geom_sketch_mosaic()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_mosaic.md), [`geom_sketch_marimekko()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_marimekko.md), [`geom_sketch_rose()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_rose.md), [`geom_sketch_calendar()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_calendar.md), [`geom_sketch_gantt()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_gantt.md), [`geom_sketch_dendrogram()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_dendrogram.md) |
 | Networks & maps | [`geom_sketch_edge()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_edge.md) / [`sketch_graph()`](https://orijitghosh.github.io/ggsketch/reference/sketch_graph.md) (force-directed layout, no graph dep), [`geom_sketch_sf()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_sf.md) (hand-drawn simple-features maps) |
-| Motion | [`animate_sketch()`](https://orijitghosh.github.io/ggsketch/reference/animate_sketch.md) (boiling-line shimmer or draw-on reveal → GIF), [`boil_gganimate()`](https://orijitghosh.github.io/ggsketch/reference/boil_gganimate.md) (boiling lines on gganimate data transitions) |
+| Motion | [`animate_sketch()`](https://orijitghosh.github.io/ggsketch/reference/animate_sketch.md) (boiling-line shimmer, draw-on wipe, or stroke-by-stroke `type = "draw_strokes"` → GIF), [`boil_gganimate()`](https://orijitghosh.github.io/ggsketch/reference/boil_gganimate.md) (boiling lines on gganimate data transitions) |
 | Interactive | [`geom_sketch_point_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md), [`geom_sketch_circle_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md), [`geom_sketch_col_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md) / [`geom_sketch_bar_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md) / [`geom_sketch_chicklet_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md) / [`geom_sketch_histogram_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md), [`geom_sketch_rect_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md) / [`geom_sketch_tile_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md), [`geom_sketch_polygon_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md) / [`geom_sketch_area_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md) / [`geom_sketch_density_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md) / [`geom_sketch_ribbon_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md), [`geom_sketch_line_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md) / [`geom_sketch_path_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md) / [`geom_sketch_step_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md) / [`geom_sketch_segment_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md) / [`geom_sketch_smooth_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md), [`geom_sketch_boxplot_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md) / [`geom_sketch_violin_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md), [`geom_sketch_pie_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md) / [`geom_sketch_donut_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md), [`geom_sketch_text_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md) / [`geom_sketch_label_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md), [`geom_sketch_icon_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md) / [`geom_sketch_waffle_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md), [`geom_sketch_sf_interactive()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point_interactive.md) (tooltips and hover highlighting in [`ggiraph::girafe()`](https://davidgohel.github.io/ggiraph/reference/girafe.html)) |
-| Helpers & annotation | [`annotate_sketch()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch.md), [`geom_sketch_bracket()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_bracket.md) (significance brackets), [`annotate_sketch_arrow()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_arrow.md) / [`annotate_sketch_callout()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_callout.md) (content-aware pointers), [`annotate_sketch_note()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_note.md) / [`annotate_sketch_tape()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_note.md) (sticky notes and tape), [`annotate_sketch_highlight()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_highlight.md) / [`annotate_sketch_underline()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_highlight.md) (marker emphasis), [`geom_sketch_text_repel()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_text_repel.md) (non-overlapping labels), [`theme_sketch()`](https://orijitghosh.github.io/ggsketch/reference/theme_sketch.md), [`sketch_style()`](https://orijitghosh.github.io/ggsketch/reference/sketch_style.md) (one-call style presets), [`ggsketch_save()`](https://orijitghosh.github.io/ggsketch/reference/ggsketch_save.md) |
-| Frame & scales | [`element_sketch_line()`](https://orijitghosh.github.io/ggsketch/reference/element_sketch_line.md), [`element_sketch_rect()`](https://orijitghosh.github.io/ggsketch/reference/element_sketch_line.md) (via `theme_sketch(rough_frame = TRUE)`), [`coord_sketch()`](https://orijitghosh.github.io/ggsketch/reference/coord_sketch.md) / [`coord_sketch_polar()`](https://orijitghosh.github.io/ggsketch/reference/coord_sketch_polar.md) / [`coord_sketch_sf()`](https://orijitghosh.github.io/ggsketch/reference/coord_sketch_sf.md), [`scale_colour_sketch()`](https://orijitghosh.github.io/ggsketch/reference/scale_sketch.md), [`scale_fill_sketch()`](https://orijitghosh.github.io/ggsketch/reference/scale_sketch.md), [`scale_medium_discrete()`](https://orijitghosh.github.io/ggsketch/reference/scale_medium_discrete.md) (mappable drawing media), [`sketch_tremor()`](https://orijitghosh.github.io/ggsketch/reference/sketch_tremor.md) (opt-in drift and fatigue in the drawing hand), [`register_sketch_font()`](https://orijitghosh.github.io/ggsketch/reference/register_sketch_font.md) / [`sketch_font()`](https://orijitghosh.github.io/ggsketch/reference/sketch_font.md) (the handwriting face in use) |
+| Helpers & annotation | [`sketchify()`](https://orijitghosh.github.io/ggsketch/reference/sketchify.md) (convert any existing `ggplot` in one call), [`annotate_sketch()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch.md), [`geom_sketch_bracket()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_bracket.md) (significance brackets), [`annotate_sketch_arrow()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_arrow.md) / [`annotate_sketch_callout()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_callout.md) (content-aware pointers), [`annotate_sketch_bubble()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_bubble.md) (speech/thought/shout bubbles), [`annotate_sketch_connector()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_connector.md) (box-to-box flowchart arrows), [`annotate_sketch_note()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_note.md) / [`annotate_sketch_tape()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_note.md) (sticky notes and tape), [`annotate_sketch_highlight()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_highlight.md) / [`annotate_sketch_underline()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_highlight.md) (marker emphasis), [`geom_sketch_text_repel()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_text_repel.md) (non-overlapping labels), [`theme_sketch()`](https://orijitghosh.github.io/ggsketch/reference/theme_sketch.md), [`sketch_style()`](https://orijitghosh.github.io/ggsketch/reference/sketch_style.md) (one-call style presets), [`ggsketch_save()`](https://orijitghosh.github.io/ggsketch/reference/ggsketch_save.md) |
+| Frame & scales | [`element_sketch_line()`](https://orijitghosh.github.io/ggsketch/reference/element_sketch_line.md), [`element_sketch_rect()`](https://orijitghosh.github.io/ggsketch/reference/element_sketch_line.md) (via `theme_sketch(rough_frame = TRUE)`), [`coord_sketch()`](https://orijitghosh.github.io/ggsketch/reference/coord_sketch.md) / [`coord_sketch_polar()`](https://orijitghosh.github.io/ggsketch/reference/coord_sketch_polar.md) / [`coord_sketch_sf()`](https://orijitghosh.github.io/ggsketch/reference/coord_sketch_sf.md), [`scale_colour_sketch()`](https://orijitghosh.github.io/ggsketch/reference/scale_sketch.md), [`scale_fill_sketch()`](https://orijitghosh.github.io/ggsketch/reference/scale_sketch.md), [`scale_fill_style_discrete()`](https://orijitghosh.github.io/ggsketch/reference/scale_fill_style_discrete.md) (mappable fill patterns), [`scale_medium_discrete()`](https://orijitghosh.github.io/ggsketch/reference/scale_medium_discrete.md) (mappable drawing media), [`sketch_tremor()`](https://orijitghosh.github.io/ggsketch/reference/sketch_tremor.md) (opt-in drift and fatigue in the drawing hand), [`register_sketch_font()`](https://orijitghosh.github.io/ggsketch/reference/register_sketch_font.md) / [`sketch_font()`](https://orijitghosh.github.io/ggsketch/reference/sketch_font.md) (the handwriting face in use) |
 
 ### Shared sketch parameters
 

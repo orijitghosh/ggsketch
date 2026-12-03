@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggsketch</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -755,7 +755,7 @@
       </dl></div><div class="section level2">
       <h2 id="motion">Motion<a class="anchor" aria-label="anchor" href="#motion"></a></h2>
 
-      <div class="section-desc"><p>Animate a sketch plot - re-seed its wobble each frame for the hand-drawn “boiling line” effect, or progressively reveal it with a draw-on wipe. <code><a href="../reference/boil_gganimate.html">boil_gganimate()</a></code> adds the boil on top of a gganimate data transition.</p></div>
+      <div class="section-desc"><p>Animate a sketch plot - re-seed its wobble each frame for the hand-drawn “boiling line” effect, progressively reveal it with a draw-on wipe, or draw it stroke-by-stroke along arc length (<code>type = "draw_strokes"</code>). <code><a href="../reference/boil_gganimate.html">boil_gganimate()</a></code> adds the boil on top of a gganimate data transition.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -767,7 +767,7 @@
           <code><a href="animate_sketch.html">animate_sketch()</a></code>
 
         </dt>
-        <dd>Animate a sketch plot by "boiling" its lines</dd>
+        <dd>Animate a sketch plot by boiling, wiping, or drawing strokes</dd>
 
         <dt>
 
@@ -856,6 +856,34 @@
 
         </dt>
         <dd>Add a one-off sketchy callout annotation</dd>
+
+        <dt>
+
+          <code><a href="geom_sketch_bubble.html">GeomSketchBubble</a></code> <code><a href="geom_sketch_bubble.html">geom_sketch_bubble()</a></code>
+
+        </dt>
+        <dd>Sketchy comic speech, thought, and shout bubbles</dd>
+
+        <dt>
+
+          <code><a href="annotate_sketch_bubble.html">annotate_sketch_bubble()</a></code>
+
+        </dt>
+        <dd>Add a one-off sketchy speech, thought, or shout bubble</dd>
+
+        <dt>
+
+          <code><a href="geom_sketch_connector.html">GeomSketchConnector</a></code> <code><a href="geom_sketch_connector.html">geom_sketch_connector()</a></code>
+
+        </dt>
+        <dd>Sketchy auto-anchored box connectors (Excalidraw-style flowchart edges)</dd>
+
+        <dt>
+
+          <code><a href="annotate_sketch_connector.html">annotate_sketch_connector()</a></code>
+
+        </dt>
+        <dd>Add a one-off sketchy box connector annotation</dd>
 
         <dt>
 
@@ -987,9 +1015,9 @@
         </dt>
         <dd>Paper-ground theme element</dd>
       </dl></div><div class="section level2">
-      <h2 id="style-presets">Style presets<a class="anchor" aria-label="anchor" href="#style-presets"></a></h2>
+      <h2 id="style-presets-conversion">Style presets &amp; conversion<a class="anchor" aria-label="anchor" href="#style-presets-conversion"></a></h2>
 
-      <div class="section-desc"><p>One-call looks — paper, palette and default ink bundled per style (notebook, chalkboard, blueprint, field notes, graphite, whiteboard).</p></div>
+      <div class="section-desc"><p>One-call looks — convert any existing ggplot into a hand-drawn sketch with <code><a href="../reference/sketchify.html">sketchify()</a></code>, or bundle a paper, palette and default ink with <code><a href="../reference/sketch_style.html">sketch_style()</a></code> (notebook, chalkboard, blueprint, field notes, graphite, whiteboard).</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -997,6 +1025,13 @@
 
 
       <dl><dt>
+
+          <code><a href="sketchify.html">sketchify()</a></code>
+
+        </dt>
+        <dd>Convert an existing ggplot2 plot into a hand-drawn sketch</dd>
+
+        <dt>
 
           <code><a href="sketch_style.html">sketch_style()</a></code>
 
@@ -1056,6 +1091,20 @@
 
         <dt>
 
+          <code><a href="scale_fill_style_discrete.html">scale_fill_style_discrete()</a></code> <code><a href="scale_fill_style_discrete.html">scale_fill_style_manual()</a></code> <code><a href="scale_fill_style_discrete.html">scale_fill_style_identity()</a></code> <code><a href="scale_fill_style_discrete.html">scale_fill_style_continuous()</a></code>
+
+        </dt>
+        <dd>Scales for the <code>fill_style</code> aesthetic</dd>
+
+        <dt>
+
+          <code><a href="sketch_fill_styles.html">sketch_fill_styles()</a></code>
+
+        </dt>
+        <dd>Available fill styles for sketch geoms</dd>
+
+        <dt>
+
           <code><a href="scale_roughness_continuous.html">scale_roughness_continuous()</a></code> <code><a href="scale_roughness_continuous.html">scale_roughness()</a></code>
 
         </dt>
@@ -1086,7 +1135,7 @@
 
       <dl><dt>
 
-          <code><a href="draw_key_sketch.html">draw_key_sketch_path()</a></code> <code><a href="draw_key_sketch.html">draw_key_sketch_medium()</a></code> <code><a href="draw_key_sketch.html">draw_key_sketch_point()</a></code> <code><a href="draw_key_sketch.html">draw_key_sketch_icon()</a></code> <code><a href="draw_key_sketch.html">draw_key_sketch_polygon()</a></code>
+          <code><a href="draw_key_sketch.html">draw_key_sketch_path()</a></code> <code><a href="draw_key_sketch.html">draw_key_sketch_medium()</a></code> <code><a href="draw_key_sketch.html">draw_key_sketch_point()</a></code> <code><a href="draw_key_sketch.html">draw_key_sketch_icon()</a></code> <code><a href="draw_key_sketch.html">draw_key_sketch_polygon()</a></code> <code><a href="draw_key_sketch.html">draw_key_sketch_boxplot()</a></code>
 
         </dt>
         <dd>Sketchy legend keys</dd>
@@ -1155,6 +1204,20 @@
 
         </dt>
         <dd>Create a sketchy callout grob (boxed label + leader arrow)</dd>
+
+        <dt>
+
+          <code><a href="sketch_bubble_grob.html">sketch_bubble_grob()</a></code>
+
+        </dt>
+        <dd>Create a sketchy comic bubble grob (speech, thought, or shout)</dd>
+
+        <dt>
+
+          <code><a href="sketch_connector_grob.html">sketch_connector_grob()</a></code>
+
+        </dt>
+        <dd>Create a sketchy auto-anchored box connector grob</dd>
 
         <dt>
 
@@ -1318,6 +1381,27 @@
 
         </dt>
         <dd>Route a leader line from a box edge to a target</dd>
+
+        <dt>
+
+          <code><a href="bubble_outline.html">bubble_outline()</a></code>
+
+        </dt>
+        <dd>Build a comic speech, thought, or shout bubble outline</dd>
+
+        <dt>
+
+          <code><a href="connector_path.html">connector_path()</a></code>
+
+        </dt>
+        <dd>Route a diagram connector between two box borders</dd>
+
+        <dt>
+
+          <code><a href="reveal_strokes.html">reveal_strokes()</a></code>
+
+        </dt>
+        <dd>Progressively reveal a list of sketch strokes by arc length</dd>
 
         <dt>
 

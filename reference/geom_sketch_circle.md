@@ -25,7 +25,7 @@ geom_sketch_circle(
   bowing = 1,
   n_passes = 2L,
   seed = NULL,
-  fill_style = "hachure",
+  fill_style = NULL,
   hachure_angle = 45,
   hachure_gap = NULL,
   fill_weight = 0.5,
@@ -44,7 +44,7 @@ geom_sketch_ellipse(
   bowing = 1,
   n_passes = 2L,
   seed = NULL,
-  fill_style = "hachure",
+  fill_style = NULL,
   hachure_angle = 45,
   hachure_gap = NULL,
   fill_weight = 0.5,
@@ -103,9 +103,13 @@ geom_sketch_ellipse(
 
 - fill_style:
 
-  Fill style when `fill` is mapped: `"hachure"`, `"cross_hatch"`,
-  `"zigzag"`, `"scribble"`, `"dots"`, `"dashed"`, `"stipple"`,
-  `"pencil_shade"`. Default `"hachure"`.
+  Fill pattern when `fill` is supplied: one of `"hachure"`,
+  `"cross_hatch"`, `"zigzag"`, `"zigzag_line"`, `"scribble"`, `"dots"`,
+  `"dashed"`, `"stipple"`, `"pencil_shade"`, `"solid"`, or
+  `"watercolor"`. A mappable aesthetic: `NULL` (default) uses the geom
+  default (`"hachure"`), or map it per shape with `aes(fill_style = )`
+  (see
+  [`scale_fill_style_discrete()`](https://orijitghosh.github.io/ggsketch/reference/scale_fill_style_discrete.md)).
 
 - hachure_angle:
 
@@ -148,9 +152,11 @@ Other sketch-geoms:
 [`GeomSketchArrow`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_arrow.md),
 [`GeomSketchBoxplot`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_boxplot.md),
 [`GeomSketchBracket`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_bracket.md),
+[`GeomSketchBubble`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_bubble.md),
 [`GeomSketchCallout`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_callout.md),
 [`GeomSketchChicklet`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_chicklet.md),
 [`GeomSketchCol`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_col.md),
+[`GeomSketchConnector`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_connector.md),
 [`GeomSketchContourFilled`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_contour_filled.md),
 [`GeomSketchCurve`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_curve.md),
 [`GeomSketchDensity`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_density.md),
@@ -193,7 +199,9 @@ Other sketch-geoms:
 [`StatSketchWaterfall`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_waterfall.md),
 [`annotate_sketch()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch.md),
 [`annotate_sketch_arrow()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_arrow.md),
+[`annotate_sketch_bubble()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_bubble.md),
 [`annotate_sketch_callout()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_callout.md),
+[`annotate_sketch_connector()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_connector.md),
 [`annotate_sketch_highlight()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_highlight.md),
 [`annotate_sketch_note()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_note.md),
 [`geom_sketch_alluvial()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_alluvial.md),

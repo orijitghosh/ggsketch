@@ -11,7 +11,7 @@ Provides 'ggplot2' geoms that render with a hand-drawn, sketchy aesthetic: rough
 
     <a class="navbar-brand me-2" href="../index.html">ggsketch</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -95,6 +95,12 @@ on a plain ground). Set to a number to override.</p></dd>
 <dd><p>Logical; when <code>TRUE</code> (the default),
 overlapping watercolour washes mingle pigment along their shared
 boundaries. Set to <code>FALSE</code> to disable wet-on-wet bleed.</p></dd>
+
+<dt><code>ggsketch.max_bleed_pairs</code></dt>
+<dd><p>Maximum number of overlapping watercolour
+polygon pairs per grob for which wet-on-wet bleed is computed (evenly
+sampled across the panel when exceeded). Default <code>200L</code>; <code>Inf</code> disables
+the cap.</p></dd>
 
 
 </dl></div>

@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggsketch</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -93,8 +93,11 @@
 <code><a href="../reference/geom_sketch_rect.html">geom_sketch_rect()</a></code>, <code><a href="../reference/geom_sketch_rect.html">geom_sketch_tile()</a></code>,
 <code><a href="../reference/geom_sketch_polygon.html">geom_sketch_polygon()</a></code>, <code><a href="../reference/geom_sketch_ribbon.html">geom_sketch_ribbon()</a></code>,
 <code><a href="../reference/geom_sketch_ribbon.html">geom_sketch_area()</a></code>, <code><a href="../reference/geom_sketch_density.html">geom_sketch_density()</a></code>, and
-the boxplot box) takes a <code>fill_style</code>. Under the hood, all of
-them are produced by a single Active-Edge-Table scan-line filler
+the boxplot box) takes a <code>fill_style</code> — either as a constant
+parameter or mapped as a discrete aesthetic via
+<code>aes(fill_style = )</code> and
+<code><a href="../reference/scale_fill_style_discrete.html">scale_fill_style_discrete()</a></code>. Under the hood, all of them
+are produced by a single Active-Edge-Table scan-line filler
 (<code><a href="../reference/hachure_fill.html">hachure_fill()</a></code> and friends) that works on arbitrary —
 including concave — polygons.</p>
 <div class="section level2">
@@ -189,6 +192,30 @@ including concave — polygons.</p>
 </table>
 </div>
 <div class="section level2">
+<h2 id="mapping-fill_style-as-an-aesthetic">Mapping <code>fill_style</code> as an aesthetic<a class="anchor" aria-label="anchor" href="#mapping-fill_style-as-an-aesthetic"></a>
+</h2>
+<p>Instead of building one layer per pattern, map any discrete variable
+directly to <code>aes(fill_style = )</code>.
+<code><a href="../reference/scale_fill_style_discrete.html">scale_fill_style_discrete()</a></code> assigns visually distinct
+hatched styles automatically and draws each pattern inside its legend
+key:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">df_map</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  group <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Alpha"</span>, <span class="st">"Bravo"</span>, <span class="st">"Charlie"</span>, <span class="st">"Delta"</span>, <span class="st">"Echo"</span><span class="op">)</span>,</span>
+<span>                 levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Alpha"</span>, <span class="st">"Bravo"</span>, <span class="st">"Charlie"</span>, <span class="st">"Delta"</span>, <span class="st">"Echo"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  value <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">35</span>, <span class="fl">51</span>, <span class="fl">28</span>, <span class="fl">45</span>, <span class="fl">39</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">df_map</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">group</span>, <span class="va">value</span>, fill_style <span class="op">=</span> <span class="va">group</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/geom_sketch_col.html">geom_sketch_col</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="st">"#3a3a3a"</span>, colour <span class="op">=</span> <span class="st">"#111111"</span>, seed <span class="op">=</span> <span class="fl">7L</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/scale_fill_style_discrete.html">scale_fill_style_discrete</a></span><span class="op">(</span>name <span class="op">=</span> <span class="st">"Pattern"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/theme_sketch.html">theme_sketch</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p><img src="fill-styles_files/figure-html/mapped-fill-style-1.png" class="r-plt" alt="" width="100%" style="display: block; margin: auto;"></p>
+<p>Use <code><a href="../reference/scale_fill_style_discrete.html">scale_fill_style_manual()</a></code> to pair specific levels
+with specific styles (including <code>"watercolor"</code>), or
+<code><a href="../reference/scale_fill_style_discrete.html">scale_fill_style_identity()</a></code> when the data column already
+holds style names from <code><a href="../reference/sketch_fill_styles.html">sketch_fill_styles()</a></code>.</p>
+</div>
+<div class="section level2">
 <h2 id="watercolour-washes">Watercolour washes<a class="anchor" aria-label="anchor" href="#watercolour-washes"></a>
 </h2>
 <p><code>fill_style = "watercolor"</code> is a different beast: instead
@@ -199,7 +226,7 @@ wash rather than a drawn hatch. It honours holes (so it works on
 <code><a href="../reference/geom_sketch_sf.html">geom_sketch_sf()</a></code> polygons, icons, and pie / donut slices),
 scales with the layer’s <code>alpha</code>, and applies to every
 polygon-, ribbon-, ellipse-, wedge-, and band-filled geom.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ang</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">2</span> <span class="op">*</span> <span class="va">pi</span>, length.out <span class="op">=</span> <span class="fl">9</span><span class="op">)</span><span class="op">[</span><span class="op">-</span><span class="fl">9</span><span class="op">]</span></span>
 <span><span class="va">hex</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">cos</a></span><span class="op">(</span><span class="va">ang</span><span class="op">)</span>, y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="va">ang</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">hex</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -221,7 +248,7 @@ polygon-, ribbon-, ellipse-, wedge-, and band-filled geom.</p>
 <code>hachure_angle</code><a class="anchor" aria-label="anchor" href="#hachure_angle"></a>
 </h3>
 <p>The angle (degrees) of the fill lines:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"C"</span><span class="op">)</span>, y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">6</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="kw">for</span> <span class="op">(</span><span class="va">a</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">45</span>, <span class="fl">90</span>, <span class="fl">135</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span></span>
@@ -243,7 +270,7 @@ its smaller drawn side, clamped to 0.04–0.15 inches. Pie and donut
 slices, circles and ellipses take the same default, but an explicit
 number there is relative: a fraction of the panel’s smaller side for
 slices, of the diameter for circles and ellipses.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw">for</span> <span class="op">(</span><span class="va">g</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.05</span>, <span class="fl">0.1</span>, <span class="fl">0.2</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span></span>
 <span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">df</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -259,7 +286,7 @@ draw more, from a very small <code>hachure_gap</code>, a poster-sized
 device or thousands of hatched shapes, has all its gaps widened by one
 factor so it thins evenly, and ggsketch warns. Change the cap for the
 session:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>ggsketch.max_strokes <span class="op">=</span> <span class="fl">1e5</span><span class="op">)</span>   <span class="co"># allow denser fills</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>ggsketch.max_strokes <span class="op">=</span> <span class="cn">Inf</span><span class="op">)</span>   <span class="co"># draw every stroke, however long it takes</span></span></code></pre></div>
 </div>
@@ -268,7 +295,7 @@ session:</p>
 <code>fill_weight</code><a class="anchor" aria-label="anchor" href="#fill_weight"></a>
 </h3>
 <p>The stroke weight of the fill lines:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw">for</span> <span class="op">(</span><span class="va">w</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.3</span>, <span class="fl">0.8</span>, <span class="fl">1.6</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span></span>
 <span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">df</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -288,7 +315,7 @@ session:</p>
 and <code>fill_seed</code> follows <code>seed</code>. Set them to
 scribble the fill under a clean edge, or to reshuffle the fill without
 moving the outline. Every filled geom takes them, pies included:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">slices</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>part <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Sketch"</span>, <span class="st">"Ink"</span>, <span class="st">"Wash"</span><span class="op">)</span>, amount <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">3</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="kw">for</span> <span class="op">(</span><span class="va">fr</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span></span>
@@ -309,7 +336,7 @@ moving the outline. Every filled geom takes them, pies included:</p>
 </h2>
 <p>Because the filler is a true scan-line algorithm, the texture
 conforms to any polygon outline, not just rectangles:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ang</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">2</span> <span class="op">*</span> <span class="va">pi</span>, length.out <span class="op">=</span> <span class="fl">9</span><span class="op">)</span><span class="op">[</span><span class="op">-</span><span class="fl">9</span><span class="op">]</span></span>
 <span><span class="va">hex</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">cos</a></span><span class="op">(</span><span class="va">ang</span><span class="op">)</span>, y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="va">ang</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">hex</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -319,7 +346,7 @@ conforms to any polygon outline, not just rectangles:</p>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Cross-hatch on a hexagon"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/theme_sketch.html">theme_sketch</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p><img src="fill-styles_files/figure-html/shapes-1.png" class="r-plt" alt="" width="100%" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">td</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/expand.grid.html" class="external-link">expand.grid</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, y <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">)</span></span>
 <span><span class="va">td</span><span class="op">$</span><span class="va">z</span> <span class="op">&lt;-</span> <span class="va">td</span><span class="op">$</span><span class="va">x</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">td</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, fill <span class="op">=</span> <span class="va">z</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -330,7 +357,7 @@ conforms to any polygon outline, not just rectangles:</p>
 <p><img src="fill-styles_files/figure-html/tile-styles-1.png" class="r-plt" alt="" width="100%" style="display: block; margin: auto;"></p>
 <p>Filled point shapes (15-25) take every style except
 <code>"watercolor"</code>, at sizes big enough to show the texture:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">mtcars</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">wt</span>, <span class="va">mpg</span>, fill <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">cyl</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/geom_sketch_point.html">geom_sketch_point</a></span><span class="op">(</span>shape <span class="op">=</span> <span class="fl">24</span>, size <span class="op">=</span> <span class="fl">9</span>, fill_style <span class="op">=</span> <span class="st">"cross_hatch"</span>,</span>
 <span>                    seed <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span> <span class="op">+</span></span>
@@ -346,7 +373,7 @@ conforms to any polygon outline, not just rectangles:</p>
 yourself — useful for testing or custom grobs.
 <code><a href="../reference/sketch_fill.html">sketch_fill()</a></code> dispatches to the styles and returns a list
 of line segments:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">square_x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="va">square_y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">segs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sketch_fill.html">sketch_fill</a></span><span class="op">(</span><span class="va">square_x</span>, <span class="va">square_y</span>, fill_style <span class="op">=</span> <span class="st">"hachure"</span>,</span>

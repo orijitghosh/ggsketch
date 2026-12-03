@@ -1,5 +1,107 @@
 # Changelog
 
+## ggsketch (development version)
+
+- **Convert any existing ggplot in one call with
+  [`sketchify()`](https://orijitghosh.github.io/ggsketch/reference/sketchify.md).**
+  `sketchify(p)` walks an existing `ggplot` object, clones its layers
+  without mutating `p`, and swaps standard `ggplot2` geoms (bars,
+  points, lines, smooths, areas, densities, boxplots, violins, polygons,
+  tiles, reference lines, `sf` maps, text/labels, and interactive
+  `ggiraph` layers) to their native `ggsketch` counterparts while
+  preserving
+  [`aes()`](https://ggplot2.tidyverse.org/reference/aes.html), stats,
+  positions, scales, facets, and unknown custom layers. Optional
+  `style`, `rough_frame`, `paper`, and `coord = TRUE` convert the theme
+  and coordinates
+  ([`coord_sketch()`](https://orijitghosh.github.io/ggsketch/reference/coord_sketch.md),
+  [`coord_sketch_polar()`](https://orijitghosh.github.io/ggsketch/reference/coord_sketch_polar.md),
+  [`coord_sketch_sf()`](https://orijitghosh.github.io/ggsketch/reference/coord_sketch_sf.md))
+  at the same time. Horizontal layers (`orientation = "y"`, such as
+  horizontal bars, boxplots, error bars and point ranges) and geoms
+  without a sketch counterpart stay as they are
+  (`warn_unsupported = TRUE` lists them). Theme tweaks carry over,
+  including the legend position, axis-label angles and base size of a
+  complete theme such as
+  `theme_minimal() + theme(legend.position = "none")`.
+- **Mappable `aes(fill_style = )` aesthetic and scales.** `fill_style`
+  can now be mapped to a discrete variable across filled geoms
+  ([`geom_sketch_col()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_col.md),
+  [`geom_sketch_bar()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_col.md),
+  [`geom_sketch_histogram()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_histogram.md),
+  [`geom_sketch_rect()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_rect.md),
+  [`geom_sketch_tile()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_rect.md),
+  [`geom_sketch_polygon()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_polygon.md),
+  [`geom_sketch_area()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_ribbon.md),
+  [`geom_sketch_ribbon()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_ribbon.md),
+  [`geom_sketch_density()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_density.md),
+  [`geom_sketch_boxplot()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_boxplot.md),
+  [`geom_sketch_violin()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_violin.md),
+  [`geom_sketch_ridgeline()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_ridgeline.md),
+  [`geom_sketch_pie()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_pie.md),
+  [`geom_sketch_waffle()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_waffle.md),
+  [`geom_sketch_circle()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_circle.md),
+  [`geom_sketch_sf()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_sf.md),
+  [`geom_sketch_contour_filled()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_contour_filled.md),
+  [`geom_sketch_point()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_point.md),
+  [`geom_sketch_icon()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_icon.md),
+  and more) for colourblind-safe and monochrome-print hatched figures.
+  New
+  [`scale_fill_style_discrete()`](https://orijitghosh.github.io/ggsketch/reference/scale_fill_style_discrete.md),
+  [`scale_fill_style_manual()`](https://orijitghosh.github.io/ggsketch/reference/scale_fill_style_discrete.md),
+  [`scale_fill_style_identity()`](https://orijitghosh.github.io/ggsketch/reference/scale_fill_style_discrete.md),
+  and
+  [`sketch_fill_styles()`](https://orijitghosh.github.io/ggsketch/reference/sketch_fill_styles.md)
+  map levels and draw per-style legend keys automatically.
+- **True stroke-by-stroke
+  [`animate_sketch()`](https://orijitghosh.github.io/ggsketch/reference/animate_sketch.md)
+  reveal.** New `animate_sketch(p, type = "draw_strokes")` progressively
+  draws strokes along their arc length inside `makeContent()` via the
+  new Layer-1 helper
+  [`reveal_strokes()`](https://orijitghosh.github.io/ggsketch/reference/reveal_strokes.md).
+  Filled shapes sketch their outlines first and shade in afterward,
+  keeping textured paper grounds and transparent backgrounds intact from
+  frame 1.
+- **Panel-level watercolour
+  [`wash_bleed()`](https://orijitghosh.github.io/ggsketch/reference/wash_bleed.md).**
+  Overlapping watercolour shapes in standard `ggplot2` layers
+  ([`geom_sketch_polygon()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_polygon.md),
+  [`geom_sketch_area()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_ribbon.md),
+  [`geom_sketch_ribbon()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_ribbon.md),
+  [`geom_sketch_density()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_density.md),
+  [`geom_sketch_violin()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_violin.md),
+  [`geom_sketch_col()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_col.md),
+  [`geom_sketch_rect()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_rect.md),
+  [`geom_sketch_tile()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_rect.md),
+  [`geom_sketch_ridgeline()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_ridgeline.md),
+  and
+  [`geom_sketch_circle()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_circle.md)
+  / `_ellipse()`) are now batched per panel so wet-on-wet pigment
+  blending triggers automatically wherever shapes overlap (toggle with
+  `options(ggsketch.wash_bleed = FALSE)`, or tune the dense-panel pair
+  cap via `options(ggsketch.max_bleed_pairs = 200L)`).
+- **Speech/thought bubbles and auto-anchored box connectors.** New
+  [`geom_sketch_bubble()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_bubble.md)
+  /
+  [`annotate_sketch_bubble()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_bubble.md)
+  draw hand-drawn speech bubbles (`kind = "speech"`), scalloped thought
+  clouds (`"thought"`), and comic starbursts (`"shout"`), backed by
+  Layer-1
+  [`bubble_outline()`](https://orijitghosh.github.io/ggsketch/reference/bubble_outline.md)
+  and Layer-2
+  [`sketch_bubble_grob()`](https://orijitghosh.github.io/ggsketch/reference/sketch_bubble_grob.md).
+  New
+  [`geom_sketch_connector()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_connector.md)
+  /
+  [`annotate_sketch_connector()`](https://orijitghosh.github.io/ggsketch/reference/annotate_sketch_connector.md)
+  draw Excalidraw-style box-to-box connectors (`route = "orthogonal"`,
+  `"elbow"`, `"curved"`, `"straight"`) that exit and enter box borders
+  cleanly with arrowheads (`arrow_head`), drawing media, and optional
+  midpoint labels, backed by
+  [`connector_path()`](https://orijitghosh.github.io/ggsketch/reference/connector_path.md)
+  and
+  [`sketch_connector_grob()`](https://orijitghosh.github.io/ggsketch/reference/sketch_connector_grob.md).
+
 ## ggsketch 2.1.0
 
 Interactive sketch plots with ggiraph, sf maps built the way

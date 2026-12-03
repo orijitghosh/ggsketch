@@ -15,7 +15,7 @@ annotation-style geoms (cf. ggforce::geom_circle())."><meta property="og:image" 
 
     <a class="navbar-brand me-2" href="../index.html">ggsketch</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -80,7 +80,7 @@ annotation-style geoms (cf. <code>ggforce::geom_circle()</code>).</p>
 <span>  bowing <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  n_passes <span class="op">=</span> <span class="fl">2L</span>,</span>
 <span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  fill_style <span class="op">=</span> <span class="st">"hachure"</span>,</span>
+<span>  fill_style <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  hachure_angle <span class="op">=</span> <span class="fl">45</span>,</span>
 <span>  hachure_gap <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  fill_weight <span class="op">=</span> <span class="fl">0.5</span>,</span>
@@ -99,7 +99,7 @@ annotation-style geoms (cf. <code>ggforce::geom_circle()</code>).</p>
 <span>  bowing <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  n_passes <span class="op">=</span> <span class="fl">2L</span>,</span>
 <span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  fill_style <span class="op">=</span> <span class="st">"hachure"</span>,</span>
+<span>  fill_style <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  hachure_angle <span class="op">=</span> <span class="fl">45</span>,</span>
 <span>  hachure_gap <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  fill_weight <span class="op">=</span> <span class="fl">0.5</span>,</span>
@@ -156,9 +156,12 @@ apart from the outline's (see <code><a href="geom_sketch_polygon.html">geom_sket
 
 
 <dt id="arg-fill-style">fill_style<a class="anchor" aria-label="anchor" href="#arg-fill-style"></a></dt>
-<dd><p>Fill style when <code>fill</code> is mapped: <code>"hachure"</code>,
-<code>"cross_hatch"</code>, <code>"zigzag"</code>, <code>"scribble"</code>, <code>"dots"</code>, <code>"dashed"</code>, <code>"stipple"</code>, <code>"pencil_shade"</code>. Default
-<code>"hachure"</code>.</p></dd>
+<dd><p>Fill pattern when <code>fill</code> is supplied: one of <code>"hachure"</code>,
+<code>"cross_hatch"</code>, <code>"zigzag"</code>, <code>"zigzag_line"</code>, <code>"scribble"</code>, <code>"dots"</code>,
+<code>"dashed"</code>, <code>"stipple"</code>, <code>"pencil_shade"</code>, <code>"solid"</code>, or <code>"watercolor"</code>. A
+mappable aesthetic: <code>NULL</code> (default) uses the geom default (<code>"hachure"</code>),
+or map it per shape with <code>aes(fill_style = )</code> (see
+<code><a href="scale_fill_style_discrete.html">scale_fill_style_discrete()</a></code>).</p></dd>
 
 
 <dt id="arg-hachure-angle">hachure_angle<a class="anchor" aria-label="anchor" href="#arg-hachure-angle"></a></dt>
@@ -202,9 +205,11 @@ strokes; see <a href="ggsketch-package.html">ggsketch-package</a>.</p></dd>
 <code><a href="geom_sketch_arrow.html">GeomSketchArrow</a></code>,
 <code><a href="geom_sketch_boxplot.html">GeomSketchBoxplot</a></code>,
 <code><a href="geom_sketch_bracket.html">GeomSketchBracket</a></code>,
+<code><a href="geom_sketch_bubble.html">GeomSketchBubble</a></code>,
 <code><a href="geom_sketch_callout.html">GeomSketchCallout</a></code>,
 <code><a href="geom_sketch_chicklet.html">GeomSketchChicklet</a></code>,
 <code><a href="geom_sketch_col.html">GeomSketchCol</a></code>,
+<code><a href="geom_sketch_connector.html">GeomSketchConnector</a></code>,
 <code><a href="geom_sketch_contour_filled.html">GeomSketchContourFilled</a></code>,
 <code><a href="geom_sketch_curve.html">GeomSketchCurve</a></code>,
 <code><a href="geom_sketch_density.html">GeomSketchDensity</a></code>,
@@ -247,7 +252,9 @@ strokes; see <a href="ggsketch-package.html">ggsketch-package</a>.</p></dd>
 <code><a href="geom_sketch_waterfall.html">StatSketchWaterfall</a></code>,
 <code><a href="annotate_sketch.html">annotate_sketch()</a></code>,
 <code><a href="annotate_sketch_arrow.html">annotate_sketch_arrow()</a></code>,
+<code><a href="annotate_sketch_bubble.html">annotate_sketch_bubble()</a></code>,
 <code><a href="annotate_sketch_callout.html">annotate_sketch_callout()</a></code>,
+<code><a href="annotate_sketch_connector.html">annotate_sketch_connector()</a></code>,
 <code><a href="annotate_sketch_highlight.html">annotate_sketch_highlight()</a></code>,
 <code><a href="annotate_sketch_note.html">annotate_sketch_note()</a></code>,
 <code><a href="geom_sketch_alluvial.html">geom_sketch_alluvial()</a></code>,

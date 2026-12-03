@@ -9,7 +9,7 @@ Equivalent to geom_point() with a sketch aesthetic."><meta property="og:image" c
 
     <a class="navbar-brand me-2" href="../index.html">ggsketch</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,7 +69,7 @@ Equivalent to <code><a href="https://ggplot2.tidyverse.org/reference/geom_point.
 <span>  bowing <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  n_passes <span class="op">=</span> <span class="fl">2L</span>,</span>
 <span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  fill_style <span class="op">=</span> <span class="st">"solid"</span>,</span>
+<span>  fill_style <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  hachure_angle <span class="op">=</span> <span class="fl">45</span>,</span>
 <span>  hachure_gap <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  fill_weight <span class="op">=</span> <span class="fl">0.5</span>,</span>
@@ -87,7 +87,7 @@ Equivalent to <code><a href="https://ggplot2.tidyverse.org/reference/geom_point.
 
 <dl><dt id="arg-mapping">mapping<a class="anchor" aria-label="anchor" href="#arg-mapping"></a></dt>
 <dd><p>Set of aesthetic mappings. Supports <code>x</code>, <code>y</code>, <code>colour</code>,
-<code>fill</code>, <code>shape</code>, <code>size</code>, <code>stroke</code>, <code>alpha</code>, and <code>roughness</code>.</p></dd>
+<code>fill</code>, <code>fill_style</code>, <code>shape</code>, <code>size</code>, <code>stroke</code>, <code>alpha</code>, and <code>roughness</code>.</p></dd>
 
 
 <dt id="arg-data">data<a class="anchor" aria-label="anchor" href="#arg-data"></a></dt>
@@ -125,10 +125,11 @@ Default 2.</p></dd>
 
 
 <dt id="arg-fill-style">fill_style<a class="anchor" aria-label="anchor" href="#arg-fill-style"></a></dt>
-<dd><p>How the inside of a filled shape is drawn: <code>"solid"</code>
-(default) paints it; <code>"hachure"</code>, <code>"cross_hatch"</code>, <code>"zigzag"</code>,
-<code>"scribble"</code>, <code>"dots"</code>, and the other styles of <code><a href="geom_sketch_polygon.html">geom_sketch_polygon()</a></code>
-(except <code>"watercolor"</code>) hatch it, which reads best on larger points.</p></dd>
+<dd><p>How the inside of a filled shape is drawn: any style in
+<code><a href="sketch_fill_styles.html">sketch_fill_styles()</a></code> except <code>"watercolor"</code> (watercolour washes are not
+supported for points). <code>NULL</code> (default) uses <code>default_aes</code> (<code>"solid"</code>), or
+map it per point with <code>aes(fill_style = )</code> and
+<code><a href="scale_fill_style_discrete.html">scale_fill_style_discrete()</a></code>. Hatched styles read best on larger points.</p></dd>
 
 
 <dt id="arg-hachure-angle-hachure-gap-fill-weight-fill-roughness-fill-seed">hachure_angle, hachure_gap, fill_weight, fill_roughness, fill_seed<a class="anchor" aria-label="anchor" href="#arg-hachure-angle-hachure-gap-fill-weight-fill-roughness-fill-seed"></a></dt>
@@ -186,9 +187,11 @@ turned into roughness.</p>
 <code><a href="geom_sketch_arrow.html">GeomSketchArrow</a></code>,
 <code><a href="geom_sketch_boxplot.html">GeomSketchBoxplot</a></code>,
 <code><a href="geom_sketch_bracket.html">GeomSketchBracket</a></code>,
+<code><a href="geom_sketch_bubble.html">GeomSketchBubble</a></code>,
 <code><a href="geom_sketch_callout.html">GeomSketchCallout</a></code>,
 <code><a href="geom_sketch_chicklet.html">GeomSketchChicklet</a></code>,
 <code><a href="geom_sketch_col.html">GeomSketchCol</a></code>,
+<code><a href="geom_sketch_connector.html">GeomSketchConnector</a></code>,
 <code><a href="geom_sketch_contour_filled.html">GeomSketchContourFilled</a></code>,
 <code><a href="geom_sketch_curve.html">GeomSketchCurve</a></code>,
 <code><a href="geom_sketch_density.html">GeomSketchDensity</a></code>,
@@ -231,7 +234,9 @@ turned into roughness.</p>
 <code><a href="geom_sketch_waterfall.html">StatSketchWaterfall</a></code>,
 <code><a href="annotate_sketch.html">annotate_sketch()</a></code>,
 <code><a href="annotate_sketch_arrow.html">annotate_sketch_arrow()</a></code>,
+<code><a href="annotate_sketch_bubble.html">annotate_sketch_bubble()</a></code>,
 <code><a href="annotate_sketch_callout.html">annotate_sketch_callout()</a></code>,
+<code><a href="annotate_sketch_connector.html">annotate_sketch_connector()</a></code>,
 <code><a href="annotate_sketch_highlight.html">annotate_sketch_highlight()</a></code>,
 <code><a href="annotate_sketch_note.html">annotate_sketch_note()</a></code>,
 <code><a href="geom_sketch_alluvial.html">geom_sketch_alluvial()</a></code>,

@@ -8,8 +8,11 @@ Every filled geom
 [`geom_sketch_ribbon()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_ribbon.md),
 [`geom_sketch_area()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_ribbon.md),
 [`geom_sketch_density()`](https://orijitghosh.github.io/ggsketch/reference/geom_sketch_density.md),
-and the boxplot box) takes a `fill_style`. Under the hood, all of them
-are produced by a single Active-Edge-Table scan-line filler
+and the boxplot box) takes a `fill_style` — either as a constant
+parameter or mapped as a discrete aesthetic via `aes(fill_style = )` and
+[`scale_fill_style_discrete()`](https://orijitghosh.github.io/ggsketch/reference/scale_fill_style_discrete.md).
+Under the hood, all of them are produced by a single Active-Edge-Table
+scan-line filler
 ([`hachure_fill()`](https://orijitghosh.github.io/ggsketch/reference/hachure_fill.md)
 and friends) that works on arbitrary — including concave — polygons.
 
@@ -52,6 +55,37 @@ for (p in plots) print(p)
 | `stipple` | Tiny rough dots scattered with blue-noise spacing | Denser than `dots`, engraving-like. |
 | `pencil_shade` | Overlapping side-of-pencil strokes | Soft graphite tone. |
 | `solid` | One flat swatch under the roughened outline | A plain fill that keeps the hand-drawn edge. |
+
+## Mapping `fill_style` as an aesthetic
+
+Instead of building one layer per pattern, map any discrete variable
+directly to `aes(fill_style = )`.
+[`scale_fill_style_discrete()`](https://orijitghosh.github.io/ggsketch/reference/scale_fill_style_discrete.md)
+assigns visually distinct hatched styles automatically and draws each
+pattern inside its legend key:
+
+``` r
+
+df_map <- data.frame(
+  group = factor(c("Alpha", "Bravo", "Charlie", "Delta", "Echo"),
+                 levels = c("Alpha", "Bravo", "Charlie", "Delta", "Echo")),
+  value = c(35, 51, 28, 45, 39)
+)
+ggplot(df_map, aes(group, value, fill_style = group)) +
+  geom_sketch_col(fill = "#3a3a3a", colour = "#111111", seed = 7L) +
+  scale_fill_style_discrete(name = "Pattern") +
+  theme_sketch()
+```
+
+![](fill-styles_files/figure-html/mapped-fill-style-1.png)
+
+Use
+[`scale_fill_style_manual()`](https://orijitghosh.github.io/ggsketch/reference/scale_fill_style_discrete.md)
+to pair specific levels with specific styles (including `"watercolor"`),
+or
+[`scale_fill_style_identity()`](https://orijitghosh.github.io/ggsketch/reference/scale_fill_style_discrete.md)
+when the data column already holds style names from
+[`sketch_fill_styles()`](https://orijitghosh.github.io/ggsketch/reference/sketch_fill_styles.md).
 
 ## Watercolour washes
 

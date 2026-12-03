@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggsketch</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -146,9 +146,10 @@ ruler-straight):</p>
 <p>Filled geoms (<code><a href="../reference/geom_sketch_col.html">geom_sketch_col()</a></code>,
 <code><a href="../reference/geom_sketch_rect.html">geom_sketch_rect()</a></code>, <code><a href="../reference/geom_sketch_polygon.html">geom_sketch_polygon()</a></code>, …)
 take a <code>fill_style</code>:</p>
-<p><code>fill_style</code> is a layer parameter, so to show several you
-draw one layer (or panel) per style. Here is
-<code>cross_hatch</code>:</p>
+<p><code>fill_style</code> can be set as a constant or mapped as an
+aesthetic with <code>aes(fill_style = )</code> and
+<code><a href="../reference/scale_fill_style_discrete.html">scale_fill_style_discrete()</a></code> (ideal for colourblind-safe or
+black-and-white figures). Here is <code>cross_hatch</code>:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bars</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"C"</span><span class="op">)</span>, y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">6</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">bars</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -185,6 +186,82 @@ draw one layer (or panel) per style. Here is
 <span>                  fill <span class="op">=</span> <span class="cn">NA</span>, colour <span class="op">=</span> <span class="st">"#FFD166"</span>, seed <span class="op">=</span> <span class="fl">2L</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/theme_sketch.html">theme_sketch</a></span><span class="op">(</span>dark <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p><img src="ggsketch_files/figure-html/annotate-1.png" class="r-plt" alt="" width="660"></p>
+</div>
+<div class="section level2">
+<h2 id="convert-an-existing-ggplot-with-sketchify">Convert an existing ggplot with <code>sketchify()</code><a class="anchor" aria-label="anchor" href="#convert-an-existing-ggplot-with-sketchify"></a>
+</h2>
+<p>Already have a finished ggplot2 figure? <code><a href="../reference/sketchify.html">sketchify()</a></code>
+clones its layers without mutating the original plot and converts
+standard geoms, theme, and coordinates in one call:</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">p_plain</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">mtcars</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">wt</span>, <span class="va">mpg</span>, colour <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">cyl</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">2.5</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_smooth.html" class="external-link">geom_smooth</a></span><span class="op">(</span>method <span class="op">=</span> <span class="st">"lm"</span>, formula <span class="op">=</span> <span class="va">y</span> <span class="op">~</span> <span class="va">x</span>, se <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Converted with sketchify()"</span>, colour <span class="op">=</span> <span class="st">"Cyl"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/sketchify.html">sketchify</a></span><span class="op">(</span><span class="va">p_plain</span>, seed <span class="op">=</span> <span class="fl">42L</span><span class="op">)</span></span></code></pre></div>
+<p><img src="ggsketch_files/figure-html/sketchify-demo-1.png" class="r-plt" alt="" width="660"></p>
+<p>Layers the sketch geoms can’t draw stay as they are: horizontal bars,
+boxplots and error bars (<code>orientation = "y"</code>),
+<code><a href="https://ggplot2.tidyverse.org/reference/geom_map.html" class="external-link">geom_map()</a></code> and third-party geoms. Pass
+<code>warn_unsupported = TRUE</code> to list them. Theme tweaks carry
+over, so <code>theme_minimal() + theme(legend.position = "none")</code>
+still hides the legend.</p>
+</div>
+<div class="section level2">
+<h2 id="mappable-aesfill_style">Mappable <code>aes(fill_style = )</code><a class="anchor" aria-label="anchor" href="#mappable-aesfill_style"></a>
+</h2>
+<p><code>fill_style</code> can also be mapped to a discrete variable
+with <code><a href="../reference/scale_fill_style_discrete.html">scale_fill_style_discrete()</a></code> — useful for monochrome
+print or colourblind-safe figures where texture carries the
+grouping:</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">cats</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>group <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Alpha"</span>, <span class="st">"Bravo"</span>, <span class="st">"Charlie"</span>, <span class="st">"Delta"</span><span class="op">)</span>,</span>
+<span>                   score <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">34</span>, <span class="fl">51</span>, <span class="fl">28</span>, <span class="fl">45</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">cats</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">group</span>, <span class="va">score</span>, fill_style <span class="op">=</span> <span class="va">group</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/geom_sketch_col.html">geom_sketch_col</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="st">"#3a3a3a"</span>, colour <span class="op">=</span> <span class="st">"#111111"</span>, seed <span class="op">=</span> <span class="fl">7L</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/scale_fill_style_discrete.html">scale_fill_style_discrete</a></span><span class="op">(</span>name <span class="op">=</span> <span class="st">"Pattern"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/theme_sketch.html">theme_sketch</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p><img src="ggsketch_files/figure-html/fill-style-mapped-1.png" class="r-plt" alt="" width="660"></p>
+</div>
+<div class="section level2">
+<h2 id="comic-bubbles-and-box-connectors">Comic bubbles and box connectors<a class="anchor" aria-label="anchor" href="#comic-bubbles-and-box-connectors"></a>
+</h2>
+<p>Add hand-drawn speech, thought, or shout bubbles with
+<code><a href="../reference/annotate_sketch_bubble.html">annotate_sketch_bubble()</a></code> and connect labelled nodes cleanly
+with <code><a href="../reference/geom_sketch_connector.html">geom_sketch_connector()</a></code>:</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/geom_sketch_connector.html">geom_sketch_connector</a></span><span class="op">(</span></span>
+<span>    data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fl">1.8</span>, y <span class="op">=</span> <span class="fl">2</span>, xend <span class="op">=</span> <span class="fl">4.2</span>, yend <span class="op">=</span> <span class="fl">2</span>, label <span class="op">=</span> <span class="st">"feeds into"</span><span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">x</span>, y <span class="op">=</span> <span class="va">y</span>, xend <span class="op">=</span> <span class="va">xend</span>, yend <span class="op">=</span> <span class="va">yend</span>, label <span class="op">=</span> <span class="va">label</span><span class="op">)</span>,</span>
+<span>    from_label <span class="op">=</span> <span class="st">"Raw Data"</span>, to_label <span class="op">=</span> <span class="st">"Model Idea?"</span>,</span>
+<span>    route <span class="op">=</span> <span class="st">"curved"</span>, arrow_head <span class="op">=</span> <span class="st">"triangle_open"</span>, seed <span class="op">=</span> <span class="fl">10L</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/annotate_sketch_bubble.html">annotate_sketch_bubble</a></span><span class="op">(</span></span>
+<span>    x <span class="op">=</span> <span class="fl">1.8</span>, y <span class="op">=</span> <span class="fl">2</span>, label <span class="op">=</span> <span class="st">"Raw Data"</span>, kind <span class="op">=</span> <span class="st">"speech"</span>,</span>
+<span>    xend <span class="op">=</span> <span class="fl">1.2</span>, yend <span class="op">=</span> <span class="fl">1.2</span>, fill <span class="op">=</span> <span class="st">"#fdf7e3"</span>, seed <span class="op">=</span> <span class="fl">1L</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/annotate_sketch_bubble.html">annotate_sketch_bubble</a></span><span class="op">(</span></span>
+<span>    x <span class="op">=</span> <span class="fl">4.2</span>, y <span class="op">=</span> <span class="fl">2</span>, label <span class="op">=</span> <span class="st">"Model Idea?"</span>, kind <span class="op">=</span> <span class="st">"thought"</span>,</span>
+<span>    xend <span class="op">=</span> <span class="fl">4.8</span>, yend <span class="op">=</span> <span class="fl">1.2</span>, fill <span class="op">=</span> <span class="st">"#eef5fb"</span>, seed <span class="op">=</span> <span class="fl">2L</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_cartesian.html" class="external-link">coord_cartesian</a></span><span class="op">(</span>xlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">5.5</span><span class="op">)</span>, ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.9</span>, <span class="fl">2.8</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/theme_sketch.html">theme_sketch</a></span><span class="op">(</span>paper <span class="op">=</span> <span class="st">"dotted"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="ggsketch_files/figure-html/diagram-demo-1.png" class="r-plt" alt="" width="660"></p>
+</div>
+<div class="section level2">
+<h2 id="stroke-by-stroke-animation">Stroke-by-stroke animation<a class="anchor" aria-label="anchor" href="#stroke-by-stroke-animation"></a>
+</h2>
+<p>To animate a figure drawing itself stroke by stroke (outlines first,
+fills second, keeping paper grounds intact), call
+<code>animate_sketch(p, type = "draw_strokes")</code> (requires
+<code>magick</code> and <code>gifski</code>), or slice raw Layer-1
+stroke lists directly with <code><a href="../reference/reveal_strokes.html">reveal_strokes()</a></code>:</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">strokes</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/roughen_polyline.html">roughen_polyline</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span>, seed <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="fu"><a href="../reference/reveal_strokes.html">reveal_strokes</a></span><span class="op">(</span><span class="va">strokes</span>, <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 2</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="beyond-the-basics">Beyond the basics<a class="anchor" aria-label="anchor" href="#beyond-the-basics"></a>

@@ -55,6 +55,12 @@ see the NOTICE file in the package sources for attribution.
   mingle pigment along their shared boundaries. Set to `FALSE` to
   disable wet-on-wet bleed.
 
+- `ggsketch.max_bleed_pairs`:
+
+  Maximum number of overlapping watercolour polygon pairs per grob for
+  which wet-on-wet bleed is computed (evenly sampled across the panel
+  when exceeded). Default `200L`; `Inf` disables the cap.
+
 ## See also
 
 Useful links:
