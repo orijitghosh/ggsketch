@@ -1040,6 +1040,7 @@ rough_icons <- function(cx, cy, size, icon,
            else vapply(rep_len(seed, m), resolve_seed, integer(1L))
 
   kinds <- unique(icon)
+  check_icon_names(kinds, call = NULL)
   flat  <- lapply(kinds, function(k) icon_flat(icon_def(k)))
   w     <- match(icon, kinds)
   pick  <- function(field) {

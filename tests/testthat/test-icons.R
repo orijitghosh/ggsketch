@@ -544,4 +544,9 @@ test_that("icon_from_svg_path parses SVG path commands and integrates with regis
   expect_error(icon_from_svg_path("M 0 0 A 5 5 0 0 1 10 0"), "Unsupported SVG")
   expect_error(icon_from_svg_path("10 20"), "command letter")
   expect_error(icon_from_svg_path("M 0 0 @ 1 1"), "Invalid syntax")
+
+  # Unregistering a custom icon before deferred makeContent() aborts cleanly
+  # with an informative unknown-icon error instead of a radix-sort crash
+  unregister_sketch_icon("svg_house")
+  expect_error(icon_layer(p), "Unknown icon")
 })
